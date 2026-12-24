@@ -100,16 +100,14 @@ cd YouthConnect
 CREATE DATABASE youthconnectdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Run migration script:
-```bash
-# Execute the user approval fields migration
-mysql -u root -p youthconnectdb < backend/youthconnect_id/src/main/resources/db/migration/add_user_approval_fields.sql
-```
+The backend creates and updates the tables when it starts.
 
 ### 3. Configure Backend
 Create `.env` file in `backend/youthconnect_id/`:
 ```properties
-DB_URL=jdbc:mysql://localhost:3306/youthconnectdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=youthconnectdb
 DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 
