@@ -10,7 +10,9 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.youthconnect.youthconnect_id.models.User;
+import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
+import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
 
 import jakarta.mail.internet.MimeMessage;
@@ -25,7 +27,7 @@ public class EmailServiceImpl implements EmailService {
     private SkOfficialRepo skOfficialRepo;
     
     @Autowired
-    private com.youthconnect.youthconnect_id.repositories.YouthProfileRepo youthProfileRepo;
+    private YouthProfileRepo youthProfileRepo;
 
     @Value("${app.base.url}")
     private String baseUrl;
@@ -748,7 +750,7 @@ public class EmailServiceImpl implements EmailService {
         for (User user : users) {
             try {
                 // Get youth profile to get first name
-                com.youthconnect.youthconnect_id.models.YouthProfile profile = 
+                YouthProfile profile = 
                     youthProfileRepo.findById(user.getYouthId()).orElse(null);
                 
                 String firstName = profile != null && profile.getFirstName() != null ? 
@@ -779,7 +781,7 @@ public class EmailServiceImpl implements EmailService {
         for (User user : users) {
             try {
                 // Get youth profile to get first name
-                com.youthconnect.youthconnect_id.models.YouthProfile profile = 
+                YouthProfile profile = 
                     youthProfileRepo.findById(user.getYouthId()).orElse(null);
                 
                 String firstName = profile != null && profile.getFirstName() != null ? 

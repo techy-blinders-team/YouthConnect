@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.youthconnect.youthconnect_id.dto.NotificationResponse;
 import com.youthconnect.youthconnect_id.models.ConcernUpdate;
 import com.youthconnect.youthconnect_id.models.Notification;
+import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.ConcernRepo;
 import com.youthconnect.youthconnect_id.repositories.ConcernUpdateRepo;
 import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
@@ -116,7 +117,7 @@ public class NotificationServiceImpl implements NotificationService {
     public void createNewEventNotification(int eventId, String eventTitle) {
         try {
             // Get all approved AND active users only
-            List<com.youthconnect.youthconnect_id.models.User> approvedUsers = 
+            List<User> approvedUsers = 
                 userRepo.findByStatusAndIsActive("approved", true);
             
             if (approvedUsers.isEmpty()) {
@@ -128,7 +129,7 @@ public class NotificationServiceImpl implements NotificationService {
             String notificationMessage = "A new event has been posted: " + eventTitle;
             
             // Create notification for each approved user
-            for (com.youthconnect.youthconnect_id.models.User user : approvedUsers) {
+            for (User user : approvedUsers) {
                 Notification notification = new Notification();
                 notification.setUserId(user.getUserId());
                 notification.setYouthId(user.getYouthId());
@@ -182,7 +183,7 @@ public class NotificationServiceImpl implements NotificationService {
                     continue;
                 }
 
-                com.youthconnect.youthconnect_id.models.User user = userRepo.findById(userId).orElse(null);
+                User user = userRepo.findById(userId).orElse(null);
                 if (user != null) {
                     Notification notification = new Notification();
                     notification.setUserId(user.getUserId());
@@ -213,7 +214,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void createConcernUpdateNotification(int concernId, int youthId, String status, String updateText) {
         try {
-            com.youthconnect.youthconnect_id.models.User user = userRepo.findByYouthId(youthId).orElse(null);
+            User user = userRepo.findByYouthId(youthId).orElse(null);
             if (user == null) {
                 System.out.println("⚠️ No user found for youthId=" + youthId + " when creating concern update notification");
                 return;

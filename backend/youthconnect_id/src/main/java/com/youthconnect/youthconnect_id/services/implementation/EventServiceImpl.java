@@ -20,12 +20,16 @@ import com.youthconnect.youthconnect_id.dto.RsvpRequest;
 import com.youthconnect.youthconnect_id.dto.UpdateAttendanceStatusRequest;
 import com.youthconnect.youthconnect_id.models.Event;
 import com.youthconnect.youthconnect_id.models.EventAttendance;
+import com.youthconnect.youthconnect_id.models.User;
+import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.repositories.EventRepo;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
+import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.repositories.projection.EventRsvpCountProjection;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.services.EventService;
+import com.youthconnect.youthconnect_id.services.NotificationService;
 
 @Service
 public class EventServiceImpl implements EventService {
@@ -43,10 +47,10 @@ public class EventServiceImpl implements EventService {
     private EmailService emailService;
     
     @Autowired
-    private com.youthconnect.youthconnect_id.repositories.YouthProfileRepo youthProfileRepo;
+    private YouthProfileRepo youthProfileRepo;
 
     @Autowired
-    private com.youthconnect.youthconnect_id.services.NotificationService notificationService;
+    private NotificationService notificationService;
 
 
     //Helpers
@@ -119,7 +123,7 @@ public class EventServiceImpl implements EventService {
     private void notifyYouthUsersAboutNewEvent(Event event) {
         try {
             // Get all approved AND active users only
-            List<com.youthconnect.youthconnect_id.models.User> approvedUsers = userRepo.findByStatusAndIsActive("approved", true);
+            List<User> approvedUsers = userRepo.findByStatusAndIsActive("approved", true);
             
             if (approvedUsers.isEmpty()) {
                 System.out.println("⚠️ No approved users to notify about new event");
@@ -200,10 +204,10 @@ public class EventServiceImpl implements EventService {
                              attendances.size() + " approved attendees (async)");
             
             // Get user objects from attendances
-            List<com.youthconnect.youthconnect_id.models.User> registeredUsers = new java.util.ArrayList<>();
+            List<User> registeredUsers = new java.util.ArrayList<>();
             List<Integer> userIds = new java.util.ArrayList<>();
             for (EventAttendance attendance : attendances) {
-                com.youthconnect.youthconnect_id.models.User user = 
+                User user = 
                     userRepo.findById(attendance.getUserId()).orElse(null);
                 if (user != null) {
                     registeredUsers.add(user);
@@ -377,7 +381,7 @@ public class EventServiceImpl implements EventService {
             System.out.println("=== ATTEMPTING TO SEND EMAIL NOTIFICATION ===");
             
             // Get user and event details
-            com.youthconnect.youthconnect_id.models.User user = userRepo.findById(attendance.getUserId())
+            User user = userRepo.findById(attendance.getUserId())
                     .orElse(null);
             
             if (user == null) {
@@ -415,7 +419,7 @@ public class EventServiceImpl implements EventService {
             }
             
             // Get user's name from youth profile
-            com.youthconnect.youthconnect_id.models.YouthProfile profile = 
+            YouthProfile profile = 
                 youthProfileRepo.findById(user.getYouthId()).orElse(null);
             
             if (profile == null) {
