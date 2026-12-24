@@ -21,7 +21,7 @@ import com.youthconnect.youthconnect_id.concern.model.ConcernUpdate;
 import com.youthconnect.youthconnect_id.concern.repository.ConcernRepo;
 import com.youthconnect.youthconnect_id.concern.repository.ConcernUpdateRepo;
 import com.youthconnect.youthconnect_id.concern.service.ConcernService;
-import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.notification.service.NotificationService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;

@@ -1,8 +1,8 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.notification.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.NotificationResponse;
+import com.youthconnect.youthconnect_id.notification.dto.NotificationResponse;
 
 public interface NotificationService {
     // Get notifications

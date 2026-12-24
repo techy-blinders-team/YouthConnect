@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.notification.controller;
 
 import java.util.HashMap;
 import java.util.List;
@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletRequest;
 
-import com.youthconnect.youthconnect_id.dto.NotificationResponse;
-import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.notification.dto.NotificationResponse;
+import com.youthconnect.youthconnect_id.notification.service.NotificationService;
 
 @RestController
 @RequestMapping("/api/notifications")

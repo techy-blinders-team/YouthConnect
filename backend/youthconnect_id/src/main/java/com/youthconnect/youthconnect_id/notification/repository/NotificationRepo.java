@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.notification.repository;
 
 import java.util.List;
 
@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.Notification;
+import com.youthconnect.youthconnect_id.notification.model.Notification;
 
 @Repository
 public interface NotificationRepo extends JpaRepository<Notification, Integer> {

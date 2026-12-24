@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.notification.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -13,11 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.youthconnect.youthconnect_id.concern.model.ConcernUpdate;
 import com.youthconnect.youthconnect_id.concern.repository.ConcernRepo;
 import com.youthconnect.youthconnect_id.concern.repository.ConcernUpdateRepo;
-import com.youthconnect.youthconnect_id.dto.NotificationResponse;
 import com.youthconnect.youthconnect_id.event.repository.EventAttendanceRepo;
-import com.youthconnect.youthconnect_id.models.Notification;
-import com.youthconnect.youthconnect_id.repositories.NotificationRepo;
-import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.notification.dto.NotificationResponse;
+import com.youthconnect.youthconnect_id.notification.model.Notification;
+import com.youthconnect.youthconnect_id.notification.repository.NotificationRepo;
+import com.youthconnect.youthconnect_id.notification.service.NotificationService;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
