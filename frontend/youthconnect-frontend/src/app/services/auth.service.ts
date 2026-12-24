@@ -1,7 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { Router } from "@angular/router";
-import { UserRole } from "../models/UserRole";
-import { LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse } from "../models/auth.model";
+import { UserRole } from "@core/models/UserRole";
+import { LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse } from "@core/models/auth.model";
 import { BehaviorSubject, map, Observable, catchError, throwError } from "rxjs";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { environment } from "../../environments/environment.development";

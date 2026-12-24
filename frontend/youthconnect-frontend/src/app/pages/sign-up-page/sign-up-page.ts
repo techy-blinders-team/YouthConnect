@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
-import { RegistrationRequest } from '../../models/auth.model';
+import { RegistrationRequest } from '@core/models/auth.model';
 
 const STEP_FIELDS: Record<number, string[]> = {
   1: ['firstName', 'middleName', 'lastName', 'suffix', 'gender', 'birthday', 'contactNumber', 'completeAddress', 'civilStatus'],

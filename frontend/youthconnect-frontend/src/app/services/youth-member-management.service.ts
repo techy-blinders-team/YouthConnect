@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { CivilStatus, Gender, Suffix } from '../models/enums';
+import { CivilStatus, Gender, Suffix } from '@core/models/enums';
 
 export type UserApprovalStatus = 'pending' | 'approved' | 'rejected';
 

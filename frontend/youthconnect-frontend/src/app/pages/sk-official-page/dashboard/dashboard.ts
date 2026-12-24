@@ -6,7 +6,7 @@ import { TaskTrackerService } from '../../../services/task-tracker.service';
 import { ConcernService, ConcernResponse } from '../../../services/concern.service';
 import { YouthMemberManagementService } from '../../../services/youth-member-management.service';
 import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
-import { TaskResponse } from '../../../models/task.model';
+import { TaskResponse } from '@core/models/task.model';
 
 @Component({
   selector: 'app-dashboard',

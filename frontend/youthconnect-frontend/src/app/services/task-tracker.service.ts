@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { TaskRequest, TaskEditRequest, TaskResponse, TaskHyperlinkRequest } from '../models/task.model';
-import { TaskStatus } from '../models/enums';
+import { TaskRequest, TaskEditRequest, TaskResponse, TaskHyperlinkRequest } from '@core/models/task.model';
+import { TaskStatus } from '@core/models/enums';
 import { environment } from '../../environments/environment.development';
 
 @Injectable({

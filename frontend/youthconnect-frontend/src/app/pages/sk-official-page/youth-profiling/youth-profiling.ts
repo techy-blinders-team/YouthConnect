@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { YouthMemberManagementService, YouthMemberListItem } from '../../../services/youth-member-management.service';
 import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
-import { CivilStatus, Gender } from '../../../models/enums';
+import { CivilStatus, Gender } from '@core/models/enums';
 import { forkJoin, Observable } from 'rxjs';
 import jsPDF from 'jspdf';
 import ExcelJS from 'exceljs';

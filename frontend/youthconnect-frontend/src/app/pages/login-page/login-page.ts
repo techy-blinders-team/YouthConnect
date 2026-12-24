@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LoginRequest } from '../../models/auth.model';
+import { LoginRequest } from '@core/models/auth.model';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({

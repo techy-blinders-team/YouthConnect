@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { CivilStatus, Gender } from '../../../../models/enums';
+import { CivilStatus, Gender } from '@core/models/enums';
 import { UpdateYouthProfilePayload, UpdateYouthUserPayload, YouthMemberListItem } from '../../../../services/youth-member-management.service';
 
 export interface UpdateYouthMemberPayload {
