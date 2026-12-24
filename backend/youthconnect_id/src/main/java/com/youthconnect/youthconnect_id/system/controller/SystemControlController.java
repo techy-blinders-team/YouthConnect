@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.system.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.SystemControlStatusResponse;
-import com.youthconnect.youthconnect_id.services.DatabaseBackupService;
+import com.youthconnect.youthconnect_id.system.dto.SystemControlStatusResponse;
+import com.youthconnect.youthconnect_id.system.service.DatabaseBackupService;
 
 @RestController
 @RequestMapping("/api/administrator/system-control")

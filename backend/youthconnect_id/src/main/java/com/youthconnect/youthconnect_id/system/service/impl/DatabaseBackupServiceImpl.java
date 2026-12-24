@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.system.service.impl;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -20,9 +20,9 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.youthconnect.youthconnect_id.models.BackupOperationLog;
-import com.youthconnect.youthconnect_id.repositories.BackupOperationLogRepo;
-import com.youthconnect.youthconnect_id.services.DatabaseBackupService;
+import com.youthconnect.youthconnect_id.system.model.BackupOperationLog;
+import com.youthconnect.youthconnect_id.system.repository.BackupOperationLogRepo;
+import com.youthconnect.youthconnect_id.system.service.DatabaseBackupService;
 
 @Service
 public class DatabaseBackupServiceImpl implements DatabaseBackupService {
