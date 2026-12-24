@@ -2,10 +2,10 @@ package com.youthconnect.youthconnect_id.dto;
 
 import java.time.LocalDate;
 
+import com.youthconnect.youthconnect_id.common.enums.Suffix;
 import com.youthconnect.youthconnect_id.enums.CivilStatus;
 import com.youthconnect.youthconnect_id.enums.EducationBackground;
 import com.youthconnect.youthconnect_id.enums.Gender;
-import com.youthconnect.youthconnect_id.enums.Suffix;
 import com.youthconnect.youthconnect_id.enums.WorkStatus;
 import com.youthconnect.youthconnect_id.enums.YouthClassificationType;
 
