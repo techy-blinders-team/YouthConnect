@@ -40,7 +40,7 @@ export const routes: Routes = [
     {
         path: 'login',
         loadComponent: () =>
-            import('./pages/login-page/login-page').then(move => move.LoginPage),
+            import('./features/auth/login-page/login-page').then(move => move.LoginPage),
         title: 'Login - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -49,7 +49,7 @@ export const routes: Routes = [
     {
         path: 'administrator/login',
         loadComponent: () =>
-            import('./pages/administrator-page/adminstrator-login/adminstrator-login').then(move => move.AdminstratorLogin),
+            import('./features/auth/adminstrator-login/adminstrator-login').then(move => move.AdminstratorLogin),
         title: 'Administrator Login - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -58,7 +58,7 @@ export const routes: Routes = [
     {
         path: 'sk-official/login',
         loadComponent: () =>
-            import('./pages/sk-official-page/sk-official-login/sk-official-login').then(move => move.SkOfficialLogin),
+            import('./features/auth/sk-official-login/sk-official-login').then(move => move.SkOfficialLogin),
         title: 'SK Official Login - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -66,7 +66,7 @@ export const routes: Routes = [
     {
         path: 'sign-up',
         loadComponent: () =>
-            import('./pages/sign-up-page/sign-up-page').then(move => move.SignUpPage),
+            import('./features/auth/sign-up-page/sign-up-page').then(move => move.SignUpPage),
         title: 'Sign Up - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -75,7 +75,7 @@ export const routes: Routes = [
     {
         path: 'forgot-password',
         loadComponent: () =>
-            import('./pages/forgot-password/forgot-password').then(move => move.ForgotPasswordPage),
+            import('./features/auth/forgot-password/forgot-password').then(move => move.ForgotPasswordPage),
         title: 'Forgot Password - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -83,7 +83,7 @@ export const routes: Routes = [
     {
         path: 'reset-password',
         loadComponent: () =>
-            import('./pages/reset-password/reset-password').then(move => move.ResetPasswordPage),
+            import('./features/auth/reset-password/reset-password').then(move => move.ResetPasswordPage),
         title: 'Reset Password - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -91,7 +91,7 @@ export const routes: Routes = [
     {
         path: 'sk-official/forgot-password',
         loadComponent: () =>
-            import('./pages/sk-official-page/sk-forgot-password/sk-forgot-password').then(move => move.SkForgotPasswordPage),
+            import('./features/auth/sk-forgot-password/sk-forgot-password').then(move => move.SkForgotPasswordPage),
         title: 'SK Official Forgot Password - YouthConnect',
         canActivate: [guestGuard]
     },
@@ -99,7 +99,7 @@ export const routes: Routes = [
     {
         path: 'sk-official/reset-password',
         loadComponent: () =>
-            import('./pages/sk-official-page/sk-reset-password/sk-reset-password').then(move => move.SkResetPasswordPage),
+            import('./features/auth/sk-reset-password/sk-reset-password').then(move => move.SkResetPasswordPage),
         title: 'SK Official Reset Password - YouthConnect',
         canActivate: [guestGuard]
     },
