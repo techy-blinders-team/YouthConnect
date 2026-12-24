@@ -218,54 +218,54 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],//comment this for development
         data: { roles: ['admin'] },
         loadComponent: () =>
-            import('./pages/administrator-page/layout/administrator-layout/administrator-layout').then(m => m.AdministratorLayout),
+            import('./features/admin/layout/administrator-layout/administrator-layout').then(m => m.AdministratorLayout),
         children: [
             {
                 path: 'dashboard',
                 loadComponent: () =>
-                    import('./pages/administrator-page/administrator-dashboard/administrator-dashboard').then(move => move.AdministratorDashboard),
+                    import('./features/admin/administrator-dashboard/administrator-dashboard').then(move => move.AdministratorDashboard),
                 title: 'Admin Dashboard - YouthConnect'
             },
             {
                 path: 'backup-restore',
                 loadComponent: () =>
-                    import('./pages/administrator-page/backup-restore/backup-restore').then(move => move.BackupRestore),
+                    import('./features/admin/backup-restore/backup-restore').then(move => move.BackupRestore),
                 title: 'Backup & Restore - YouthConnect'
             },
             {
                 path: 'manage-sk-official',
                 loadComponent: () =>
-                    import('./pages/administrator-page/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
+                    import('./features/admin/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
                 title: 'Manage SK Officials - YouthConnect'
             },
             {
                 path: 'manage-sk-officials',
                 loadComponent: () =>
-                    import('./pages/administrator-page/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
+                    import('./features/admin/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
                 title: 'Manage SK Officials - YouthConnect'
             },
             {
                 path: 'manage-youth-member',
                 loadComponent: () =>
-                    import('./pages/administrator-page/manage-youth-member/manage-youth-member').then(move => move.ManageYouthMember),
+                    import('./features/admin/manage-youth-member/manage-youth-member').then(move => move.ManageYouthMember),
                 title: 'Manage Youth Members - YouthConnect'
             },
             {
                 path: 'system-control',
                 loadComponent: () =>
-                    import('./pages/administrator-page/system-control/system-control').then(move => move.SystemControl),
+                    import('./features/admin/system-control/system-control').then(move => move.SystemControl),
                 title: 'System Control - YouthConnect'
             },
             {
                 path: 'system-statistics',
                 loadComponent: () =>
-                    import('./pages/administrator-page/system-statistics/system-statistics').then(move => move.SystemStatistics),
+                    import('./features/admin/system-statistics/system-statistics').then(move => move.SystemStatistics),
                 title: 'System Statistics - YouthConnect'
             },
             {
                 path: 'manage-administrator',
                 loadComponent: () =>
-                    import('./pages/administrator-page/manage-administrator/manage-administrator').then(move => move.ManageAdministrator),
+                    import('./features/admin/manage-administrator/manage-administrator').then(move => move.ManageAdministrator),
                 title: 'Manage Administrators - YouthConnect'
             },
             {

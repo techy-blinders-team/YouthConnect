@@ -9,9 +9,9 @@ import {
   AdministratorUpdatePayload,
   CreateAdministratorPayload
 } from '@core/services/administrator-management.service';
-import { AddAdministratorFeature } from '../feature/add-administrator-feature/add-administrator-feature';
-import { DeleteAdministratorFeature } from '../feature/delete-administrator-feature/delete-administrator-feature';
-import { EditAdministratorFeature } from '../feature/edit-administrator-feature/edit-administrator-feature';
+import { AddAdministratorFeature } from '../dialogs/add-administrator-feature/add-administrator-feature';
+import { DeleteAdministratorFeature } from '../dialogs/delete-administrator-feature/delete-administrator-feature';
+import { EditAdministratorFeature } from '../dialogs/edit-administrator-feature/edit-administrator-feature';
 
 @Component({
   selector: 'app-manage-administrator',

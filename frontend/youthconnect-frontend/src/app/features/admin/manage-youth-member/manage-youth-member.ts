@@ -4,11 +4,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { DeleteYouthMemberFeature } from '../feature/delete-youth-member-feature/delete-youth-member-feature';
+import { DeleteYouthMemberFeature } from '../dialogs/delete-youth-member-feature/delete-youth-member-feature';
 import {
   EditYouthMemberFeature,
   UpdateYouthMemberPayload
-} from '../feature/edit-youth-member-feature/edit-youth-member-feature';
+} from '../dialogs/edit-youth-member-feature/edit-youth-member-feature';
 import {
   YouthMemberListItem,
   YouthMemberManagementService,

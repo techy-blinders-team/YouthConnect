@@ -9,9 +9,9 @@ import {
   SkOfficialManagementService,
   UpdateSkOfficialPayload
 } from '@core/services/sk-official-management.service';
-import { AddSkOfficialFeature } from '../feature/add-sk-official-feature/add-sk-official-feature';
-import { DeleteSkOfficialFeature } from '../feature/delete-sk-official-feature/delete-sk-official-feature';
-import { EditSkOfficialFeature } from '../feature/edit-sk-official-feature/edit-sk-official-feature';
+import { AddSkOfficialFeature } from '../dialogs/add-sk-official-feature/add-sk-official-feature';
+import { DeleteSkOfficialFeature } from '../dialogs/delete-sk-official-feature/delete-sk-official-feature';
+import { EditSkOfficialFeature } from '../dialogs/edit-sk-official-feature/edit-sk-official-feature';
 
 @Component({
   selector: 'app-manage-sk-officials',
