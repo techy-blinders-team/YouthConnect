@@ -209,10 +209,15 @@ YouthConnect/
 │
 ├── frontend/youthconnect-frontend/
 │   ├── src/app/
-│   │   ├── pages/           # Components
-│   │   ├── services/        # API services
-│   │   ├── guards/          # Route guards
-│   │   └── interceptors/    # HTTP interceptors
+│   │   ├── core/            # Guards, interceptors, models, shared services
+│   │   ├── shared/          # Reusable UI components
+│   │   ├── features/        # Pages and services by feature
+│   │   │   ├── public/      # Landing pages
+│   │   │   ├── auth/        # Login, sign-up, password reset
+│   │   │   ├── youth/       # Youth portal
+│   │   │   ├── sk-official/ # SK Official portal
+│   │   │   └── admin/       # Administrator portal
+│   │   └── assets/          # Images and icons
 │   └── package.json
 │
 └── README.md

@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, signal, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { AuthService } from './services/auth.service';
-import { NotificationService } from './services/notification.service';
+import { AuthService } from './core/services/auth.service';
+import { NotificationService } from './core/services/notification.service';
 
 @Component({
   selector: 'app-root',

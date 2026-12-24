@@ -14,13 +14,14 @@ on:
       - '.github/workflows/frontend-ci.yml'
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   WORKING_DIR: frontend/youthconnect-frontend
 
 jobs:
   lint-and-test:
     name: Lint & Test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     
     defaults:
       run:
@@ -64,6 +65,7 @@ jobs:
   build:
     name: Build Application
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: lint-and-test
     
     defaults:
