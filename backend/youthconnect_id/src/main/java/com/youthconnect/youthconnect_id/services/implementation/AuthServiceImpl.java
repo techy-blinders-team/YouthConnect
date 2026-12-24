@@ -20,11 +20,11 @@ import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.repositories.YouthClassificationRepo;
 import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.security.JwtUtil;
+import com.youthconnect.youthconnect_id.services.AuthService;
 import com.youthconnect.youthconnect_id.services.EmailService;
-import com.youthconnect.youthconnect_id.services.UserService;
 
 @Service
-public class UserServiceImpl implements UserService {
+public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private UserRepo userRepo;

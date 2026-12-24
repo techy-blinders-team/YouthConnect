@@ -5,7 +5,7 @@ import com.youthconnect.youthconnect_id.dto.LoginResponse;
 import com.youthconnect.youthconnect_id.dto.RegistrationRequest;
 import com.youthconnect.youthconnect_id.dto.RegistrationResponse;
 
-public interface UserService {
+public interface AuthService {
     RegistrationResponse registerUser(RegistrationRequest request);
     LoginResponse loginUser(LoginRequest request);
 }

@@ -14,20 +14,20 @@ import com.youthconnect.youthconnect_id.dto.RegistrationRequest;
 import com.youthconnect.youthconnect_id.dto.RegistrationResponse;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimit;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimitType;
-import com.youthconnect.youthconnect_id.services.UserService;
+import com.youthconnect.youthconnect_id.services.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")
-public class UserController {
+public class AuthController {
 
     @Autowired
-    private UserService userService;
+    private AuthService authService;
 
     @PostMapping("/register")
     @RateLimit(type = RateLimitType.REGISTRATION, useIpAddress = true)
     public ResponseEntity<RegistrationResponse> register(@RequestBody RegistrationRequest request) {
         try {
-            RegistrationResponse response = userService.registerUser(request);
+            RegistrationResponse response = authService.registerUser(request);
             if (response.isSuccess()) {
                 return ResponseEntity.status(HttpStatus.CREATED).body(response);
             } else {
@@ -45,7 +45,7 @@ public class UserController {
     @RateLimit(type = RateLimitType.LOGIN, useIpAddress = true)
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         try {
-            LoginResponse response = userService.loginUser(request);
+            LoginResponse response = authService.loginUser(request);
             
             if (response.isSuccess()) {
                 return ResponseEntity.ok(response);
