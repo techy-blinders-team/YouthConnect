@@ -161,48 +161,48 @@ export const routes: Routes = [
         path: 'sk-official',
         canActivate: [authGuard, roleGuard],
         data: { roles: ['sk-official'] },
-        loadComponent: () => import('./pages/sk-official-page/sk-official-layout/sk-official-layout').then(m => m.SkOfficialLayout),
+        loadComponent: () => import('./features/sk-official/layout/sk-official-layout/sk-official-layout').then(m => m.SkOfficialLayout),
         children: [
             {
                 path: 'dashboard',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/dashboard/dashboard').then(move => move.Dashboard),
+                    import('./features/sk-official/dashboard/dashboard').then(move => move.Dashboard),
                 title: 'SK Official Dashboard - YouthConnect'
             },
             {
                 path: 'events',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/event-details/events/events.component').then(m => m.EventsComponent),
+                    import('./features/sk-official/events/events.component').then(m => m.EventsComponent),
                 title: 'SK Official Events - YouthConnect'
             },
             {
                 path: 'events/:eventId',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/event-details/event-details').then(m => m.EventDetailsPage),
+                    import('./features/sk-official/events/event-details/event-details').then(m => m.EventDetailsPage),
                 title: 'Event Details - YouthConnect'
             },
             {
                 path: 'concerns',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/concerns/concerns').then(move => move.Concerns),
+                    import('./features/sk-official/concerns/concerns').then(move => move.Concerns),
                 title: 'Concerns - YouthConnect'
             },
             {
                 path: 'concerns/update/:concernId',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/update-concern/update-concern').then(move => move.UpdateConcern),
+                    import('./features/sk-official/concerns/update-concern/update-concern').then(move => move.UpdateConcern),
                 title: 'Update Concern - YouthConnect'
             },
             {
                 path: 'youth-profiling',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/youth-profiling/youth-profiling').then(move => move.YouthProfiling),
+                    import('./features/sk-official/youth-profiling/youth-profiling').then(move => move.YouthProfiling),
                 title: 'Youth Profiling - YouthConnect'
             },
             {
                 path: 'task-tracker',
                 loadComponent: () =>
-                    import('./pages/sk-official-page/task-tracker/task-tracker').then(move => move.TaskTracker),
+                    import('./features/sk-official/task-tracker/task-tracker').then(move => move.TaskTracker),
                 title: 'Task Tracker - YouthConnect'
             },
             {
