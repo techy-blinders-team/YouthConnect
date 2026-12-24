@@ -1,12 +1,15 @@
 package com.youthconnect.youthconnect_id;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
-// Nakadisable muna to hanggat di pa nacconfigure yung database for ci to
+/**
+ * Starts the whole application on an in-memory database. Fails when a bean, an
+ * entity mapping or a repository query is broken.
+ */
 @SpringBootTest
-@Disabled("Disabled until Redis and database are configured")
+@ActiveProfiles("test")
 class YouthconnectIdApplicationTests {
 
 	@Test
