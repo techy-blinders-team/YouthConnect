@@ -1,12 +1,12 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.task.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.TaskEditRequest;
-import com.youthconnect.youthconnect_id.dto.TaskHyperlinkRequest;
-import com.youthconnect.youthconnect_id.dto.TaskRequest;
-import com.youthconnect.youthconnect_id.dto.TaskResponse;
-import com.youthconnect.youthconnect_id.enums.TaskStatus;
+import com.youthconnect.youthconnect_id.task.dto.TaskEditRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskHyperlinkRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskResponse;
+import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
 
 public interface TaskService {
     TaskResponse createTask(TaskRequest request);

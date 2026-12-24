@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.task.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -8,17 +8,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.TaskEditRequest;
-import com.youthconnect.youthconnect_id.dto.TaskHyperlinkRequest;
-import com.youthconnect.youthconnect_id.dto.TaskRequest;
-import com.youthconnect.youthconnect_id.dto.TaskResponse;
-import com.youthconnect.youthconnect_id.enums.TaskStatus;
-import com.youthconnect.youthconnect_id.models.Task;
-import com.youthconnect.youthconnect_id.repositories.TaskRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
-import com.youthconnect.youthconnect_id.services.TaskService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
+import com.youthconnect.youthconnect_id.task.dto.TaskEditRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskHyperlinkRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskResponse;
+import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
+import com.youthconnect.youthconnect_id.task.model.Task;
+import com.youthconnect.youthconnect_id.task.repository.TaskRepo;
+import com.youthconnect.youthconnect_id.task.service.TaskService;
 
 @Service
 public class TaskServiceImpl implements TaskService {

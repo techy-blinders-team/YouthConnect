@@ -1,11 +1,11 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.task.repository;
 
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.Task;
+import com.youthconnect.youthconnect_id.task.model.Task;
 
 @Repository
 public interface TaskRepo extends JpaRepository<Task, Integer> {

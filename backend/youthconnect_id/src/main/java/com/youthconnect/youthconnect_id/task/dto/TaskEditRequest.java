@@ -1,24 +1,15 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.task.dto;
 
 import java.time.LocalDateTime;
 
-public class TaskRequest {
+public class TaskEditRequest {
 
-    private int adminId;
     private String tasking;
     private String taskDescription;
     private String skIncharge;
     private String hyperlink;
     private LocalDateTime dueDate;
     private String status;
-
-    public int getAdminId() {
-        return adminId;
-    }
-
-    public void setAdminId(int adminId) {
-        this.adminId = adminId;
-    }
 
     public String getTasking() {
         return tasking;

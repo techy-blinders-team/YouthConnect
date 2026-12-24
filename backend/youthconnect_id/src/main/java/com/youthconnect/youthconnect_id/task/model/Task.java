@@ -1,8 +1,8 @@
-package com.youthconnect.youthconnect_id.models;
+package com.youthconnect.youthconnect_id.task.model;
 
 import java.time.LocalDateTime;
 
-import com.youthconnect.youthconnect_id.enums.TaskStatus;
+import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

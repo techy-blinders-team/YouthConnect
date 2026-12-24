@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.task.controller;
 
 import java.util.List;
 
@@ -16,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.TaskEditRequest;
-import com.youthconnect.youthconnect_id.dto.TaskHyperlinkRequest;
-import com.youthconnect.youthconnect_id.dto.TaskRequest;
-import com.youthconnect.youthconnect_id.dto.TaskResponse;
-import com.youthconnect.youthconnect_id.enums.TaskStatus;
-import com.youthconnect.youthconnect_id.services.TaskService;
+import com.youthconnect.youthconnect_id.task.dto.TaskEditRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskHyperlinkRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskRequest;
+import com.youthconnect.youthconnect_id.task.dto.TaskResponse;
+import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
+import com.youthconnect.youthconnect_id.task.service.TaskService;
 
 @RestController
 @RequestMapping("/api/sk/tasks")

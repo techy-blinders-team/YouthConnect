@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.youthconnect.youthconnect_id.concern.service.ConcernService;
 import com.youthconnect.youthconnect_id.event.service.EventService;
-import com.youthconnect.youthconnect_id.services.TaskService;
+import com.youthconnect.youthconnect_id.task.service.TaskService;
 
 @RestController
 @RequestMapping("/api/administrator")
