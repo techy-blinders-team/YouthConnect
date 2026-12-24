@@ -1,14 +1,14 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.concern.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdminConcernUpdateRequest;
-import com.youthconnect.youthconnect_id.dto.ConcernRequest;
-import com.youthconnect.youthconnect_id.dto.ConcernResponse;
-import com.youthconnect.youthconnect_id.dto.ConcernUpdateResponse;
-import com.youthconnect.youthconnect_id.dto.ConcernUpdateRequest;
-import com.youthconnect.youthconnect_id.dto.YouthConcernReplyRequest;
-import com.youthconnect.youthconnect_id.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.dto.AdminConcernUpdateRequest;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernRequest;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernResponse;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernUpdateRequest;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernUpdateResponse;
+import com.youthconnect.youthconnect_id.concern.dto.YouthConcernReplyRequest;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
 
 public interface ConcernService {
     // Youth

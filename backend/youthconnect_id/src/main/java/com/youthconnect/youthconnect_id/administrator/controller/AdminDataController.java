@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.youthconnect.youthconnect_id.concern.service.ConcernService;
 import com.youthconnect.youthconnect_id.event.service.EventService;
-import com.youthconnect.youthconnect_id.services.ConcernService;
 import com.youthconnect.youthconnect_id.services.TaskService;
 
 @RestController

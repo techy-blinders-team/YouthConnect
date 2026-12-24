@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.concern.dto;
 
 public class YouthConcernReplyRequest {
     private int youthId;

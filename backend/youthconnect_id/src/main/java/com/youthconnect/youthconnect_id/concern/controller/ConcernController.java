@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.concern.controller;
 
 import java.util.List;
 
@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.ConcernRequest;
-import com.youthconnect.youthconnect_id.dto.ConcernResponse;
-import com.youthconnect.youthconnect_id.dto.ConcernUpdateRequest;
-import com.youthconnect.youthconnect_id.dto.YouthConcernReplyRequest;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernRequest;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernResponse;
+import com.youthconnect.youthconnect_id.concern.dto.ConcernUpdateRequest;
+import com.youthconnect.youthconnect_id.concern.dto.YouthConcernReplyRequest;
+import com.youthconnect.youthconnect_id.concern.service.ConcernService;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimit;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimitType;
-import com.youthconnect.youthconnect_id.services.ConcernService;
 
 @RestController
 @RequestMapping("/api/concerns")

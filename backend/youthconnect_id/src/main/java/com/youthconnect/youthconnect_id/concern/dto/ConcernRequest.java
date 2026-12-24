@@ -1,6 +1,6 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.concern.dto;
 
-import com.youthconnect.youthconnect_id.enums.ConcernType;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernType;
 
 public class ConcernRequest {
     private int youthId;

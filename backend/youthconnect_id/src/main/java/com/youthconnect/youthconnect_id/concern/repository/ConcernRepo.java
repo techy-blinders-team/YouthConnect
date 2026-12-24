@@ -1,11 +1,11 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.concern.repository;
 
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.Concern;
+import com.youthconnect.youthconnect_id.concern.model.Concern;
 
 @Repository
 public interface ConcernRepo extends JpaRepository<Concern, Integer> {

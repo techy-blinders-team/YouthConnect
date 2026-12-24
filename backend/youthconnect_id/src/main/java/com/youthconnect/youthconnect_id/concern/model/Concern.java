@@ -1,9 +1,9 @@
-package com.youthconnect.youthconnect_id.models;
+package com.youthconnect.youthconnect_id.concern.model;
 
 import java.time.LocalDateTime;
 
-import com.youthconnect.youthconnect_id.enums.ConcernStatus;
-import com.youthconnect.youthconnect_id.enums.ConcernType;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

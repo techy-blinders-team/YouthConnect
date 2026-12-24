@@ -1,8 +1,8 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.concern.dto;
 
 import java.time.LocalDateTime;
 
-import com.youthconnect.youthconnect_id.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
 
 public class ConcernUpdateResponse {
     private int updateId;

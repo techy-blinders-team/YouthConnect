@@ -1,6 +1,6 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.concern.dto;
 
-import com.youthconnect.youthconnect_id.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
 
 public class AdminConcernUpdateRequest {
     private int adminId;

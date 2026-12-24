@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.concern.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AdminConcernUpdateRequest;
-import com.youthconnect.youthconnect_id.enums.ConcernStatus;
-import com.youthconnect.youthconnect_id.services.ConcernService;
+import com.youthconnect.youthconnect_id.concern.dto.AdminConcernUpdateRequest;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.service.ConcernService;
 
 @RestController
 @RequestMapping("/api/admin/concerns")
