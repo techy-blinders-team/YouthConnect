@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.administrator.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -23,6 +25,7 @@ public class Administrator {
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 

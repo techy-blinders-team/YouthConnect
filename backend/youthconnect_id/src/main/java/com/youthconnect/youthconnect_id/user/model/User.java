@@ -2,6 +2,7 @@ package com.youthconnect.youthconnect_id.user.model;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,6 +32,7 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 100)
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -54,9 +56,11 @@ public class User {
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;
 
+    @JsonIgnore
     @Column(name = "reset_token", length = 255)
     private String resetToken;
 
+    @JsonIgnore
     @Column(name = "reset_token_expiry")
     private LocalDateTime resetTokenExpiry;
 

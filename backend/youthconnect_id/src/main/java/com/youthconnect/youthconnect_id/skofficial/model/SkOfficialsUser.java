@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.skofficial.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 
 import com.youthconnect.youthconnect_id.common.enums.Suffix;
@@ -42,6 +44,7 @@ public class SkOfficialsUser {
     @Column(name = "email")
     private String email;
  
+    @JsonIgnore
     @Column(name = "password_hash")
     private String passwordHash;
  
@@ -51,9 +54,11 @@ public class SkOfficialsUser {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @JsonIgnore
     @Column(name = "reset_token", length = 255)
     private String resetToken;
 
+    @JsonIgnore
     @Column(name = "reset_token_expiry")
     private LocalDateTime resetTokenExpiry;
  
