@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TaskRequest, TaskEditRequest, TaskResponse, TaskHyperlinkRequest } from '@core/models/task.model';
 import { TaskStatus } from '@core/models/enums';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'

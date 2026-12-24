@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
-import { AdminConcernService, Concern, ConcernUpdate, AdminConcernUpdateRequest } from '@core/services/admin-concern.service';
+import { AdminConcernService, Concern, ConcernUpdate, AdminConcernUpdateRequest } from '../../services/admin-concern.service';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { ToastService } from '@core/services/toast.service';
 
