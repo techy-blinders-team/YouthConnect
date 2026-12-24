@@ -130,6 +130,8 @@ public class AuthServiceImpl implements AuthService {
             e.printStackTrace();
         }
 
+        emailService.notifySkOfficialsNewUser(savedUser, fullName(savedProfile));
+
         // Build response
         RegistrationResponse response = new RegistrationResponse(true, "Registration successful. Awaiting approval.");
         response.setUserId(savedUser.getUserId());
@@ -263,6 +265,8 @@ public class AuthServiceImpl implements AuthService {
                 e.printStackTrace();
             }
 
+            emailService.notifySkOfficialsNewUser(savedUser, fullName(youthProfile));
+
             // Build response
             RegistrationResponse response = new RegistrationResponse(true, "Re-registration successful. Your application has been resubmitted for approval.");
             response.setUserId(savedUser.getUserId());
@@ -275,5 +279,9 @@ public class AuthServiceImpl implements AuthService {
             e.printStackTrace();
             return new RegistrationResponse(false, "Failed to update registration. Please try again.");
         }
+    }
+
+    private static String fullName(YouthProfile profile) {
+        return profile.getFirstName() + " " + profile.getLastName();
     }
 }
