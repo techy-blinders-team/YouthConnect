@@ -8,14 +8,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.YouthProfileService;
 
 @RestController
 @RequestMapping("/api/youth/profile")
 public class YouthProfileController {
 
     @Autowired
-    private AdminManagementService adminManagementService;
+    private YouthProfileService youthProfileService;
 
     /**
      * Returns the youth profile (including classification) for the given youthId.
@@ -24,7 +24,7 @@ public class YouthProfileController {
     @GetMapping("/{youthId}")
     public ResponseEntity<?> getYouthProfile(@PathVariable int youthId) {
         try {
-            return ResponseEntity.ok(adminManagementService.getYouthProfileById(youthId));
+            return ResponseEntity.ok(youthProfileService.getYouthProfileById(youthId));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Profile not found: " + e.getMessage());
         }

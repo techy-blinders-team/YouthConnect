@@ -12,19 +12,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.YouthProfileService;
 
 @RestController
 @RequestMapping("/api/administrator/youth-profiles")
 public class AdminYouthProfileController {
 
     @Autowired
-    private AdminManagementService adminManagementService;
+    private YouthProfileService youthProfileService;
 
     @GetMapping
     public ResponseEntity<?> getAllYouthProfiles() {
         try {
-            return ResponseEntity.ok(adminManagementService.getAllYouthProfiles());
+            return ResponseEntity.ok(youthProfileService.getAllYouthProfiles());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
@@ -34,7 +34,7 @@ public class AdminYouthProfileController {
     @GetMapping("/{youthId}")
     public ResponseEntity<?> getYouthProfileById(@PathVariable int youthId) {
         try {
-            return ResponseEntity.ok(adminManagementService.getYouthProfileById(youthId));
+            return ResponseEntity.ok(youthProfileService.getYouthProfileById(youthId));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed: " + e.getMessage());
         }
@@ -44,7 +44,7 @@ public class AdminYouthProfileController {
     public ResponseEntity<?> updateYouthProfile(@PathVariable int youthId,
             @RequestBody AdminYouthProfileUpdateRequest request) {
         try {
-            return ResponseEntity.ok(adminManagementService.updateYouthProfile(youthId, request));
+            return ResponseEntity.ok(youthProfileService.updateYouthProfile(youthId, request));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -54,7 +54,7 @@ public class AdminYouthProfileController {
     @PutMapping("/{youthId}/deactivate")
     public ResponseEntity<?> deactivateYouthProfile(@PathVariable int youthId) {
         try {
-            return ResponseEntity.ok(adminManagementService.deactivateYouthProfile(youthId));
+            return ResponseEntity.ok(youthProfileService.deactivateYouthProfile(youthId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -64,7 +64,7 @@ public class AdminYouthProfileController {
     @DeleteMapping("/{youthId}")
     public ResponseEntity<?> deleteYouthProfile(@PathVariable int youthId) {
         try {
-            adminManagementService.deleteYouthProfile(youthId);
+            youthProfileService.deleteYouthProfile(youthId);
             return ResponseEntity.ok("Youth profile deleted successfully");
         } catch (Exception e) {
             e.printStackTrace();

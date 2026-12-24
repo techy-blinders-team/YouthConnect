@@ -3,9 +3,7 @@ package com.youthconnect.youthconnect_id.services;
 import java.util.List;
 
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
-import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
 
 public interface AdminManagementService {
     // Users
@@ -17,11 +15,4 @@ public interface AdminManagementService {
     User rejectUser(int userId);
     User deactivateUser(int userId);
     User reactivateUser(int userId);
-
-    // Youth Profile
-    List<YouthProfile> getAllYouthProfiles();
-    YouthProfile getYouthProfileById(int youthId);
-    YouthProfile updateYouthProfile(int youthId, AdminYouthProfileUpdateRequest request);
-    User deactivateYouthProfile(int youthId);
-    void deleteYouthProfile(int youthId);
 }
