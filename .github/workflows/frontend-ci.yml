@@ -14,7 +14,7 @@ on:
       - '.github/workflows/frontend-ci.yml'
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   WORKING_DIR: frontend/youthconnect-frontend
 
 jobs:
