@@ -10,11 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
-import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
-import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.services.PasswordResetService;
+import com.youthconnect.youthconnect_id.user.model.User;
+import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service

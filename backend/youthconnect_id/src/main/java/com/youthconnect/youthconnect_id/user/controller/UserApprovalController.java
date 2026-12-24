@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.user.controller;
 
 import java.util.List;
 import java.util.Map;
@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.PendingUserResponse;
-import com.youthconnect.youthconnect_id.services.UserApprovalService;
+import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
+import com.youthconnect.youthconnect_id.user.service.UserApprovalService;
 
 @RestController
 @RequestMapping("/api/admin/users")

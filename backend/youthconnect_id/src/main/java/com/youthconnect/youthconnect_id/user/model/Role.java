@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.models;
+package com.youthconnect.youthconnect_id.user.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

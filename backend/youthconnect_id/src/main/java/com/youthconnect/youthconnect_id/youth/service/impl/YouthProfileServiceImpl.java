@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.repositories.UserRepo;
+import com.youthconnect.youthconnect_id.user.model.User;
+import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 import com.youthconnect.youthconnect_id.youth.dto.AdminYouthProfileUpdateRequest;
 import com.youthconnect.youthconnect_id.youth.model.YouthClassification;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;

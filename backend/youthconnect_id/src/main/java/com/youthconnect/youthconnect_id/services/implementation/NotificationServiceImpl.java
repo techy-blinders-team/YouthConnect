@@ -13,14 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.youthconnect.youthconnect_id.dto.NotificationResponse;
 import com.youthconnect.youthconnect_id.models.ConcernUpdate;
 import com.youthconnect.youthconnect_id.models.Notification;
-import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.ConcernRepo;
 import com.youthconnect.youthconnect_id.repositories.ConcernUpdateRepo;
 import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.repositories.NotificationRepo;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
-import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.user.model.User;
+import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 
 @Service
 public class NotificationServiceImpl implements NotificationService {

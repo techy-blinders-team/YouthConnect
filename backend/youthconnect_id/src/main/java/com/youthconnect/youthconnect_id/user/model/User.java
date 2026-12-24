@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.models;
+package com.youthconnect.youthconnect_id.user.model;
 
 import java.time.LocalDateTime;
 

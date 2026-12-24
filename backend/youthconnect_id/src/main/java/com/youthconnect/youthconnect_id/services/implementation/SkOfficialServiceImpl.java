@@ -9,11 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
-import com.youthconnect.youthconnect_id.models.Role;
 import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
-import com.youthconnect.youthconnect_id.repositories.RoleRepo;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.services.SkOfficialService;
+import com.youthconnect.youthconnect_id.user.model.Role;
+import com.youthconnect.youthconnect_id.user.repository.RoleRepo;
 
 @Service
 public class SkOfficialServiceImpl implements SkOfficialService {

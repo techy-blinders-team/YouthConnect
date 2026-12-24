@@ -1,9 +1,9 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.user.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
-import com.youthconnect.youthconnect_id.models.User;
+import com.youthconnect.youthconnect_id.user.dto.AdminUserUpdateRequest;
+import com.youthconnect.youthconnect_id.user.model.User;
 
 public interface UserManagementService {
     List<User> getAllUsers();

@@ -1,6 +1,6 @@
 package com.youthconnect.youthconnect_id.services;
 
-import com.youthconnect.youthconnect_id.models.User;
+import com.youthconnect.youthconnect_id.user.model.User;
 
 public interface EmailService {
     void sendApprovalEmail(String to, String firstName);

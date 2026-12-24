@@ -20,14 +20,14 @@ import com.youthconnect.youthconnect_id.dto.RsvpRequest;
 import com.youthconnect.youthconnect_id.dto.UpdateAttendanceStatusRequest;
 import com.youthconnect.youthconnect_id.models.Event;
 import com.youthconnect.youthconnect_id.models.EventAttendance;
-import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.repositories.EventRepo;
-import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.repositories.projection.EventRsvpCountProjection;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.services.EventService;
 import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.user.model.User;
+import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 

@@ -1,9 +1,9 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.user.service;
 
 import java.util.List;
 import java.util.Map;
 
-import com.youthconnect.youthconnect_id.dto.PendingUserResponse;
+import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
 
 public interface UserApprovalService {
     List<PendingUserResponse> getPendingUsers();

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.user.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -10,11 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.PendingUserResponse;
-import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
-import com.youthconnect.youthconnect_id.services.UserApprovalService;
+import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
+import com.youthconnect.youthconnect_id.user.model.User;
+import com.youthconnect.youthconnect_id.user.repository.UserRepo;
+import com.youthconnect.youthconnect_id.user.service.UserApprovalService;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 

@@ -3,6 +3,7 @@ package com.youthconnect.youthconnect_id.models;
 import java.time.LocalDateTime;
 
 import com.youthconnect.youthconnect_id.common.enums.Suffix;
+import com.youthconnect.youthconnect_id.user.model.Role;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

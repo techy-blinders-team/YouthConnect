@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.user.dto;
 
 public class AdminUserUpdateRequest {
     private String email;

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.user.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.User;
+import com.youthconnect.youthconnect_id.user.model.User;
 
 @Repository
 public interface UserRepo extends JpaRepository<User, Integer> {
