@@ -1,9 +1,9 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.skofficial.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.dto.AdminSkOfficialRequest;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 
 public interface SkOfficialService {
 

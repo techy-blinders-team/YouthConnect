@@ -9,8 +9,8 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;

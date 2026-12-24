@@ -11,11 +11,11 @@ import com.youthconnect.youthconnect_id.dto.AdminLoginResponse;
 import com.youthconnect.youthconnect_id.dto.SkOfficialLoginRequest;
 import com.youthconnect.youthconnect_id.dto.SkOfficialLoginResponse;
 import com.youthconnect.youthconnect_id.models.Administrator;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.repositories.AdministratorRepo;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.security.JwtUtil;
 import com.youthconnect.youthconnect_id.services.AdminAuthService;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 
 @Service
 public class AdminAuthServiceImpl implements AdminAuthService {

@@ -18,12 +18,12 @@ import com.youthconnect.youthconnect_id.dto.YouthConcernReplyRequest;
 import com.youthconnect.youthconnect_id.enums.ConcernStatus;
 import com.youthconnect.youthconnect_id.models.Concern;
 import com.youthconnect.youthconnect_id.models.ConcernUpdate;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.repositories.ConcernRepo;
 import com.youthconnect.youthconnect_id.repositories.ConcernUpdateRepo;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.services.ConcernService;
 import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 

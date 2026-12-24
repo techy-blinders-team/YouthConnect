@@ -17,8 +17,8 @@ import com.youthconnect.youthconnect_id.repositories.ConcernRepo;
 import com.youthconnect.youthconnect_id.repositories.ConcernUpdateRepo;
 import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.repositories.NotificationRepo;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.services.NotificationService;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 

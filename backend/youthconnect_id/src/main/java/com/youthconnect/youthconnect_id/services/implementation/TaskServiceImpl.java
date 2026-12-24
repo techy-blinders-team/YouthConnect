@@ -14,11 +14,11 @@ import com.youthconnect.youthconnect_id.dto.TaskRequest;
 import com.youthconnect.youthconnect_id.dto.TaskResponse;
 import com.youthconnect.youthconnect_id.enums.TaskStatus;
 import com.youthconnect.youthconnect_id.models.Task;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.repositories.TaskRepo;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
-import com.youthconnect.youthconnect_id.services.TaskService;
 import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.services.TaskService;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 
 @Service
 public class TaskServiceImpl implements TaskService {

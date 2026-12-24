@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.skofficial.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -8,10 +8,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
-import com.youthconnect.youthconnect_id.services.SkOfficialService;
+import com.youthconnect.youthconnect_id.skofficial.dto.AdminSkOfficialRequest;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
+import com.youthconnect.youthconnect_id.skofficial.service.SkOfficialService;
 import com.youthconnect.youthconnect_id.user.model.Role;
 import com.youthconnect.youthconnect_id.user.repository.RoleRepo;
 

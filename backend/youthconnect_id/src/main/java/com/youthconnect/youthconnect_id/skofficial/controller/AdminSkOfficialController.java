@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.skofficial.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
-import com.youthconnect.youthconnect_id.services.SkOfficialService;
+import com.youthconnect.youthconnect_id.skofficial.dto.AdminSkOfficialRequest;
+import com.youthconnect.youthconnect_id.skofficial.service.SkOfficialService;
 
 @RestController
 @RequestMapping("/api/administrator/sk-officials")
