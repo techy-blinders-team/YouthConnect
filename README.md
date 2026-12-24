@@ -136,6 +136,18 @@ npm start
 ```
 Frontend runs on: `http://localhost:4200`
 
+### 6. GitHub MCP for Claude Code (Optional)
+The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/claude-code) to GitHub (repos, issues, pull requests and Actions).
+
+1. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to this repository.
+2. Save it as the `GITHUB_PAT` environment variable. In PowerShell:
+   ```powershell
+   [Environment]::SetEnvironmentVariable("GITHUB_PAT", "<your-token>", "User")
+   ```
+3. Reopen your terminal, run `claude` in the project folder, and approve the `github` server.
+
+> **Note:** Never put the token itself in `.mcp.json`. That file is committed to a public repo.
+
 ---
 
 ## 🔄 User Approval Workflow
