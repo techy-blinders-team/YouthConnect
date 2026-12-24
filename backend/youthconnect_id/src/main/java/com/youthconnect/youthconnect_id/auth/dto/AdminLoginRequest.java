@@ -1,24 +1,19 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.auth.dto;
 
-public class LoginRequest {
+public class AdminLoginRequest {
     private String email;
     private String password;
 
-    public LoginRequest() {}
-
     public String getEmail() {
-        return email;
+        return email; 
     }
-
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email; 
     }
-
     public String getPassword() {
-        return password;
+        return password; 
     }
-
     public void setPassword(String password) {
-        this.password = password;
+        this.password = password; 
     }
 }

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.auth.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -9,12 +9,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.LoginRequest;
-import com.youthconnect.youthconnect_id.dto.LoginResponse;
-import com.youthconnect.youthconnect_id.dto.RegistrationRequest;
-import com.youthconnect.youthconnect_id.dto.RegistrationResponse;
+import com.youthconnect.youthconnect_id.auth.dto.LoginRequest;
+import com.youthconnect.youthconnect_id.auth.dto.LoginResponse;
+import com.youthconnect.youthconnect_id.auth.dto.RegistrationRequest;
+import com.youthconnect.youthconnect_id.auth.dto.RegistrationResponse;
+import com.youthconnect.youthconnect_id.auth.service.AuthService;
 import com.youthconnect.youthconnect_id.security.JwtUtil;
-import com.youthconnect.youthconnect_id.services.AuthService;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;

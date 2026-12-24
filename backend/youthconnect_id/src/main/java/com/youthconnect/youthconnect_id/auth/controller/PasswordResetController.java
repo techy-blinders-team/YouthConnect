@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.auth.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.ForgotPasswordRequest;
-import com.youthconnect.youthconnect_id.dto.ResetPasswordRequest;
-import com.youthconnect.youthconnect_id.services.PasswordResetService;
+import com.youthconnect.youthconnect_id.auth.dto.ForgotPasswordRequest;
+import com.youthconnect.youthconnect_id.auth.dto.ResetPasswordRequest;
+import com.youthconnect.youthconnect_id.auth.service.PasswordResetService;
 
 @RestController
 @RequestMapping("/api/password-reset")

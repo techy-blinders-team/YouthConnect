@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.auth.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AdminLoginRequest;
-import com.youthconnect.youthconnect_id.dto.AdminLoginResponse;
-import com.youthconnect.youthconnect_id.dto.SkOfficialLoginRequest;
-import com.youthconnect.youthconnect_id.dto.SkOfficialLoginResponse;
-import com.youthconnect.youthconnect_id.services.AdminAuthService;
+import com.youthconnect.youthconnect_id.auth.dto.AdminLoginRequest;
+import com.youthconnect.youthconnect_id.auth.dto.AdminLoginResponse;
+import com.youthconnect.youthconnect_id.auth.dto.SkOfficialLoginRequest;
+import com.youthconnect.youthconnect_id.auth.dto.SkOfficialLoginResponse;
+import com.youthconnect.youthconnect_id.auth.service.AdminAuthService;
 
 @RestController
 @RequestMapping("/api/admin/auth")

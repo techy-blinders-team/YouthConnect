@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.auth.service;
 
 public interface PasswordResetService {
     void initiatePasswordReset(String email, boolean isSkOfficial);

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.auth.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -9,8 +9,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.youthconnect.youthconnect_id.auth.service.PasswordResetService;
 import com.youthconnect.youthconnect_id.services.EmailService;
-import com.youthconnect.youthconnect_id.services.PasswordResetService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
