@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, map } from 'rxjs';
-import { ConcernService, ConcernResponse } from './concern.service';
-import { EventService, EventResponse } from './event.service';
-import { NotificationService, NotificationResponse } from './notification.service';
+import { ConcernService, ConcernResponse } from '@core/services/concern.service';
+import { EventService, EventResponse } from '@core/services/event.service';
+import { NotificationService, NotificationResponse } from '@core/services/notification.service';
 
 export interface DashboardStats {
     myConcerns: number;
