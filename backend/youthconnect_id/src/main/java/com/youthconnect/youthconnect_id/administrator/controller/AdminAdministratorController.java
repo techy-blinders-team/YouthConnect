@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.administrator.controller;
 
 import java.util.Map;
 
@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AdministratorCreateRequest;
-import com.youthconnect.youthconnect_id.dto.AdministratorStatusUpdateRequest;
-import com.youthconnect.youthconnect_id.dto.AdministratorUpdateRequest;
-import com.youthconnect.youthconnect_id.services.AdministratorService;
+import com.youthconnect.youthconnect_id.administrator.dto.AdministratorCreateRequest;
+import com.youthconnect.youthconnect_id.administrator.dto.AdministratorStatusUpdateRequest;
+import com.youthconnect.youthconnect_id.administrator.dto.AdministratorUpdateRequest;
+import com.youthconnect.youthconnect_id.administrator.service.AdministratorService;
 
 @RestController
 @RequestMapping("/api/administrator/administrators")

@@ -1,8 +1,8 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.administrator.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdministratorResponse;
+import com.youthconnect.youthconnect_id.administrator.dto.AdministratorResponse;
 
 public interface AdministratorService {
 

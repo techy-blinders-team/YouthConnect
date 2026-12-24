@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.administrator.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -9,10 +9,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.AdministratorResponse;
-import com.youthconnect.youthconnect_id.models.Administrator;
-import com.youthconnect.youthconnect_id.repositories.AdministratorRepo;
-import com.youthconnect.youthconnect_id.services.AdministratorService;
+import com.youthconnect.youthconnect_id.administrator.dto.AdministratorResponse;
+import com.youthconnect.youthconnect_id.administrator.model.Administrator;
+import com.youthconnect.youthconnect_id.administrator.repository.AdministratorRepo;
+import com.youthconnect.youthconnect_id.administrator.service.AdministratorService;
 
 @Service
 public class AdministratorServiceImpl implements AdministratorService {

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.administrator.dto;
 
 public class AdministratorCreateRequest {
     private String username;

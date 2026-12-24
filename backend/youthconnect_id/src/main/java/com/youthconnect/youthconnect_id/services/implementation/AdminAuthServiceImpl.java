@@ -6,12 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.youthconnect.youthconnect_id.administrator.model.Administrator;
+import com.youthconnect.youthconnect_id.administrator.repository.AdministratorRepo;
 import com.youthconnect.youthconnect_id.dto.AdminLoginRequest;
 import com.youthconnect.youthconnect_id.dto.AdminLoginResponse;
 import com.youthconnect.youthconnect_id.dto.SkOfficialLoginRequest;
 import com.youthconnect.youthconnect_id.dto.SkOfficialLoginResponse;
-import com.youthconnect.youthconnect_id.models.Administrator;
-import com.youthconnect.youthconnect_id.repositories.AdministratorRepo;
 import com.youthconnect.youthconnect_id.security.JwtUtil;
 import com.youthconnect.youthconnect_id.services.AdminAuthService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
