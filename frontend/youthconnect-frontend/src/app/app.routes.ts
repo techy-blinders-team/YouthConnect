@@ -111,42 +111,42 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles: ['youth'] },
         loadComponent: () =>
-            import('./pages/youth-user-page/layout/youth-layout/youth-layout').then(m => m.YouthLayout),
+            import('./features/youth/layout/youth-layout/youth-layout').then(m => m.YouthLayout),
         children: [
             {
                 path: 'dashboard',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/dashboard/dashboard').then(move => move.Dashboard),
+                    import('./features/youth/dashboard/dashboard').then(move => move.Dashboard),
                 title: 'Dashboard - YouthConnect'
             },
             {
                 path: 'create-concern',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/create-concern/create-concern').then(move => move.CreateConcern),
+                    import('./features/youth/concerns/create-concern/create-concern').then(move => move.CreateConcern),
                 title: 'Create Concern - YouthConnect'
             },
             {
                 path: 'concern/:concernId',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/youth-concern-detail/youth-concern-detail').then(m => m.YouthConcernDetail),
+                    import('./features/youth/concerns/youth-concern-detail/youth-concern-detail').then(m => m.YouthConcernDetail),
                 title: 'Concern Details - YouthConnect'
             },
             {
                 path: 'events',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/event/event').then(move => move.EventPage),
+                    import('./features/youth/event/event').then(move => move.EventPage),
                 title: 'Events - YouthConnect'
             },
             {
                 path: 'notifications',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/notification/notification').then(move => move.NotificationPage),
+                    import('./features/youth/notification/notification').then(move => move.NotificationPage),
                 title: 'Notifications - YouthConnect'
             },
             {
                 path: 'concerns/:concernId',
                 loadComponent: () =>
-                    import('./pages/youth-user-page/create-concern/create-concern').then(move => move.CreateConcern),
+                    import('./features/youth/concerns/create-concern/create-concern').then(move => move.CreateConcern),
                 title: 'Concern - YouthConnect'
             },
             {
