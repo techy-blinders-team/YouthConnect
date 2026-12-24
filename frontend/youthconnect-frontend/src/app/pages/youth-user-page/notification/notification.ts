@@ -1,9 +1,9 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { NotificationService, NotificationResponse } from '../../../services/notification.service';
-import { EventService, EventResponse } from '../../../services/event.service';
-import { AuthService } from '../../../services/auth.service';
+import { NotificationService, NotificationResponse } from '@core/services/notification.service';
+import { EventService, EventResponse } from '@core/services/event.service';
+import { AuthService } from '@core/services/auth.service';
 import { Subject, interval } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 

@@ -2,10 +2,10 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
-import { TaskTrackerService } from '../../../services/task-tracker.service';
+import { TaskTrackerService } from '@core/services/task-tracker.service';
 import { TaskResponse, TaskRequest, TaskEditRequest } from '@core/models/task.model';
 import { Tasking, TaskStatus } from '@core/models/enums';
-import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
+import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 
 @Component({
   selector: 'app-task-tracker',

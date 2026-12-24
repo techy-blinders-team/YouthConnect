@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { CommonModule, TitleCasePipe } from '@angular/common';
-import { EventService, EventResponse } from '../../../services/event.service';
-import { AuthService } from '../../../services/auth.service';
+import { EventService, EventResponse } from '@core/services/event.service';
+import { AuthService } from '@core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, interval, Subscription, switchMap } from 'rxjs';
 

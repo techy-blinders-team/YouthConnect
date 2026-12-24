@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-import { AdministratorAccount } from '../../../../services/administrator-management.service';
+import { AdministratorAccount } from '@core/services/administrator-management.service';
 
 @Component({
   selector: 'app-delete-administrator-feature',

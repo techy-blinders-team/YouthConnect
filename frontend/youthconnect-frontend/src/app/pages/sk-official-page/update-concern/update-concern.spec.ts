@@ -5,10 +5,10 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { UpdateConcern } from './update-concern';
-import { AuthService } from '../../../services/auth.service';
-import { AdminConcernService } from '../../../services/admin-concern.service';
-import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
-import { ToastService } from '../../../services/toast.service';
+import { AuthService } from '@core/services/auth.service';
+import { AdminConcernService } from '@core/services/admin-concern.service';
+import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { ToastService } from '@core/services/toast.service';
 
 describe('UpdateConcern', () => {
   let component: UpdateConcern;

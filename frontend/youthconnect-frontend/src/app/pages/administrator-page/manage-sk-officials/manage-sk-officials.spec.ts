@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ManageSkOfficials } from './manage-sk-officials';
-import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
+import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 
 describe('ManageSkOfficials', () => {
   let component: ManageSkOfficials;

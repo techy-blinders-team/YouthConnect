@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, interval, of, Subscription, switchMap } from 'rxjs';
-import { EventService, EventResponse, EventRequest, AttendanceResponse } from '../../../services/event.service';
-import { YouthMemberManagementService } from '../../../services/youth-member-management.service';
-import { AuthService } from '../../../services/auth.service';
+import { EventService, EventResponse, EventRequest, AttendanceResponse } from '@core/services/event.service';
+import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
+import { AuthService } from '@core/services/auth.service';
 
 export interface AttendeeRecord {
   attendanceId: number;

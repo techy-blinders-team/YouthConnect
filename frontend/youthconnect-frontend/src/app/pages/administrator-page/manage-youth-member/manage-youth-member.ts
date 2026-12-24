@@ -14,8 +14,8 @@ import {
   YouthMemberManagementService,
   YouthProfileAccount,
   YouthUserAccount
-} from '../../../services/youth-member-management.service';
-import { UserApprovalService } from '../../../services/user-approval.service';
+} from '@core/services/youth-member-management.service';
+import { UserApprovalService } from '@core/services/user-approval.service';
 
 @Component({
   selector: 'app-manage-youth-member',

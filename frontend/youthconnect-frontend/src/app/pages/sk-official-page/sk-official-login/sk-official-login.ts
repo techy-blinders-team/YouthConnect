@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SkOfficialAuthService } from '../../../services/sk-official-auth.service';
-import { AuthService } from '../../../services/auth.service';
+import { SkOfficialAuthService } from '@core/services/sk-official-auth.service';
+import { AuthService } from '@core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 

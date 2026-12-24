@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AdminAuthService, AdminInfoService } from '../../../services/admin-auth.service';
-import { AuthService } from '../../../services/auth.service';
+import { AdminAuthService, AdminInfoService } from '@core/services/admin-auth.service';
+import { AuthService } from '@core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 

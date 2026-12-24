@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-import { YouthMemberListItem } from '../../../../services/youth-member-management.service';
+import { YouthMemberListItem } from '@core/services/youth-member-management.service';
 
 @Component({
   selector: 'app-delete-youth-member-feature',

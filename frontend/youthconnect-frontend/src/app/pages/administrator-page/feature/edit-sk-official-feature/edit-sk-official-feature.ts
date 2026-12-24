@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { SkOfficialAccount, UpdateSkOfficialPayload } from '../../../../services/sk-official-management.service';
+import { SkOfficialAccount, UpdateSkOfficialPayload } from '@core/services/sk-official-management.service';
 
 @Component({
   selector: 'app-edit-sk-official-feature',

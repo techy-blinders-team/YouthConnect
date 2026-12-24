@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ManageAdministrator } from './manage-administrator';
-import { AdministratorManagementService } from '../../../services/administrator-management.service';
+import { AdministratorManagementService } from '@core/services/administrator-management.service';
 
 describe('ManageAdministrator', () => {
   let component: ManageAdministrator;

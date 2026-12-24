@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { EventService, EventResponse } from '../../../services/event.service';
-import { TaskTrackerService } from '../../../services/task-tracker.service';
-import { ConcernService, ConcernResponse } from '../../../services/concern.service';
-import { YouthMemberManagementService } from '../../../services/youth-member-management.service';
-import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
+import { EventService, EventResponse } from '@core/services/event.service';
+import { TaskTrackerService } from '@core/services/task-tracker.service';
+import { ConcernService, ConcernResponse } from '@core/services/concern.service';
+import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
+import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { TaskResponse } from '@core/models/task.model';
 
 @Component({

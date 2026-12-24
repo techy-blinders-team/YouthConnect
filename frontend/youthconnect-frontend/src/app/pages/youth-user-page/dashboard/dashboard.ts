@@ -1,11 +1,11 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../services/auth.service';
-import { YouthDashboardService, DashboardStats } from '../../../services/youth-dashboard.service';
-import { EventResponse } from '../../../services/event.service';
-import { NotificationResponse, NotificationService } from '../../../services/notification.service';
-import { YouthMemberManagementService, YouthProfileAccount } from '../../../services/youth-member-management.service';
+import { AuthService } from '@core/services/auth.service';
+import { YouthDashboardService, DashboardStats } from '@core/services/youth-dashboard.service';
+import { EventResponse } from '@core/services/event.service';
+import { NotificationResponse, NotificationService } from '@core/services/notification.service';
+import { YouthMemberManagementService, YouthProfileAccount } from '@core/services/youth-member-management.service';
 import { Subject, interval, takeUntil, switchMap } from 'rxjs';
 
 @Component({

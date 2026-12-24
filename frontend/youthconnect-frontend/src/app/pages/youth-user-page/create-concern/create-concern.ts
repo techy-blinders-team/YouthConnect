@@ -2,9 +2,9 @@ import { Component, inject, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ConcernService, ConcernResponse, ConcernUpdate } from '../../../services/concern.service';
-import { NotificationService } from '../../../services/notification.service';
-import { AuthService } from '../../../services/auth.service';
+import { ConcernService, ConcernResponse, ConcernUpdate } from '@core/services/concern.service';
+import { NotificationService } from '@core/services/notification.service';
+import { AuthService } from '@core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({

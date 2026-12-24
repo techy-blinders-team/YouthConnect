@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-import { SkOfficialAccount } from '../../../../services/sk-official-management.service';
+import { SkOfficialAccount } from '@core/services/sk-official-management.service';
 
 @Component({
   selector: 'app-delete-sk-official-feature',

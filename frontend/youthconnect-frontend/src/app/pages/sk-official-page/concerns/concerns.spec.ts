@@ -4,9 +4,9 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Concerns } from './concerns';
-import { AuthService } from '../../../services/auth.service';
-import { AdminConcernService } from '../../../services/admin-concern.service';
-import { SkOfficialManagementService } from '../../../services/sk-official-management.service';
+import { AuthService } from '@core/services/auth.service';
+import { AdminConcernService } from '@core/services/admin-concern.service';
+import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 
 describe('Concerns', () => {
   let component: Concerns;

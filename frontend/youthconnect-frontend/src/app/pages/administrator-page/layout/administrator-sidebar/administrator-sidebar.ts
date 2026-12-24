@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
-import { AuthService } from '../../../../services/auth.service';
-import { AdminInfoService } from '../../../../services/admin-auth.service';
+import { AuthService } from '@core/services/auth.service';
+import { AdminInfoService } from '@core/services/admin-auth.service';
 
 @Component({
   selector: 'app-administrator-sidebar',

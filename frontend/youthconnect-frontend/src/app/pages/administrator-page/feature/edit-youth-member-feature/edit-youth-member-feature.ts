@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from
 import { FormsModule } from '@angular/forms';
 
 import { CivilStatus, Gender } from '@core/models/enums';
-import { UpdateYouthProfilePayload, UpdateYouthUserPayload, YouthMemberListItem } from '../../../../services/youth-member-management.service';
+import { UpdateYouthProfilePayload, UpdateYouthUserPayload, YouthMemberListItem } from '@core/services/youth-member-management.service';
 
 export interface UpdateYouthMemberPayload {
   user: UpdateYouthUserPayload;

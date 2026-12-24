@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { PasswordResetService } from '../../services/password-reset.service';
+import { PasswordResetService } from '@core/services/password-reset.service';
 
 @Component({
     selector: 'app-forgot-password',

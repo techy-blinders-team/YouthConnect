@@ -2,8 +2,8 @@ import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild }
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConcernService, ConcernResponse, ConcernUpdate, YouthConcernReplyRequest } from '../../../services/concern.service';
-import { AuthService } from '../../../services/auth.service';
+import { ConcernService, ConcernResponse, ConcernUpdate, YouthConcernReplyRequest } from '@core/services/concern.service';
+import { AuthService } from '@core/services/auth.service';
 
 @Component({
   selector: 'app-youth-concern-detail',

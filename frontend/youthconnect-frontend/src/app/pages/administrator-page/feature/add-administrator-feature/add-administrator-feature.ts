@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { CreateAdministratorPayload } from '../../../../services/administrator-management.service';
+import { CreateAdministratorPayload } from '@core/services/administrator-management.service';
 
 @Component({
   selector: 'app-add-administrator-feature',
