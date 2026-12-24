@@ -46,7 +46,17 @@ public class SecurityConfig {
                 // Admin endpoints
                 .requestMatchers("/api/admin/users/**").hasAnyRole("ADMIN", "SK_OFFICIAL")
                 .requestMatchers("/api/admin/concerns/**").hasAnyRole("ADMIN", "SK_OFFICIAL")
-                .requestMatchers("/api/administrator/**").hasAnyRole("ADMIN", "SK_OFFICIAL")
+                // The SK Official portal reads these lists and manages youth profiles
+                .requestMatchers(HttpMethod.GET,
+                    "/api/administrator/users", "/api/administrator/users/*",
+                    "/api/administrator/youth-profiles", "/api/administrator/youth-profiles/*",
+                    "/api/administrator/sk-officials", "/api/administrator/sk-officials/*"
+                ).hasAnyRole("ADMIN", "SK_OFFICIAL")
+                .requestMatchers(HttpMethod.PUT,
+                    "/api/administrator/users/*", "/api/administrator/users/*/reactivate",
+                    "/api/administrator/youth-profiles/*", "/api/administrator/youth-profiles/*/deactivate"
+                ).hasAnyRole("ADMIN", "SK_OFFICIAL")
+                .requestMatchers("/api/administrator/**").hasRole("ADMIN")
                 
                 // SK Official endpoints
                 .requestMatchers("/api/sk/events").authenticated()
