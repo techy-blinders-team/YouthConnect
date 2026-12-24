@@ -5,20 +5,14 @@ import java.time.Period;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
 import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
-import com.youthconnect.youthconnect_id.models.Role;
-import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.models.YouthClassification;
 import com.youthconnect.youthconnect_id.models.YouthProfile;
-import com.youthconnect.youthconnect_id.repositories.RoleRepo;
-import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
 import com.youthconnect.youthconnect_id.repositories.YouthClassificationRepo;
 import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
@@ -35,15 +29,6 @@ public class AdminManagementServiceImpl implements AdminManagementService {
 
     @Autowired
     private YouthClassificationRepo youthClassificationRepo;
-
-    @Autowired
-    private SkOfficialRepo skOfficialsRepo;
-
-    @Autowired
-    private RoleRepo roleRepo;
-
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
 
     // ── Users ─────────────────────────────────────────────
     @Override
@@ -208,76 +193,5 @@ public class AdminManagementServiceImpl implements AdminManagementService {
         YouthProfile profile = youthProfileRepo.findById(youthId)
                 .orElseThrow(() -> new RuntimeException("Youth profile not found"));
         youthProfileRepo.delete(profile);
-    }
-
-    // ── SK Officials ──────────────────────────────────────
-    @Override
-    public List<SkOfficialsUser> getAllSkOfficials() {
-        return skOfficialsRepo.findAll();
-    }
-
-    @Override
-    public SkOfficialsUser getSkOfficialById(int adminId) {
-        return skOfficialsRepo.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("SK Official not found"));
-    }
-
-    @Override
-    @Transactional
-    public SkOfficialsUser createSkOfficial(AdminSkOfficialRequest request) {
-        Role role = roleRepo.findById(request.getRoleId())
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-        SkOfficialsUser official = new SkOfficialsUser();
-        official.setFirstName(request.getFirstName());
-        official.setLastName(request.getLastName());
-        official.setEmail(request.getEmail());
-        official.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        official.setRole(role);
-        official.setActive(request.isActive());
-        official.setCreatedAt(LocalDateTime.now());
-        return skOfficialsRepo.save(official);
-    }
-
-    @Override
-    @Transactional
-    public SkOfficialsUser updateSkOfficial(int adminId, AdminSkOfficialRequest request) {
-        SkOfficialsUser official = skOfficialsRepo.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("SK Official not found"));
-        Role role = roleRepo.findById(request.getRoleId())
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-        official.setFirstName(request.getFirstName());
-        official.setLastName(request.getLastName());
-        official.setEmail(request.getEmail());
-        official.setRole(role);
-        official.setActive(request.isActive());
-        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-            official.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        }
-        return skOfficialsRepo.save(official);
-    }
-
-    @Override
-    public void deleteSkOfficial(int adminId) {
-        SkOfficialsUser official = skOfficialsRepo.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("SK Official not found"));
-        skOfficialsRepo.delete(official);
-    }
-
-    @Override
-    @Transactional
-    public SkOfficialsUser deactivateSkOfficial(int adminId) {
-        SkOfficialsUser official = skOfficialsRepo.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("SK Official not found"));
-        official.setActive(false);
-        return skOfficialsRepo.save(official);
-    }
-
-    @Override
-    @Transactional
-    public SkOfficialsUser activateSkOfficial(int adminId) {
-        SkOfficialsUser official = skOfficialsRepo.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("SK Official not found"));
-        official.setActive(true);
-        return skOfficialsRepo.save(official);
     }
 }

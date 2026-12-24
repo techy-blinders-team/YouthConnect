@@ -13,19 +13,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.SkOfficialService;
 
 @RestController
 @RequestMapping("/api/administrator/sk-officials")
 public class AdminSkOfficialController {
 
     @Autowired
-    private AdminManagementService adminManagementService;
+    private SkOfficialService skOfficialService;
 
     @GetMapping
     public ResponseEntity<?> getAllSkOfficials() {
         try {
-            return ResponseEntity.ok(adminManagementService.getAllSkOfficials());
+            return ResponseEntity.ok(skOfficialService.getAllSkOfficials());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
@@ -35,7 +35,7 @@ public class AdminSkOfficialController {
     @GetMapping("/{adminId}")
     public ResponseEntity<?> getSkOfficialById(@PathVariable int adminId) {
         try {
-            return ResponseEntity.ok(adminManagementService.getSkOfficialById(adminId));
+            return ResponseEntity.ok(skOfficialService.getSkOfficialById(adminId));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed: " + e.getMessage());
         }
@@ -45,7 +45,7 @@ public class AdminSkOfficialController {
     public ResponseEntity<?> createSkOfficial(@RequestBody AdminSkOfficialRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(adminManagementService.createSkOfficial(request));
+                    .body(skOfficialService.createSkOfficial(request));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -56,7 +56,7 @@ public class AdminSkOfficialController {
     public ResponseEntity<?> updateSkOfficial(@PathVariable int adminId,
             @RequestBody AdminSkOfficialRequest request) {
         try {
-            return ResponseEntity.ok(adminManagementService.updateSkOfficial(adminId, request));
+            return ResponseEntity.ok(skOfficialService.updateSkOfficial(adminId, request));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -66,7 +66,7 @@ public class AdminSkOfficialController {
     @DeleteMapping("/{adminId}")
     public ResponseEntity<?> deleteSkOfficial(@PathVariable int adminId) {
         try {
-            adminManagementService.deleteSkOfficial(adminId);
+            skOfficialService.deleteSkOfficial(adminId);
             return ResponseEntity.ok("SK Official deleted successfully");
         } catch (Exception e) {
             e.printStackTrace();
@@ -77,7 +77,7 @@ public class AdminSkOfficialController {
     @PutMapping("/{adminId}/deactivate")
     public ResponseEntity<?> deactivateSkOfficial(@PathVariable int adminId) {
         try {
-            return ResponseEntity.ok(adminManagementService.deactivateSkOfficial(adminId));
+            return ResponseEntity.ok(skOfficialService.deactivateSkOfficial(adminId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -87,7 +87,7 @@ public class AdminSkOfficialController {
     @PutMapping("/{adminId}/activate")
     public ResponseEntity<?> activateSkOfficial(@PathVariable int adminId) {
         try {
-            return ResponseEntity.ok(adminManagementService.activateSkOfficial(adminId));
+            return ResponseEntity.ok(skOfficialService.activateSkOfficial(adminId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
