@@ -1,0 +1,46 @@
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background-color: #2196F3; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+            .content { background-color: #f9f9f9; padding: 30px; border-radius: 0 0 5px 5px; }
+            .event-box { background-color: white; border: 2px solid #2196F3; padding: 20px; margin: 20px 0; border-radius: 5px; }
+            .event-detail { margin: 10px 0; padding: 10px; background-color: #f5f5f5; border-radius: 3px; }
+            .button { display: inline-block; padding: 12px 30px; background-color: #2196F3; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+            .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Event Status Update</h1>
+            </div>
+            <div class="content">
+                <p>Hi <strong>{{userName}}</strong>,</p>
+                <p>The status of the event you registered for has been updated to: <strong>{{newStatus}}</strong></p>
+                <div class="event-box">
+                    <h2 style="color: #2196F3; margin-top: 0;">{{eventTitle}}</h2>
+                    <div class="event-detail">
+                        <strong>📝 Description:</strong><br>
+                        {{eventDescription}}
+                    </div>
+                    <div class="event-detail">
+                        <strong>📅 Date:</strong> {{eventDate}}
+                    </div>
+                    <div class="event-detail">
+                        <strong>📍 Location:</strong> {{eventLocation}}
+                    </div>
+                </div>
+                <center>
+                    <a href="{{eventsUrl}}" class="button">View Event Details</a>
+                </center>
+            </div>
+            <div class="footer">
+                <p>YouthConnect - Sangguniang Kabataan, Barangay 183</p>
+                <p>This is an automated notification. Please do not reply.</p>
+            </div>
+        </div>
+    </body>
+    </html>
