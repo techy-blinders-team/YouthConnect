@@ -14,19 +14,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.UserManagementService;
 
 @RestController
 @RequestMapping("/api/administrator/users")
 public class AdminUserManagementController {
 
     @Autowired
-    private AdminManagementService adminManagementService;
+    private UserManagementService userManagementService;
 
     @GetMapping
     public ResponseEntity<?> getAllUsers() {
         try {
-            return ResponseEntity.ok(adminManagementService.getAllUsers());
+            return ResponseEntity.ok(userManagementService.getAllUsers());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
@@ -36,7 +36,7 @@ public class AdminUserManagementController {
     @GetMapping("/{userId}")
     public ResponseEntity<?> getUserById(@PathVariable int userId) {
         try {
-            return ResponseEntity.ok(adminManagementService.getUserById(userId));
+            return ResponseEntity.ok(userManagementService.getUserById(userId));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed: " + e.getMessage());
         }
@@ -46,7 +46,7 @@ public class AdminUserManagementController {
     public ResponseEntity<?> updateUser(@PathVariable int userId,
             @RequestBody AdminUserUpdateRequest request) {
         try {
-            return ResponseEntity.ok(adminManagementService.updateUser(userId, request));
+            return ResponseEntity.ok(userManagementService.updateUser(userId, request));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -56,7 +56,7 @@ public class AdminUserManagementController {
     @DeleteMapping("/{userId}")
     public ResponseEntity<?> deleteUser(@PathVariable int userId) {
         try {
-            adminManagementService.deleteUser(userId);
+            userManagementService.deleteUser(userId);
             return ResponseEntity.ok(Map.of("message", "User deleted successfully"));
         } catch (Exception e) {
             e.printStackTrace();
@@ -67,7 +67,7 @@ public class AdminUserManagementController {
     @PutMapping("/{userId}/approve")
     public ResponseEntity<?> approveUser(@PathVariable int userId) {
         try {
-            return ResponseEntity.ok(adminManagementService.approveUser(userId));
+            return ResponseEntity.ok(userManagementService.approveUser(userId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));
@@ -77,7 +77,7 @@ public class AdminUserManagementController {
     @PutMapping("/{userId}/reject")
     public ResponseEntity<?> rejectUser(@PathVariable int userId) {
         try {
-            return ResponseEntity.ok(adminManagementService.rejectUser(userId));
+            return ResponseEntity.ok(userManagementService.rejectUser(userId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));
@@ -87,7 +87,7 @@ public class AdminUserManagementController {
     @PutMapping("/{userId}/deactivate")
     public ResponseEntity<?> deactivateUser(@PathVariable int userId) {
         try {
-            return ResponseEntity.ok(adminManagementService.deactivateUser(userId));
+            return ResponseEntity.ok(userManagementService.deactivateUser(userId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
@@ -97,7 +97,7 @@ public class AdminUserManagementController {
     @PutMapping("/{userId}/reactivate")
     public ResponseEntity<?> reactivateUser(@PathVariable int userId) {
         try {
-            return ResponseEntity.ok(adminManagementService.reactivateUser(userId));
+            return ResponseEntity.ok(userManagementService.reactivateUser(userId));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));

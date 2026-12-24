@@ -5,8 +5,7 @@ import java.util.List;
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
 import com.youthconnect.youthconnect_id.models.User;
 
-public interface AdminManagementService {
-    // Users
+public interface UserManagementService {
     List<User> getAllUsers();
     User getUserById(int userId);
     User updateUser(int userId, AdminUserUpdateRequest request);

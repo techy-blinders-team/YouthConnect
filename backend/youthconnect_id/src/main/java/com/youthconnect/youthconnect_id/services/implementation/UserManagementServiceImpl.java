@@ -9,15 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
 import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.UserManagementService;
 
 @Service
-public class AdminManagementServiceImpl implements AdminManagementService {
+public class UserManagementServiceImpl implements UserManagementService {
 
     @Autowired
     private UserRepo userRepo;
 
-    // ── Users ─────────────────────────────────────────────
     @Override
     public List<User> getAllUsers() {
         return userRepo.findAll();
