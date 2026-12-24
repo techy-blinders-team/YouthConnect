@@ -13,9 +13,9 @@ import com.youthconnect.youthconnect_id.models.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.services.PasswordResetService;
+import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class PasswordResetServiceImpl implements PasswordResetService {

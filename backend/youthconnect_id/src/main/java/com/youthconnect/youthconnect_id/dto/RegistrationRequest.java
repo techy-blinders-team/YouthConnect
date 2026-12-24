@@ -3,11 +3,11 @@ package com.youthconnect.youthconnect_id.dto;
 import java.time.LocalDate;
 
 import com.youthconnect.youthconnect_id.common.enums.Suffix;
-import com.youthconnect.youthconnect_id.enums.CivilStatus;
-import com.youthconnect.youthconnect_id.enums.EducationBackground;
-import com.youthconnect.youthconnect_id.enums.Gender;
-import com.youthconnect.youthconnect_id.enums.WorkStatus;
-import com.youthconnect.youthconnect_id.enums.YouthClassificationType;
+import com.youthconnect.youthconnect_id.youth.enums.CivilStatus;
+import com.youthconnect.youthconnect_id.youth.enums.EducationBackground;
+import com.youthconnect.youthconnect_id.youth.enums.Gender;
+import com.youthconnect.youthconnect_id.youth.enums.WorkStatus;
+import com.youthconnect.youthconnect_id.youth.enums.YouthClassificationType;
 
 public class RegistrationRequest {
     private String email;

@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.youth.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
-import com.youthconnect.youthconnect_id.services.YouthProfileService;
+import com.youthconnect.youthconnect_id.youth.dto.AdminYouthProfileUpdateRequest;
+import com.youthconnect.youthconnect_id.youth.service.YouthProfileService;
 
 @RestController
 @RequestMapping("/api/administrator/youth-profiles")

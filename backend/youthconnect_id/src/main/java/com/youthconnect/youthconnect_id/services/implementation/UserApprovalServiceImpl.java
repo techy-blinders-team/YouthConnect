@@ -12,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.dto.PendingUserResponse;
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.services.UserApprovalService;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class UserApprovalServiceImpl implements UserApprovalService {

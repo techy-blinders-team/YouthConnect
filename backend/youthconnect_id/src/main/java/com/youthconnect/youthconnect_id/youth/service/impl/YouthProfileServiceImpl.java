@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.youth.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -8,14 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthClassification;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthClassificationRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
-import com.youthconnect.youthconnect_id.services.YouthProfileService;
+import com.youthconnect.youthconnect_id.youth.dto.AdminYouthProfileUpdateRequest;
+import com.youthconnect.youthconnect_id.youth.model.YouthClassification;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.repository.YouthClassificationRepo;
+import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
+import com.youthconnect.youthconnect_id.youth.service.YouthProfileService;
 
 @Service
 public class YouthProfileServiceImpl implements YouthProfileService {

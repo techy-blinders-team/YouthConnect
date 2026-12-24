@@ -10,10 +10,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.SkOfficialRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 import jakarta.mail.internet.MimeMessage;
 

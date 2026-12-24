@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.enums;
+package com.youthconnect.youthconnect_id.youth.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

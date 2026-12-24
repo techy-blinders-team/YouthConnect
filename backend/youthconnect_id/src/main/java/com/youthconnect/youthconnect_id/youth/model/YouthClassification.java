@@ -1,8 +1,8 @@
-package com.youthconnect.youthconnect_id.models;
+package com.youthconnect.youthconnect_id.youth.model;
 
-import com.youthconnect.youthconnect_id.enums.EducationBackground;
-import com.youthconnect.youthconnect_id.enums.WorkStatus;
-import com.youthconnect.youthconnect_id.enums.YouthClassificationType;
+import com.youthconnect.youthconnect_id.youth.enums.EducationBackground;
+import com.youthconnect.youthconnect_id.youth.enums.WorkStatus;
+import com.youthconnect.youthconnect_id.youth.enums.YouthClassificationType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,10 +1,10 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.youth.service;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.dto.AdminYouthProfileUpdateRequest;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 
 public interface YouthProfileService {
 

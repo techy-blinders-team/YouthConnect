@@ -14,14 +14,14 @@ import com.youthconnect.youthconnect_id.dto.LoginResponse;
 import com.youthconnect.youthconnect_id.dto.RegistrationRequest;
 import com.youthconnect.youthconnect_id.dto.RegistrationResponse;
 import com.youthconnect.youthconnect_id.models.User;
-import com.youthconnect.youthconnect_id.models.YouthClassification;
-import com.youthconnect.youthconnect_id.models.YouthProfile;
 import com.youthconnect.youthconnect_id.repositories.UserRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthClassificationRepo;
-import com.youthconnect.youthconnect_id.repositories.YouthProfileRepo;
 import com.youthconnect.youthconnect_id.security.JwtUtil;
 import com.youthconnect.youthconnect_id.services.AuthService;
 import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.youth.model.YouthClassification;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.repository.YouthClassificationRepo;
+import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class AuthServiceImpl implements AuthService {

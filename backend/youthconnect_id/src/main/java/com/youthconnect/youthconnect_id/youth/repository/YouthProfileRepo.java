@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.youth.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.YouthProfile;
+import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 
 @Repository
 public interface YouthProfileRepo extends JpaRepository<YouthProfile, Integer> {
