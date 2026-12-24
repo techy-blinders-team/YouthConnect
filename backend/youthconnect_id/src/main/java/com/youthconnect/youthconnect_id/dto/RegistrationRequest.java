@@ -32,31 +32,6 @@ public class RegistrationRequest {
     private int numAttended;
     private String nonAttendedReason;
 
-    // private List<DocumentUpload> documents;
-
-    public static class DocumentUpload {
-        private String documentType;
-        private String filePath;
-
-        public DocumentUpload() {}
-
-        public String getDocumentType() {
-            return documentType;
-        }
-
-        public void setDocumentType(String documentType) {
-            this.documentType = documentType;
-        }
-
-        public String getFilePath() {
-            return filePath;
-        }
-
-        public void setFilePath(String filePath) {
-            this.filePath = filePath;
-        }
-    }
-
     public RegistrationRequest() {}
 
     public String getEmail() {
@@ -210,12 +185,4 @@ public class RegistrationRequest {
     public void setNonAttendedReason(String nonAttendedReason) {
         this.nonAttendedReason = nonAttendedReason;
     }
-
-    // public List<DocumentUpload> getDocuments() {
-    //     return documents;
-    // }
-
-    // public void setDocuments(List<DocumentUpload> documents) {
-    //     this.documents = documents;
-    // }
 }
