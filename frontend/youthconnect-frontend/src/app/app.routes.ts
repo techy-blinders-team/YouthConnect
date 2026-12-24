@@ -9,7 +9,7 @@ export const routes: Routes = [
     {
         path: '',
         loadComponent: () =>
-            import('./pages/landing-page/landing-page').
+            import('./features/public/landing-page/landing-page').
                 then(move => move.LandingPage),
         title: 'YouthConnect'
     },
@@ -17,21 +17,21 @@ export const routes: Routes = [
     {
         path: 'about',
         loadComponent: () =>
-            import('./pages/redirect/about-redirect').then(move => move.AboutRedirect),
+            import('./features/public/redirect/about-redirect').then(move => move.AboutRedirect),
         title: 'About Us - YouthConnect'
     },
 
     {
         path: 'leaders',
         loadComponent: () =>
-            import('./pages/redirect/leaders-redirect').then(move => move.LeadersRedirect),
+            import('./features/public/redirect/leaders-redirect').then(move => move.LeadersRedirect),
         title: 'Leaders - YouthConnect'
     },
 
     {
         path: 'projects',
         loadComponent: () =>
-            import('./pages/redirect/projects-redirect').then(move => move.ProjectsRedirect),
+            import('./features/public/redirect/projects-redirect').then(move => move.ProjectsRedirect),
         title: 'Projects - YouthConnect'
     },
 
