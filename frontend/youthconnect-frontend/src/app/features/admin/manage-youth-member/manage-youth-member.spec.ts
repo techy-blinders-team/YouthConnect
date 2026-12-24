@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 
 import { ManageYouthMember } from './manage-youth-member';
 import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
-import { UserApprovalService } from '@core/services/user-approval.service';
+import { UserApprovalService } from '../services/user-approval.service';
 
 describe('ManageYouthMember', () => {
   let component: ManageYouthMember;

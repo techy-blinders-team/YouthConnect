@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { AdministratorDashboardService, DashboardStatSummary } from '@core/services/administrator-dashboard.service';
+import { AdministratorDashboardService, DashboardStatSummary } from '../services/administrator-dashboard.service';
 
 @Component({
   selector: 'app-system-statistics',

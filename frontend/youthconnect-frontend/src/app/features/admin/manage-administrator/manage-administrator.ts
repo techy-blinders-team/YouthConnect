@@ -8,7 +8,7 @@ import {
   AdministratorManagementService,
   AdministratorUpdatePayload,
   CreateAdministratorPayload
-} from '@core/services/administrator-management.service';
+} from '../services/administrator-management.service';
 import { AddAdministratorFeature } from '../dialogs/add-administrator-feature/add-administrator-feature';
 import { DeleteAdministratorFeature } from '../dialogs/delete-administrator-feature/delete-administrator-feature';
 import { EditAdministratorFeature } from '../dialogs/edit-administrator-feature/edit-administrator-feature';
