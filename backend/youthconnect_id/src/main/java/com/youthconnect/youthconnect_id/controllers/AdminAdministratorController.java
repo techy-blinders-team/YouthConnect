@@ -18,19 +18,19 @@ import org.springframework.web.bind.annotation.RestController;
 import com.youthconnect.youthconnect_id.dto.AdministratorCreateRequest;
 import com.youthconnect.youthconnect_id.dto.AdministratorStatusUpdateRequest;
 import com.youthconnect.youthconnect_id.dto.AdministratorUpdateRequest;
-import com.youthconnect.youthconnect_id.services.AdminManagementService;
+import com.youthconnect.youthconnect_id.services.AdministratorService;
 
 @RestController
 @RequestMapping("/api/administrator/administrators")
 public class AdminAdministratorController {
 
     @Autowired
-    private AdminManagementService adminManagementService;
+    private AdministratorService administratorService;
 
     @GetMapping("/count")
     public ResponseEntity<?> getAdministratorCount() {
         try {
-            long count = adminManagementService.getAdministratorCount();
+            long count = administratorService.getAdministratorCount();
             return ResponseEntity.ok(Map.of("count", count));
         } catch (Exception e) {
             e.printStackTrace();
@@ -42,7 +42,7 @@ public class AdminAdministratorController {
     @GetMapping
     public ResponseEntity<?> getAllAdministrators() {
         try {
-            return ResponseEntity.ok(adminManagementService.getAllAdministrators());
+            return ResponseEntity.ok(administratorService.getAllAdministrators());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Failed: " + e.getMessage());
@@ -53,7 +53,7 @@ public class AdminAdministratorController {
     public ResponseEntity<?> createAdministrator(@RequestBody AdministratorCreateRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(
-                    adminManagementService.createAdministrator(
+                    administratorService.createAdministrator(
                             request.getUsername(),
                             request.getEmail(),
                             request.getPassword()));
@@ -71,7 +71,7 @@ public class AdminAdministratorController {
             @PathVariable int administratorId,
             @RequestBody AdministratorUpdateRequest request) {
         try {
-            return ResponseEntity.ok(adminManagementService.updateAdministrator(
+            return ResponseEntity.ok(administratorService.updateAdministrator(
                     administratorId,
                     request.getUsername(),
                     request.getEmail(),
@@ -92,7 +92,7 @@ public class AdminAdministratorController {
     @DeleteMapping("/{administratorId}")
     public ResponseEntity<?> deleteAdministrator(@PathVariable int administratorId) {
         try {
-            adminManagementService.deleteAdministrator(administratorId);
+            administratorService.deleteAdministrator(administratorId);
             return ResponseEntity.ok(Map.of("message", "Administrator deleted successfully"));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -109,7 +109,7 @@ public class AdminAdministratorController {
             @RequestBody AdministratorStatusUpdateRequest request) {
         try {
             return ResponseEntity.ok(
-                    adminManagementService.setAdministratorActiveStatus(administratorId, request.isActive()));
+                    administratorService.setAdministratorActiveStatus(administratorId, request.isActive()));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("Failed: " + e.getMessage());

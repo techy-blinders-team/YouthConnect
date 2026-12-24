@@ -2,7 +2,6 @@ package com.youthconnect.youthconnect_id.services;
 
 import java.util.List;
 
-import com.youthconnect.youthconnect_id.dto.AdministratorResponse;
 import com.youthconnect.youthconnect_id.dto.AdminSkOfficialRequest;
 import com.youthconnect.youthconnect_id.dto.AdminUserUpdateRequest;
 import com.youthconnect.youthconnect_id.dto.AdminYouthProfileUpdateRequest;
@@ -11,15 +10,6 @@ import com.youthconnect.youthconnect_id.models.User;
 import com.youthconnect.youthconnect_id.models.YouthProfile;
 
 public interface AdminManagementService {
-    // Administrators
-    long getAdministratorCount();
-    List<AdministratorResponse> getAllAdministrators();
-    AdministratorResponse createAdministrator(String username, String email, String password);
-        AdministratorResponse updateAdministrator(int administratorId, String username, String email, boolean active,
-            String password);
-    void deleteAdministrator(int administratorId);
-    AdministratorResponse setAdministratorActiveStatus(int administratorId, boolean active);
-
     // Users
     List<User> getAllUsers();
     User getUserById(int userId);
