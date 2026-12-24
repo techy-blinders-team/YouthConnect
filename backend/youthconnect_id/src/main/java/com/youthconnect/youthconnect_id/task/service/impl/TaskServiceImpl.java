@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.email.service.EmailService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.task.dto.TaskEditRequest;

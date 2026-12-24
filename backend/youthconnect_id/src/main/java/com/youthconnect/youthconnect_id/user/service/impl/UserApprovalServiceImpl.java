@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.email.service.EmailService;
 import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;

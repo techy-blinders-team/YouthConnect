@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services;
+package com.youthconnect.youthconnect_id.email.service;
 
 import com.youthconnect.youthconnect_id.user.model.User;
 

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.auth.service.PasswordResetService;
-import com.youthconnect.youthconnect_id.services.EmailService;
+import com.youthconnect.youthconnect_id.email.service.EmailService;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;

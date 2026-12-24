@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.youthconnect.youthconnect_id.email.service.EmailService;
 import com.youthconnect.youthconnect_id.event.dto.AttendanceResponse;
 import com.youthconnect.youthconnect_id.event.dto.EventRequest;
 import com.youthconnect.youthconnect_id.event.dto.EventResponse;
@@ -25,7 +26,6 @@ import com.youthconnect.youthconnect_id.event.repository.EventRepo;
 import com.youthconnect.youthconnect_id.event.repository.projection.EventRsvpCountProjection;
 import com.youthconnect.youthconnect_id.event.service.EventService;
 import com.youthconnect.youthconnect_id.notification.service.NotificationService;
-import com.youthconnect.youthconnect_id.services.EmailService;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
