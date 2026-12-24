@@ -111,11 +111,15 @@ DB_NAME=youthconnectdb
 DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 
+JWT_SECRET=your_random_secret
+
 MAIL_USERNAME=your_email@gmail.com
 MAIL_PASSWORD=your_gmail_app_password
 
 APP_BASE_URL=http://localhost:4200
 ```
+
+> **Note:** `JWT_SECRET` signs login tokens. Use a private random value of at least 32 characters, for example from `openssl rand -base64 48`. The backend does not start without it.
 
 > **Note:** Generate Gmail App Password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
 
