@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.repositories.projection;
+package com.youthconnect.youthconnect_id.event.repository.projection;
 
 public interface EventRsvpCountProjection {
     int getEventId();

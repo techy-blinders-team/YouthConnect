@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.dto;
+package com.youthconnect.youthconnect_id.event.dto;
 
 public class RsvpRequest {
     private int eventId;

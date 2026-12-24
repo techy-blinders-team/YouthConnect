@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.services.implementation;
+package com.youthconnect.youthconnect_id.event.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -12,19 +12,19 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.youthconnect.youthconnect_id.dto.AttendanceResponse;
-import com.youthconnect.youthconnect_id.dto.EventRequest;
-import com.youthconnect.youthconnect_id.dto.EventResponse;
-import com.youthconnect.youthconnect_id.dto.MarkAttendanceRequest;
-import com.youthconnect.youthconnect_id.dto.RsvpRequest;
-import com.youthconnect.youthconnect_id.dto.UpdateAttendanceStatusRequest;
-import com.youthconnect.youthconnect_id.models.Event;
-import com.youthconnect.youthconnect_id.models.EventAttendance;
-import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
-import com.youthconnect.youthconnect_id.repositories.EventRepo;
-import com.youthconnect.youthconnect_id.repositories.projection.EventRsvpCountProjection;
+import com.youthconnect.youthconnect_id.event.dto.AttendanceResponse;
+import com.youthconnect.youthconnect_id.event.dto.EventRequest;
+import com.youthconnect.youthconnect_id.event.dto.EventResponse;
+import com.youthconnect.youthconnect_id.event.dto.MarkAttendanceRequest;
+import com.youthconnect.youthconnect_id.event.dto.RsvpRequest;
+import com.youthconnect.youthconnect_id.event.dto.UpdateAttendanceStatusRequest;
+import com.youthconnect.youthconnect_id.event.model.Event;
+import com.youthconnect.youthconnect_id.event.model.EventAttendance;
+import com.youthconnect.youthconnect_id.event.repository.EventAttendanceRepo;
+import com.youthconnect.youthconnect_id.event.repository.EventRepo;
+import com.youthconnect.youthconnect_id.event.repository.projection.EventRsvpCountProjection;
+import com.youthconnect.youthconnect_id.event.service.EventService;
 import com.youthconnect.youthconnect_id.services.EmailService;
-import com.youthconnect.youthconnect_id.services.EventService;
 import com.youthconnect.youthconnect_id.services.NotificationService;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;

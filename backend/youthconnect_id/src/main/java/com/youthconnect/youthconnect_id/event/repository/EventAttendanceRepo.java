@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.repositories;
+package com.youthconnect.youthconnect_id.event.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.youthconnect.youthconnect_id.models.EventAttendance;
-import com.youthconnect.youthconnect_id.repositories.projection.EventRsvpCountProjection;
+import com.youthconnect.youthconnect_id.event.model.EventAttendance;
+import com.youthconnect.youthconnect_id.event.repository.projection.EventRsvpCountProjection;
 
 @Repository
 public interface EventAttendanceRepo extends JpaRepository<EventAttendance, Integer> {

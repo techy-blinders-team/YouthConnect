@@ -1,4 +1,4 @@
-package com.youthconnect.youthconnect_id.controllers;
+package com.youthconnect.youthconnect_id.event.controller;
 
 import java.util.List;
 
@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.youthconnect.youthconnect_id.dto.AttendanceResponse;
-import com.youthconnect.youthconnect_id.dto.EventResponse;
-import com.youthconnect.youthconnect_id.dto.RsvpRequest;
+import com.youthconnect.youthconnect_id.event.dto.AttendanceResponse;
+import com.youthconnect.youthconnect_id.event.dto.EventResponse;
+import com.youthconnect.youthconnect_id.event.dto.RsvpRequest;
+import com.youthconnect.youthconnect_id.event.service.EventService;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimit;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimitType;
-import com.youthconnect.youthconnect_id.services.EventService;
 
 @RestController
 @RequestMapping("/api/events")

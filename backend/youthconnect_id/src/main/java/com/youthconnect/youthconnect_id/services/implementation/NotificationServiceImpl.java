@@ -11,11 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.dto.NotificationResponse;
+import com.youthconnect.youthconnect_id.event.repository.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.models.ConcernUpdate;
 import com.youthconnect.youthconnect_id.models.Notification;
 import com.youthconnect.youthconnect_id.repositories.ConcernRepo;
 import com.youthconnect.youthconnect_id.repositories.ConcernUpdateRepo;
-import com.youthconnect.youthconnect_id.repositories.EventAttendanceRepo;
 import com.youthconnect.youthconnect_id.repositories.NotificationRepo;
 import com.youthconnect.youthconnect_id.services.NotificationService;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
