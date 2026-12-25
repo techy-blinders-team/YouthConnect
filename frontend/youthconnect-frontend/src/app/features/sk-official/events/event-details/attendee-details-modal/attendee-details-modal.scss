@@ -1,0 +1,80 @@
+@use 'colors';
+@use '../dialog';
+
+:host {
+  display: contents;
+}
+
+// Inline present/absent badge shown in the Completed attended list
+
+.details-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: colors.$gray-900;
+  margin: 0 0 12px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid colors.$gray-225;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: colors.$gray-700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 14px;
+  color: colors.$gray-900;
+  font-weight: 400;
+  word-break: break-word;
+}
+
+.detail-value-bold {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  .detail-item.full-width {
+    grid-column: 1;
+  }
+}
+
+// ─── Modal Header Actions ─────────────────────────────────────────────────────
+
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+// ─── Toast Notifications ──────────────────────────────────────────────────────
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+
+// ─── Responsive tweaks for attendance panel ───────────────────────────────────
+
+// reuse .attendee-item and .attendee-index/.attendee-name from main styles

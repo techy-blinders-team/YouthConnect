@@ -1,758 +1,395 @@
 <div class="event-details-root">
+  <!-- Toast Notifications -->
+  <app-toast-stack />
 
-    <!-- Toast Notifications -->
-    <app-toast-stack />
-
-    <div class="event-details-container">
-        <div class="details-top-bar">
-            <button class="back-btn" (click)="goBack()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M19 12H5M12 19l-7-7 7-7" />
-                </svg>
-            </button>
-            <div class="details-actions" *ngIf="selectedEvent">
-                <button class="details-export-btn" (click)="exportEventReport()"
-                    *ngIf="selectedEvent.status?.toLowerCase() === 'completed'"
-                    title="Export Event Report as PDF">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="7 10 12 15 17 10"/>
-                        <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                    Export PDF
-                </button>
-                <button class="details-edit-btn" (click)="editEvent(selectedEvent)" title="Edit event"
-                    [disabled]="isEditDisabled(selectedEvent.status)">
-                    <img src="../../assets/sk-official-events-icons/edit.svg" alt="Edit" width="22" height="22">
-                </button>
-                <button class="details-delete-btn" (click)="deleteEvent(selectedEvent)" title="Delete event"
-                    [disabled]="isEventOngoing(selectedEvent.status)">
-                    <img src="../../assets/sk-official-events-icons/delete.svg" alt="Delete" width="22" height="22">
-                </button>
-            </div>
-        </div>
-
-        <div *ngIf="isLoading" class="loading-indicator">
-            <p>Loading event details...</p>
-        </div>
-
-        <div *ngIf="errorMessage && !isLoading" class="alert alert-error">
-            {{ errorMessage }}
-        </div>
-
-        <div *ngIf="selectedEvent" class="event-details-grid">
-            <!-- Left Card: Event Info -->
-            <div class="details-card details-card-main">
-                <div class="details-header">
-                    <div class="details-title-wrapper">
-                        <h1 class="details-title">{{ selectedEvent.title }}</h1>
-                    </div>
-                    <span class="status-pill" [ngClass]="(selectedEvent.status || 'upcoming').toLowerCase()">
-                        {{ selectedEvent.status || 'Upcoming' }}
-                    </span>
-                </div>
-
-                <div class="details-card-body">
-                    <p class="detail-text">{{ selectedEvent.description }}</p>
-
-                    <div class="detail-info-row">
-                        <img src="../../assets/sk-official-events-icons/location.svg" alt="Location" width="16"
-                            height="16">
-                        <span class="detail-info-label">LOCATION:</span>
-                        <span class="detail-info-value">{{ selectedEvent.location }}</span>
-                    </div>
-
-                    <div class="detail-info-row">
-                        <img src="../../assets/sk-official-events-icons/time.svg" alt="Time" width="16" height="16">
-                        <span class="detail-info-label">DATE & TIME:</span>
-                        <span class="detail-info-value">{{ formatDate(selectedEvent.eventDate) }}</span>
-                    </div>
-
-                    <div class="detail-info-row">
-                        <img src="../../assets/sk-official-events-icons/calendar.svg" alt="Joined" width="16"
-                            height="16">
-                        <span class="detail-info-label">JOINED:</span>
-                        <span class="detail-info-value">{{ selectedEvent.rsvpCount || 0 }} Joined</span>
-                    </div>
-                </div>
-
-                <div class="details-status-bar">
-                    <!-- Attendee Summary Chips -->
-                    <div class="attendee-summary" *ngIf="!isLoadingAttendees">
-                        <div class="summary-chip approved-chip">
-                            <span class="chip-count">{{ approvedCount }}</span>
-                            <span class="chip-label">Approved</span>
-                        </div>
-                        <div class="summary-chip pending-chip">
-                            <span class="chip-count">{{ pendingCount }}</span>
-                            <span class="chip-label">Pending</span>
-                        </div>
-                        <div class="summary-chip rejected-chip">
-                            <span class="chip-count">{{ rejectedCount }}</span>
-                            <span class="chip-label">Rejected</span>
-                        </div>
-                        <div class="summary-chip attended-chip" *ngIf="isAttendancePanelAvailable">
-                            <span class="chip-count">{{ attendedCount }}</span>
-                            <span class="chip-label">Attended</span>
-                        </div>
-                    </div>
-                    <button class="details-status-btn" [ngClass]="getStatusActionClass(selectedEvent.status)"
-                        [disabled]="isStatusActionDisabled(selectedEvent.status)"
-                        (click)="updateEventStatus(selectedEvent)">
-                        {{ isStatusUpdating ? 'Updating...' : getStatusActionLabel(selectedEvent.status) }}
-                    </button>
-                </div>
-            </div>
-
-            <!-- Right Card: Chart + Approved Attendees -->
-            <div class="details-card details-card-side">
-                <div class="details-card-body">
-                    <div class="rsvp-chart-section">
-                        <h4 class="chart-title">Join Overview</h4>
-                        <div class="chart-container">
-                            <div class="donut-chart">
-                                <svg viewBox="0 0 200 200" class="donut-svg">
-                                    <circle cx="100" cy="100" r="85" fill="none" stroke="#e8e8e8" stroke-width="30" />
-                                    <circle cx="100" cy="100" r="85" fill="none" stroke="#0052cc" stroke-width="30"
-                                        [attr.stroke-dasharray]="getJoinStrokeDasharray(selectedEvent)"
-                                        stroke-dashoffset="133.5" transform="rotate(-90 100 100)"
-                                        class="rsvp-segment" />
-                                </svg>
-                                <div class="chart-center-text">
-                                    <div class="percentage">{{ getJoinPercentage(selectedEvent) }}%</div>
-                                    <div class="label">Approved</div>
-                                </div>
-                            </div>
-                            <div class="chart-legend">
-                                <div class="legend-item">
-                                    <span class="legend-color rsvp-color"></span>
-                                    <span class="legend-label">Approved: {{ approvedCount }}</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color remaining-color"></span>
-                                    <span class="legend-label">Remaining: {{ getRemainingCount(selectedEvent) }}</span>
-                                </div>
-                                <div class="legend-item total">
-                                    <span class="legend-label">Participant Limit: {{ selectedEvent.attendeeLimit ??
-                                        'N/A' }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Attendees / Attended Section -->
-                    <div class="attendees-section">
-
-                        <!-- COMPLETED: show Attended list -->
-                        <ng-container *ngIf="selectedEvent.status?.toLowerCase() === 'completed'; else approvedSection">
-                            <div class="attendees-title-row">
-                                <h4 class="attendees-title">
-                                    {{ attendedCount }} / {{ approvedCount }} Attended
-                                </h4>
-                                <div class="attendees-title-actions">
-                                    <button class="btn-attendance-panel" (click)="openAttendancePanel()"
-                                        title="Mark post-event attendance">
-                                        Post-Event Attendance
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div *ngIf="isLoadingAttendees" class="attendees-loading">
-                                <p>Loading attendees...</p>
-                            </div>
-
-                            <ng-container *ngIf="!isLoadingAttendees">
-                                <div *ngIf="attendedCount > 0" class="attendees-list">
-                                    <div *ngFor="let attendee of approvedAttendees; let i = index"
-                                        class="attendee-item"
-                                        [class.clickable]="attendee.isAttended"
-                                        (click)="attendee.isAttended && openAttendeeDetailsModal(attendee)">
-                                        <span class="attendee-index">{{ i + 1 }}.</span>
-                                        <span class="attendee-name">{{ attendee.name }}</span>
-                                        <span class="att-inline-badge"
-                                            [class.present]="attendee.isAttended"
-                                            [class.absent]="!attendee.isAttended">
-                                            {{ attendee.isAttended ? '✓ Present' : '— Absent' }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div *ngIf="attendedCount === 0" class="attendees-empty">
-                                    <p>No attendees marked as present yet.</p>
-                                </div>
-                            </ng-container>
-                        </ng-container>
-
-                        <!-- NOT COMPLETED: show Approved list (original) -->
-                        <ng-template #approvedSection>
-                            <div class="attendees-title-row">
-                                <h4 class="attendees-title">
-                                    {{ approvedCount }} / {{ selectedEvent.attendeeLimit ?? '—' }} Approved
-                                </h4>
-                                <div class="attendees-title-actions">
-                                    <button class="btn-approval-panel" (click)="openApprovalPanel()"
-                                        *ngIf="!isAttendancePanelAvailable">
-                                        Attendee Approval
-                                        <span class="notification-badge" *ngIf="pendingCount > 0">{{ pendingCount }}</span>
-                                    </button>
-                                    <button class="btn-attendance-panel" (click)="openAttendancePanel()"
-                                        *ngIf="isAttendancePanelAvailable" title="Mark post-event attendance">
-                                        Post-Event Attendance
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div *ngIf="isLoadingAttendees" class="attendees-loading">
-                                <p>Loading attendees...</p>
-                            </div>
-
-                            <div *ngIf="!isLoadingAttendees && approvedCount > 0" class="attendees-list">
-                                <div *ngFor="let attendee of approvedAttendees; let i = index"
-                                    class="attendee-item clickable" (click)="openAttendeeDetailsModal(attendee)">
-                                    <span class="attendee-index">{{ i + 1 }}.</span>
-                                    <span class="attendee-name">{{ attendee.name }}</span>
-                                </div>
-                            </div>
-
-                            <div *ngIf="!isLoadingAttendees && approvedCount === 0" class="attendees-empty">
-                                <p>No approved attendees yet.</p>
-                            </div>
-                        </ng-template>
-
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="event-details-container">
+    <div class="details-top-bar">
+      <button class="back-btn" (click)="goBack()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <div class="details-actions" *ngIf="event() as event">
+        <button
+          class="details-export-btn"
+          (click)="exportReport(event)"
+          *ngIf="status() === 'completed'"
+          title="Export Event Report as PDF"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export PDF
+        </button>
+        <button
+          class="details-edit-btn"
+          (click)="isEditing = true"
+          title="Edit event"
+          [disabled]="hasStarted()"
+        >
+          <img src="assets/sk-official-events-icons/edit.svg" alt="Edit" width="22" height="22" />
+        </button>
+        <button
+          class="details-delete-btn"
+          (click)="isConfirmingDelete = true"
+          title="Delete event"
+          [disabled]="status() === 'ongoing'"
+        >
+          <img
+            src="assets/sk-official-events-icons/delete.svg"
+            alt="Delete"
+            width="22"
+            height="22"
+          />
+        </button>
+      </div>
     </div>
 
-    <!-- Approval Panel Backdrop -->
-    <div class="approval-panel-backdrop" *ngIf="isApprovalPanelOpen" (click)="closeApprovalPanel()"></div>
+    <div *ngIf="isLoading" class="loading-indicator">
+      <p>Loading event details...</p>
+    </div>
 
-    <!-- Approval Panel -->
-    <aside class="approval-panel" [class.open]="isApprovalPanelOpen" [attr.aria-hidden]="!isApprovalPanelOpen">
-        <div class="approval-panel-header">
-            <div>
-                <h2>Attendee Approval</h2>
-                <p>Review and manage event attendance requests</p>
+    <div *ngIf="errorMessage && !isLoading" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="event() as event" class="event-details-grid">
+      <!-- Left Card: Event Info -->
+      <div class="details-card details-card-main">
+        <div class="details-header">
+          <div class="details-title-wrapper">
+            <h1 class="details-title">{{ event.title }}</h1>
+          </div>
+          <span class="status-pill" [ngClass]="status()">
+            {{ event.status || 'Upcoming' }}
+          </span>
+        </div>
+
+        <div class="details-card-body">
+          <p class="detail-text">{{ event.description }}</p>
+
+          <div class="detail-info-row">
+            <img
+              src="assets/sk-official-events-icons/location.svg"
+              alt="Location"
+              width="16"
+              height="16"
+            />
+            <span class="detail-info-label">LOCATION:</span>
+            <span class="detail-info-value">{{ event.location }}</span>
+          </div>
+
+          <div class="detail-info-row">
+            <img src="assets/sk-official-events-icons/time.svg" alt="Time" width="16" height="16" />
+            <span class="detail-info-label">DATE & TIME:</span>
+            <span class="detail-info-value">{{ formatDateTime(event.eventDate) }}</span>
+          </div>
+
+          <div class="detail-info-row">
+            <img
+              src="assets/sk-official-events-icons/calendar.svg"
+              alt="Joined"
+              width="16"
+              height="16"
+            />
+            <span class="detail-info-label">JOINED:</span>
+            <span class="detail-info-value">{{ event.rsvpCount || 0 }} Joined</span>
+          </div>
+        </div>
+
+        <div class="details-status-bar">
+          <!-- Attendee Summary Chips -->
+          <div class="attendee-summary" *ngIf="!isLoadingAttendees">
+            <div class="summary-chip approved-chip">
+              <span class="chip-count">{{ counts().approved }}</span>
+              <span class="chip-label">Approved</span>
             </div>
-            <button class="close-btn" type="button" (click)="closeApprovalPanel()" aria-label="Close">&times;</button>
+            <div class="summary-chip pending-chip">
+              <span class="chip-count">{{ counts().pending }}</span>
+              <span class="chip-label">Pending</span>
+            </div>
+            <div class="summary-chip rejected-chip">
+              <span class="chip-count">{{ counts().rejected }}</span>
+              <span class="chip-label">Rejected</span>
+            </div>
+            <div class="summary-chip attended-chip" *ngIf="hasStarted()">
+              <span class="chip-count">{{ counts().attended }}</span>
+              <span class="chip-label">Attended</span>
+            </div>
+          </div>
+          <button
+            class="details-status-btn"
+            [ngClass]="statusActionClass"
+            [disabled]="isUpdatingStatus || status() === 'completed'"
+            (click)="askToChangeStatus()"
+          >
+            {{ statusActionLabel }}
+          </button>
         </div>
+      </div>
 
-        <!-- Filter Chips -->
-        <div class="approval-filter-group">
-            <button type="button" class="filter-chip" [class.active]="approvalFilter === 'pending'"
-                (click)="setApprovalFilter('pending')">
-                Pending
-                <span class="filter-count">{{ pendingCount }}</span>
-            </button>
-            <button type="button" class="filter-chip" [class.active]="approvalFilter === 'approved'"
-                (click)="setApprovalFilter('approved')">
-                Approved
-                <span class="filter-count">{{ approvedCount }}</span>
-            </button>
-            <button type="button" class="filter-chip" [class.active]="approvalFilter === 'rejected'"
-                (click)="setApprovalFilter('rejected')">
-                Rejected
-                <span class="filter-count">{{ rejectedCount }}</span>
-            </button>
-        </div>
-
-        <!-- Search -->
-        <div class="approval-search-section">
-            <input type="text" class="approval-search-input" placeholder="Search by name, email, or contact"
-                [(ngModel)]="approvalSearchQuery" (input)="approvalCurrentPage = 1" />
-        </div>
-
-        <!-- Messages -->
-        <div *ngIf="approvalError" class="approval-alert approval-alert-error">{{ approvalError }}</div>
-        <div *ngIf="approvalMessage" class="approval-alert approval-alert-success">{{ approvalMessage }}</div>
-
-        <!-- Attendee Cards -->
-        <div class="approval-list" *ngIf="paginatedApprovalAttendees.length > 0; else noApprovalRows">
-            <article class="approval-card" *ngFor="let attendee of paginatedApprovalAttendees; trackBy: trackByAttendanceId">
-                <div class="approval-card-head">
-                    <h3>{{ attendee.name }}</h3>
-                    <span class="approval-status" [class.pending]="attendee.approvalStatus === 'pending'"
-                        [class.approved]="attendee.approvalStatus === 'approved'"
-                        [class.rejected]="attendee.approvalStatus === 'rejected'">
-                        {{ attendee.approvalStatus | titlecase }}
-                    </span>
+      <!-- Right Card: Chart + Approved Attendees -->
+      <div class="details-card details-card-side">
+        <div class="details-card-body">
+          <div class="rsvp-chart-section">
+            <h4 class="chart-title">Join Overview</h4>
+            <div class="chart-container">
+              <div class="donut-chart">
+                <svg viewBox="0 0 200 200" class="donut-svg">
+                  <circle cx="100" cy="100" r="85" fill="none" stroke="#e8e8e8" stroke-width="30" />
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="85"
+                    fill="none"
+                    stroke="#0052cc"
+                    stroke-width="30"
+                    [attr.stroke-dasharray]="chartDashes()"
+                    stroke-dashoffset="133.5"
+                    transform="rotate(-90 100 100)"
+                    class="rsvp-segment"
+                  />
+                </svg>
+                <div class="chart-center-text">
+                  <div class="percentage">{{ joinPercentage() }}%</div>
+                  <div class="label">Approved</div>
                 </div>
-
-                <p class="approval-meta">Email: {{ attendee.email }}</p>
-                <p class="approval-meta">Contact: {{ attendee.contactNumber }}</p>
-
-                <div class="approval-actions">
-                    <button type="button" class="btn-see-details" (click)="openAttendeeDetailsModal(attendee)">
-                        See Details
-                    </button>
-                    <div class="action-buttons-right">
-                        <!-- Pending: Approve & Reject -->
-                        <ng-container *ngIf="attendee.approvalStatus === 'pending'">
-                            <button type="button" class="btn-approve"
-                                [disabled]="updatingAttendanceId !== null || isApprovalLocked"
-                                (click)="approveAttendee(attendee)">
-                                {{ updatingAttendanceId === attendee.attendanceId && updatingAction === 'approve' ?
-                                'Approving...' : 'Approve' }}
-                            </button>
-                            <button type="button" class="btn-reject"
-                                [disabled]="updatingAttendanceId !== null || isApprovalLocked"
-                                (click)="openRejectModal(attendee)">
-                                Reject
-                            </button>
-                        </ng-container>
-                        <!-- Approved: can reject -->
-                        <ng-container *ngIf="attendee.approvalStatus === 'approved'">
-                            <button type="button" class="btn-reject"
-                                [disabled]="updatingAttendanceId !== null || isApprovalLocked"
-                                (click)="openRejectModal(attendee)">
-                                Reject
-                            </button>
-                        </ng-container>
-                        <!-- Rejected: can approve -->
-                        <ng-container *ngIf="attendee.approvalStatus === 'rejected'">
-                            <button type="button" class="btn-approve"
-                                [disabled]="updatingAttendanceId !== null || isApprovalLocked"
-                                (click)="approveAttendee(attendee)">
-                                {{ updatingAttendanceId === attendee.attendanceId && updatingAction === 'approve' ?
-                                'Approving...' : 'Approve' }}
-                            </button>
-                        </ng-container>
-                    </div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item">
+                  <span class="legend-color rsvp-color"></span>
+                  <span class="legend-label">Approved: {{ counts().approved }}</span>
                 </div>
-            </article>
-        </div>
-
-        <!-- Sticky Pagination Footer -->
-        <div class="approval-pagination-footer" *ngIf="filteredApprovalAttendees.length > approvalItemsPerPage">
-          <app-pagination variant="panel" itemName="attendee request" [totalItems]="filteredApprovalAttendees.length" [pageSize]="approvalItemsPerPage" [(page)]="approvalCurrentPage" />
-        </div>
-
-        <ng-template #noApprovalRows>
-            <div class="approval-empty-state">
-                <p>No attendees found for this filter.</p>
+                <div class="legend-item">
+                  <span class="legend-color remaining-color"></span>
+                  <span class="legend-label">Remaining: {{ remainingCount() }}</span>
+                </div>
+                <div class="legend-item total">
+                  <span class="legend-label"
+                    >Participant Limit: {{ event.attendeeLimit ?? 'N/A' }}</span
+                  >
+                </div>
+              </div>
             </div>
-        </ng-template>
-    </aside>
+          </div>
 
-    <!-- Post-Event Attendance Panel Backdrop -->
-    <div class="approval-panel-backdrop" *ngIf="isAttendancePanelOpen" (click)="closeAttendancePanel()"></div>
+          <!-- Attendees / Attended Section -->
+          <div class="attendees-section">
+            <!-- COMPLETED: show Attended list -->
+            <ng-container *ngIf="status() === 'completed'; else approvedSection">
+              <div class="attendees-title-row">
+                <h4 class="attendees-title">
+                  {{ counts().attended }} / {{ counts().approved }} Attended
+                </h4>
+                <div class="attendees-title-actions">
+                  <button
+                    class="btn-attendance-panel"
+                    (click)="attendancePanel().open()"
+                    title="Mark post-event attendance"
+                  >
+                    Post-Event Attendance
+                  </button>
+                </div>
+              </div>
 
-    <!-- Post-Event Attendance Panel -->
-    <aside class="approval-panel attendance-panel" [class.open]="isAttendancePanelOpen"
-        [attr.aria-hidden]="!isAttendancePanelOpen">
-        <div class="approval-panel-header">
-            <div>
-                <h2>Post-Event Attendance</h2>
-                <p>Mark which approved attendees actually showed up</p>
-            </div>
-            <button class="close-btn" type="button" (click)="closeAttendancePanel()" aria-label="Close">&times;</button>
-        </div>
+              <div *ngIf="isLoadingAttendees" class="attendees-loading">
+                <p>Loading attendees...</p>
+              </div>
 
-        <!-- Attendance Summary Bar -->
-        <div class="attendance-summary-bar">
-            <div class="att-stat att-stat--clickable" [class.att-stat--active]="attendanceStatFilter === 'present'"
-                (click)="setAttendanceStatFilter('present')">
-                <span class="att-stat-count attended-color">{{ attendedCount }}</span>
-                <span class="att-stat-label">Attended</span>
-            </div>
-            <div class="att-stat-divider"></div>
-            <div class="att-stat att-stat--clickable" [class.att-stat--active]="attendanceStatFilter === 'absent'"
-                (click)="setAttendanceStatFilter('absent')">
-                <span class="att-stat-count absent-color">{{ absentCount }}</span>
-                <span class="att-stat-label">Not Attended</span>
-            </div>
-            <div class="att-stat-divider"></div>
-            <div class="att-stat att-stat--clickable" [class.att-stat--active]="attendanceStatFilter === 'approved'"
-                (click)="setAttendanceStatFilter('approved')">
-                <span class="att-stat-count total-color">{{ approvedCount }}</span>
-                <span class="att-stat-label">Approved</span>
-            </div>
-        </div>
-
-        <!-- Compact list when a stat is selected -->
-        <div class="att-compact-section" *ngIf="attendanceStatFilter !== null">
-            <div class="att-compact-header">
-                <button class="att-compact-back" type="button" (click)="setAttendanceStatFilter(attendanceStatFilter!)"
-                    aria-label="Back">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5">
-                        <path d="M19 12H5M12 19l-7-7 7-7" />
-                    </svg>
-                </button>
-                <span class="att-compact-title">
-                    <ng-container *ngIf="attendanceStatFilter === 'present'">Present ({{ attendedCount
-                        }})</ng-container>
-                    <ng-container *ngIf="attendanceStatFilter === 'absent'">Absent ({{ absentCount }})</ng-container>
-                    <ng-container *ngIf="attendanceStatFilter === 'approved'">Approved ({{ approvedCount
-                        }})</ng-container>
-                </span>
-            </div>
-            <div class="att-compact-list" *ngIf="filteredAttendancePanelAttendees.length > 0; else emptyCompact">
-                <div class="attendee-item clickable"
-                    *ngFor="let attendee of filteredAttendancePanelAttendees; let i = index"
-                    (click)="openAttendeeDetailsModal(attendee, attendanceStatFilter!)">
+              <ng-container *ngIf="!isLoadingAttendees">
+                <div *ngIf="counts().attended > 0" class="attendees-list">
+                  <div
+                    *ngFor="let attendee of approvedAttendees(); let i = index"
+                    class="attendee-item"
+                    [class.clickable]="attendee.isAttended"
+                    (click)="attendee.isAttended && viewAttendee(attendee)"
+                  >
                     <span class="attendee-index">{{ i + 1 }}.</span>
                     <span class="attendee-name">{{ attendee.name }}</span>
-                    <span class="att-compact-badge" [class.present]="attendee.isAttended"
-                        [class.absent]="!attendee.isAttended">
-                        {{ attendee.isAttended ? '✓' : '—' }}
+                    <span
+                      class="att-inline-badge"
+                      [class.present]="attendee.isAttended"
+                      [class.absent]="!attendee.isAttended"
+                    >
+                      {{ attendee.isAttended ? '✓ Present' : '— Absent' }}
                     </span>
+                  </div>
                 </div>
-            </div>
-            <ng-template #emptyCompact>
-                <div class="approval-empty-state">
-                    <p>No attendees in this group.</p>
+                <div *ngIf="counts().attended === 0" class="attendees-empty">
+                  <p>No attendees marked as present yet.</p>
                 </div>
+              </ng-container>
+            </ng-container>
+
+            <!-- NOT COMPLETED: show Approved list (original) -->
+            <ng-template #approvedSection>
+              <div class="attendees-title-row">
+                <h4 class="attendees-title">
+                  {{ counts().approved }} / {{ event.attendeeLimit ?? '—' }} Approved
+                </h4>
+                <div class="attendees-title-actions">
+                  <button
+                    class="btn-approval-panel"
+                    (click)="approvalPanel().open()"
+                    *ngIf="!hasStarted()"
+                  >
+                    Attendee Approval
+                    <span class="notification-badge" *ngIf="counts().pending > 0">{{
+                      counts().pending
+                    }}</span>
+                  </button>
+                  <button
+                    class="btn-attendance-panel"
+                    (click)="attendancePanel().open()"
+                    *ngIf="hasStarted()"
+                    title="Mark post-event attendance"
+                  >
+                    Post-Event Attendance
+                  </button>
+                </div>
+              </div>
+
+              <div *ngIf="isLoadingAttendees" class="attendees-loading">
+                <p>Loading attendees...</p>
+              </div>
+
+              <div *ngIf="!isLoadingAttendees && counts().approved > 0" class="attendees-list">
+                <div
+                  *ngFor="let attendee of approvedAttendees(); let i = index"
+                  class="attendee-item clickable"
+                  (click)="viewAttendee(attendee)"
+                >
+                  <span class="attendee-index">{{ i + 1 }}.</span>
+                  <span class="attendee-name">{{ attendee.name }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="!isLoadingAttendees && counts().approved === 0" class="attendees-empty">
+                <p>No approved attendees yet.</p>
+              </div>
             </ng-template>
+          </div>
         </div>
-
-        <!-- Search (hidden when a stat filter is active) -->
-        <div class="approval-search-section" *ngIf="attendanceStatFilter === null">
-            <input type="text" class="approval-search-input" placeholder="Search by name, email, or contact"
-                [(ngModel)]="attendanceSearchQuery" (input)="resetAttendanceVisibleCount()" />
-        </div>
-
-        <!-- Messages -->
-        <div *ngIf="attendancePanelError" class="approval-alert approval-alert-error">{{ attendancePanelError }}</div>
-        <div *ngIf="attendancePanelMessage" class="approval-alert approval-alert-success">{{ attendancePanelMessage }}
-        </div>
-
-        <!-- Attendee Cards (hidden when a stat filter is active) -->
-        <ng-container *ngIf="attendanceStatFilter === null">
-            <div class="approval-list" *ngIf="displayedAttendancePanelAttendees.length > 0; else noAttendanceRows">
-                <article class="approval-card attendance-card" [class.is-present]="attendee.isAttended"
-                    [class.is-absent]="!attendee.isAttended" *ngFor="let attendee of displayedAttendancePanelAttendees">
-                    <div class="approval-card-head">
-                        <h3>{{ attendee.name }}</h3>
-                        <span class="attendance-status-badge" [class.present]="attendee.isAttended"
-                            [class.absent]="!attendee.isAttended">
-                            {{ attendee.isAttended ? 'Present' : 'Absent' }}
-                        </span>
-                    </div>
-                    <p class="approval-meta attended-at-text" *ngIf="attendee.isAttended">
-                        Marked present: {{ formatAttendedAt(attendee.attendedAt) }}
-                    </p>
-
-                    <div class="approval-actions">
-                        <button type="button" class="btn-see-details" (click)="openAttendeeDetailsModal(attendee)">
-                            See Details
-                        </button>
-                        <div class="action-buttons-right">
-                            <button type="button" class="btn-mark-present" *ngIf="!attendee.isAttended"
-                                [disabled]="markingAttendanceId !== null" (click)="toggleAttendance(attendee)">
-                                {{ markingAttendanceId === attendee.attendanceId ? 'Marking...' : 'Mark Present' }}
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-
-            <!-- See More Button -->
-            <div class="see-more-wrapper" *ngIf="visibleAttendanceCount < filteredAttendancePanelAttendees.length">
-                <button class="see-more-btn" type="button" (click)="showMoreAttendance()">See More</button>
-            </div>
-
-            <ng-template #noAttendanceRows>
-                <div class="approval-empty-state">
-                    <p>No approved attendees found.</p>
-                </div>
-            </ng-template>
-        </ng-container>
-    </aside>
-
-    <!-- Edit Event Modal -->
-    <div class="modal-overlay" *ngIf="isEditModalOpen">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Edit Event</h2>
-                    <p class="modal-subtitle">Update event details</p>
-                </div>
-                <button class="close-btn" (click)="closeEditModal()">✕</button>
-            </div>
-
-            <div class="modal-body-wrapper">
-                <div *ngIf="editModalError" class="modal-alert alert-error">{{ editModalError }}</div>
-                <form [formGroup]="editForm">
-                    <div class="modal-body">
-                        <div class="form-group">
-                            <label class="form-label">Event Title <span class="required">*</span></label>
-                            <input type="text" class="form-input" placeholder="Enter event title"
-                                formControlName="eventTitle" maxlength="50">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="editForm.get('eventTitle')?.invalid && editForm.get('eventTitle')?.touched">
-                                    <span *ngIf="editForm.get('eventTitle')?.hasError('required')">Event title is required</span>
-                                    <span *ngIf="editForm.get('eventTitle')?.hasError('maxlength')">Title cannot exceed 50 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(editForm.get('eventTitle')?.value?.length || 0) >= 50">{{ editForm.get('eventTitle')?.value?.length || 0 }}/50</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">Event Description <span class="required">*</span></label>
-                            <textarea class="form-textarea" placeholder="Enter event description" rows="4"
-                                formControlName="description" maxlength="750"></textarea>
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched">
-                                    <span *ngIf="editForm.get('description')?.hasError('required')">Description is required</span>
-                                    <span *ngIf="editForm.get('description')?.hasError('maxlength')">Description cannot exceed 750 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(editForm.get('description')?.value?.length || 0) >= 750">{{ editForm.get('description')?.value?.length || 0 }}/750</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">Event Date & Time <span class="required">*</span></label>
-                            <input type="datetime-local" class="form-input" formControlName="dateTime">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="editForm.get('dateTime')?.invalid && editForm.get('dateTime')?.touched">
-                                    <span>Date and time are required</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">Event Location <span class="required">*</span></label>
-                            <input type="text" class="form-input" placeholder="Enter event location"
-                                formControlName="location" maxlength="50">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="editForm.get('location')?.invalid && editForm.get('location')?.touched">
-                                    <span *ngIf="editForm.get('location')?.hasError('required')">Location is required</span>
-                                    <span *ngIf="editForm.get('location')?.hasError('maxlength')">Location cannot exceed 50 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(editForm.get('location')?.value?.length || 0) >= 50">{{ editForm.get('location')?.value?.length || 0 }}/50</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">Number of Attendees <span class="required">*</span></label>
-                            <input type="number" class="form-input" placeholder="e.g. 50"
-                                formControlName="attendeeLimit" min="1" max="1000">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="editForm.get('attendeeLimit')?.invalid && editForm.get('attendeeLimit')?.touched">
-                                    <span *ngIf="editForm.get('attendeeLimit')?.hasError('required')">Number of attendees is required</span>
-                                    <span *ngIf="editForm.get('attendeeLimit')?.hasError('min')">Must be at least 1 (cannot be zero)</span>
-                                    <span *ngIf="editForm.get('attendeeLimit')?.hasError('max')">Cannot exceed 1,000 attendees</span>
-                                </div>
-                                <span class="char-counter">max 1,000</span>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeEditModal()"
-                    [disabled]="isLoading">Cancel</button>
-                <button type="button" class="btn-confirm-edit" (click)="submitEditEvent()"
-                    [disabled]="editForm.invalid || isLoading || !editFormHasChanges">
-                    {{ isLoading ? 'Updating...' : 'Update Event' }}
-                </button>
-            </div>
-        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Edit Confirm Modal -->
-    <div class="modal-overlay" *ngIf="isEditConfirmModalOpen">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Confirm Update</h2>
-                </div>
-                <button class="close-btn" (click)="closeEditConfirmModal()">✕</button>
-            </div>
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <p class="confirmation-text">
-                        Are you sure you want to update <strong>{{ editForm.get('eventTitle')?.value }}</strong>?
-                    </p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeEditConfirmModal()"
-                    [disabled]="isLoading">Cancel</button>
-                <button type="button" class="btn-confirm-edit" (click)="confirmEditSubmission()" [disabled]="isLoading">
-                    {{ isLoading ? 'Updating...' : 'Update' }}
-                </button>
-            </div>
+  <app-attendee-approval-panel
+    [eventId]="eventId"
+    [attendees]="attendees()"
+    [locked]="hasStarted()"
+    (attendeeChange)="replaceAttendee($event)"
+    (viewDetails)="viewAttendee($event)"
+  />
+
+  <app-attendance-panel
+    [eventId]="eventId"
+    [attendees]="attendees()"
+    (attendeeChange)="replaceAttendee($event)"
+    (viewDetails)="viewAttendee($event.attendee, $event.statusLabel)"
+  />
+
+  <!-- Delete Event Modal -->
+  <div class="modal-overlay" *ngIf="isConfirmingDelete && event() as event">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Confirm Delete</h2>
         </div>
-    </div>
-
-    <!-- Delete Event Modal -->
-    <div class="modal-overlay" *ngIf="isDeleteModalOpen">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Confirm Delete</h2>
-                </div>
-                <button class="close-btn" (click)="closeDeleteModal()">✕</button>
-            </div>
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <p class="confirmation-text">
-                        Are you sure you want to permanently delete <strong>{{ selectedEvent?.title }}</strong>? This
-                        action cannot be undone.
-                    </p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeDeleteModal()"
-                    [disabled]="isLoading">Cancel</button>
-                <button type="button" class="btn-delete" (click)="confirmDeleteEvent()" [disabled]="isLoading">
-                    {{ isLoading ? 'Deleting...' : 'Delete' }}
-                </button>
-            </div>
+        <button class="close-btn" (click)="isConfirmingDelete = false">✕</button>
+      </div>
+      <div class="modal-body-wrapper">
+        <div class="modal-body">
+          <p class="confirmation-text">
+            Are you sure you want to permanently delete <strong>{{ event.title }}</strong>? This
+            action cannot be undone.
+          </p>
         </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="isConfirmingDelete = false"
+          [disabled]="isDeleting"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-delete"
+          (click)="deleteEvent(event)"
+          [disabled]="isDeleting"
+        >
+          {{ isDeleting ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- Status Update Confirmation Modal -->
-    <div class="modal-overlay" *ngIf="isStatusConfirmModalOpen">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Confirm Status Update</h2>
-                </div>
-                <button class="close-btn" (click)="closeStatusConfirmModal()">✕</button>
-            </div>
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <p class="confirmation-text">
-                        Are you sure you want to set <strong>{{ pendingStatusEvent?.title }}</strong> to
-                        <strong>{{ pendingNextStatus }}</strong>?
-                    </p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeStatusConfirmModal()"
-                    [disabled]="isStatusUpdating">Cancel</button>
-                <button type="button" class="btn-confirm-edit" (click)="confirmStatusUpdate()"
-                    [disabled]="isStatusUpdating">
-                    {{ isStatusUpdating ? 'Updating...' : 'Confirm' }}
-                </button>
-            </div>
+  <!-- Status Update Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="nextStatus && event() as event">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Confirm Status Update</h2>
         </div>
-    </div>
-
-    <!-- Attendee Details Modal -->
-    <div class="modal-overlay" *ngIf="isAttendeeDetailsModalOpen && selectedAttendeeProfile">
-        <div class="modal-content modal-attendee-details" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Attendee Details</h2>
-                    <p class="modal-subtitle">Complete attendee information overview</p>
-                </div>
-                <div class="modal-header-actions">
-                    <span class="approval-status modal-status-badge"
-                        [class.pending]="attendeeModalStatusLabel === 'pending'"
-                        [class.approved]="attendeeModalStatusLabel === 'approved'"
-                        [class.rejected]="attendeeModalStatusLabel === 'rejected'"
-                        [class.present]="attendeeModalStatusLabel === 'present'"
-                        [class.absent]="attendeeModalStatusLabel === 'absent'">
-                        {{ attendeeModalStatusLabel | uppercase }}
-                    </span>
-                    <button class="close-btn" (click)="closeAttendeeDetailsModal()">✕</button>
-                </div>
-            </div>
-
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <div class="details-section">
-                        <h3 class="section-title">Personal Information</h3>
-                        <div class="details-grid">
-                            <div class="detail-item full-width">
-                                <span class="detail-label">Full Name:</span>
-                                <span class="detail-value detail-value-bold">
-                                    {{ selectedAttendeeProfile.firstName }}
-                                    {{ selectedAttendeeProfile.middleName || '' }}
-                                    {{ selectedAttendeeProfile.lastName }}
-                                    {{ selectedAttendeeProfile.suffix || '' }}
-                                </span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">Gender:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile.gender }}</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">Birthday:</span>
-                                <span class="detail-value">{{ formatBirthday(selectedAttendeeProfile.birthday || '')
-                                    }}</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">Age:</span>
-                                <span class="detail-value">{{ getAge(selectedAttendeeProfile.birthday || '') }} years
-                                    old</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">Civil Status:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile.civilStatus }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="details-section">
-                        <h3 class="section-title">Contact Information</h3>
-                        <div class="details-grid">
-                            <div class="detail-item">
-                                <span class="detail-label">Email:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile.email || 'N/A' }}</span>
-                            </div>
-                            <div class="detail-item">
-                                <span class="detail-label">Contact Number:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile.contactNumber }}</span>
-                            </div>
-                            <div class="detail-item full-width">
-                                <span class="detail-label">Complete Address:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile.completeAddress || 'N/A'
-                                    }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <button class="close-btn" (click)="nextStatus = null">✕</button>
+      </div>
+      <div class="modal-body-wrapper">
+        <div class="modal-body">
+          <p class="confirmation-text">
+            Are you sure you want to set <strong>{{ event.title }}</strong> to
+            <strong>{{ nextStatus }}</strong>?
+          </p>
         </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="nextStatus = null"
+          [disabled]="isUpdatingStatus"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-confirm-edit"
+          (click)="changeStatus(event, nextStatus!)"
+          [disabled]="isUpdatingStatus"
+        >
+          {{ isUpdatingStatus ? 'Updating...' : 'Confirm' }}
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- Rejection Modal -->
-    <div class="modal-overlay" *ngIf="isRejectModalOpen" (click)="closeRejectModal()">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Reject Attendee</h2>
-                    <p class="modal-subtitle">Provide a reason for rejection</p>
-                </div>
-                <button class="close-btn" (click)="closeRejectModal()">✕</button>
-            </div>
+  @if (isEditing && event(); as event) {
+    <app-edit-event-modal [event]="event" (saved)="onSaved($event)" (closed)="isEditing = false" />
+  }
 
-            <div class="modal-body-wrapper">
-                <div *ngIf="rejectionError" class="modal-alert alert-error">{{ rejectionError }}</div>
-
-                <div class="modal-body">
-                    <p class="reject-attendee-name">
-                        <strong>Attendee:</strong> {{ rejectingAttendee?.name }}
-                    </p>
-
-                    <div class="form-group">
-                        <label class="form-label">Reason for Rejection <span class="required">*</span></label>
-                        <textarea class="form-textarea"
-                            placeholder="Please provide a clear reason for rejecting this attendee..." rows="4"
-                            [(ngModel)]="rejectionReason" maxlength="500"
-                            [disabled]="updatingAttendanceId !== null"></textarea>
-                        <div class="char-count">{{ rejectionReason.length }}/500</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeRejectModal()"
-                    [disabled]="updatingAttendanceId !== null">
-                    Cancel
-                </button>
-                <button type="button" class="btn-reject-confirm" (click)="confirmRejectAttendee()"
-                    [disabled]="!rejectionReason.trim() || updatingAttendanceId !== null">
-                    {{ updatingAttendanceId !== null ? 'Rejecting...' : 'Confirm Rejection' }}
-                </button>
-            </div>
-        </div>
-    </div>
-
+  @if (viewedAttendee(); as viewed) {
+    <app-attendee-details-modal
+      [profile]="viewed.profile"
+      [statusLabel]="viewed.statusLabel"
+      (closed)="viewedAttendee.set(null)"
+    />
+  }
 </div>

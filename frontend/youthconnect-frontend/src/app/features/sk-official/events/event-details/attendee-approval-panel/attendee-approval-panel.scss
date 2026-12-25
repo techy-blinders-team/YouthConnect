@@ -1,0 +1,189 @@
+@use 'colors';
+@use '../dialog';
+
+:host {
+  display: contents;
+}
+
+// Inline present/absent badge shown in the Completed attended list
+
+// ─── Approval Panel ───────────────────────────────────────────────────────────
+
+.approval-filter-group {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 8px;
+}
+
+.filter-chip {
+  border: 1px solid colors.$slate-200;
+  background: colors.$slate-50;
+  color: colors.$slate-600;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  &.active {
+    background: colors.$blue;
+    border-color: colors.$blue;
+    color: colors.$white;
+
+    .filter-count {
+      background: colors.$white;
+      color: colors.$blue;
+    }
+  }
+}
+
+.filter-count {
+  background: colors.$red-bright;
+  color: colors.$white;
+  border-radius: 999px;
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 4px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.approval-pagination-footer {
+  flex-shrink: 0;
+  background: colors.$white;
+  border-top: 1px solid colors.$slate-100;
+  padding: 12px 20px 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.btn-approve {
+  background: colors.$green;
+  color: colors.$white;
+  padding: 6px 16px !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: colors.$green-hover;
+  }
+
+  &:disabled {
+    background: colors.$green-250;
+    cursor: not-allowed;
+  }
+}
+
+.btn-reject {
+  background: colors.$red-bright;
+  color: colors.$white;
+  padding: 4px 16px !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: colors.$red-strong;
+  }
+
+  &:disabled {
+    background: colors.$red-300;
+    cursor: not-allowed;
+  }
+}
+
+// ─── Rejection Modal ──────────────────────────────────────────────────────────
+
+.btn-reject-confirm {
+  padding: 11px 28px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background-color: colors.$red-bright;
+  color: white;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  &:hover:not(:disabled) {
+    background-color: colors.$red-strong;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+  }
+
+  &:disabled {
+    background-color: colors.$red-300;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+// ─── Toast Notifications ──────────────────────────────────────────────────────
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+
+// ─── Responsive tweaks for attendance panel ───────────────────────────────────
+
+// reuse .attendee-item and .attendee-index/.attendee-name from main styles
+
+// ─── Rejection Modal Styles ───────────────────────────────────────────────
+
+.reject-attendee-name {
+  margin-bottom: 20px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  font-size: 14px;
+  color: colors.$slate-900;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.btn-reject-confirm {
+  padding: 10px 24px;
+  background: colors.$red-bright;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: colors.$red-strong;
+  }
+
+  &:disabled {
+    background: colors.$slate-250;
+    cursor: not-allowed;
+  }
+}
