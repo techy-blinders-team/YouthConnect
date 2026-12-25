@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, interval, of, Subscription, switchMap } from 'rxjs';
 import { EventService, EventResponse, EventRequest, AttendanceResponse } from '@core/services/event.service';
-import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
+import { YouthMemberManagementService, YouthProfileAccount } from '@core/services/youth-member-management.service';
 import { SessionService } from '@core/services/session.service';
 
 export interface AttendeeRecord {
@@ -18,6 +18,11 @@ export interface AttendeeRecord {
   registeredAt: string;
   isAttended: boolean;
   attendedAt?: string;
+}
+
+export interface AttendeeProfile extends YouthProfileAccount {
+  email: string;
+  approvalStatus: AttendeeRecord['approvalStatus'];
 }
 
 @Component({
@@ -71,7 +76,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
   // Attendee details modal
   isAttendeeDetailsModalOpen = false;
-  selectedAttendeeProfile: any = null;
+  selectedAttendeeProfile: AttendeeProfile | null = null;
   attendeeModalStatusLabel = '';
 
   // Toast notifications
@@ -85,7 +90,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
   editModalError = '';
   pendingEditPayload: EventRequest | null = null;
   currentAdminId = 0;
-  private editFormOriginalValues: any = null;
+  private editFormOriginalValues: Record<string, unknown> | null = null;
 
   // Delete modal
   isDeleteModalOpen = false;
@@ -332,30 +337,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         const chartCX  = groupStartX + chartR;
         const chartCY  = y + chartR + 2;
 
-        // Draw donut segments using filled wedges + white centre hole
-        const drawSegment = (
-          cx: number, cy: number, r: number,
-          startAngle: number, endAngle: number,
-          rgb: [number, number, number]
-        ) => {
-          if (endAngle <= startAngle) return;
-          const steps = Math.max(2, Math.round((endAngle - startAngle) / (Math.PI / 36)));
-          const pts: number[][] = [[cx, cy]];
-          for (let s = 0; s <= steps; s++) {
-            const a = startAngle + (endAngle - startAngle) * (s / steps);
-            pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-          }
-          pts.push([cx, cy]);
-          doc.setFillColor(...rgb);
-          doc.setDrawColor(...rgb);
-          // draw as filled polygon
-          (doc as any).polygon(
-            pts.map(p => ({ x: p[0], y: p[1] })),
-            'F'
-          );
-        };
-
-        // Fallback polygon via lines if .polygon not available
+        // Draw a filled wedge; the white circle drawn later turns the pie into a donut
         const drawPie = (
           cx: number, cy: number, r: number,
           startDeg: number, endDeg: number,
@@ -374,17 +356,9 @@ export class EventDetailsPage implements OnInit, OnDestroy {
             const a = startR + (endR - startR) * (s / steps);
             pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
           }
-          // Use jsPDF internal drawing
-          const first = pts[0];
-          (doc as any).internal.write(
-            `${(doc as any).internal.getCoordinateString(first[0])} ${(doc as any).internal.getVerticalCoordinateString(first[1])} m`
-          );
-          for (let i = 1; i < pts.length; i++) {
-            (doc as any).internal.write(
-              `${(doc as any).internal.getCoordinateString(pts[i][0])} ${(doc as any).internal.getVerticalCoordinateString(pts[i][1])} l`
-            );
-          }
-          (doc as any).internal.write('f');
+          doc.moveTo(pts[0][0], pts[0][1]);
+          pts.slice(1).forEach(([x, y]) => doc.lineTo(x, y));
+          doc.fill();
         };
 
         if (total > 0) {
@@ -556,7 +530,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         }
 
         // ── Footer on every page ──────────────────────────────────────────
-        const totalPages = (doc.internal as any).getNumberOfPages();
+        const totalPages = doc.getNumberOfPages();
         for (let p = 1; p <= totalPages; p++) {
           doc.setPage(p);
           doc.setFont('helvetica', 'normal');
@@ -603,10 +577,11 @@ export class EventDetailsPage implements OnInit, OnDestroy {
   }
 
   get editFormHasChanges(): boolean {
-    if (!this.editFormOriginalValues) return false;
+    const original = this.editFormOriginalValues;
+    if (!original) return false;
     const current = this.editForm.value;
-    return Object.keys(this.editFormOriginalValues).some(
-      key => String(current[key] ?? '') !== String(this.editFormOriginalValues[key] ?? '')
+    return Object.keys(original).some(
+      key => String(current[key] ?? '') !== String(original[key] ?? '')
     );
   }
 

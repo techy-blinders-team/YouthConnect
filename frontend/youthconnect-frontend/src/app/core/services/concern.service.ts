@@ -68,11 +68,11 @@ export class ConcernService {
         return this.http.put<ConcernResponse>(`${this.apiUrl}/${concernId}`, request);
     }
 
-    deleteConcern(concernId: number): Observable<any> {
+    deleteConcern(concernId: number): Observable<string> {
         return this.http.delete(`${this.apiUrl}/${concernId}`, { responseType: 'text' });
     }
 
-    cancelConcern(concernId: number): Observable<any> {
+    cancelConcern(concernId: number): Observable<string> {
         return this.http.patch(`${this.apiUrl}/${concernId}/cancel`, {}, { responseType: 'text' });
     }
 

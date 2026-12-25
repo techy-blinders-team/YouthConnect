@@ -60,7 +60,7 @@ export class EventService {
         return this.http.put<EventResponse>(`${this.skApiUrl}/${eventId}`, request);
     }
 
-    deleteEvent(eventId: number): Observable<any> {
+    deleteEvent(eventId: number): Observable<string> {
         return this.http.delete(`${this.skApiUrl}/${eventId}`, { responseType: 'text' });
     }
 
@@ -73,11 +73,11 @@ export class EventService {
         return this.http.get<EventResponse>(`${this.apiUrl}/${eventId}`);
     }
 
-    rsvpEvent(request: RsvpRequest): Observable<any> {
+    rsvpEvent(request: RsvpRequest): Observable<string> {
         return this.http.post(`${this.apiUrl}/rsvp`, request, { responseType: 'text' });
     }
 
-    cancelRsvp(eventId: number, userId: number): Observable<any> {
+    cancelRsvp(eventId: number, userId: number): Observable<string> {
         return this.http.delete(`${this.apiUrl}/${eventId}/rsvp/${userId}`, { responseType: 'text' });
     }
 
@@ -90,10 +90,7 @@ export class EventService {
     }
 
     updateAttendanceStatus(eventId: number, attendanceId: number, approvalStatus: 'approved' | 'rejected' | 'pending', rejectionReason?: string): Observable<AttendanceResponse> {
-        const body: any = { approvalStatus };
-        if (rejectionReason) {
-            body.rejectionReason = rejectionReason;
-        }
+        const body = rejectionReason ? { approvalStatus, rejectionReason } : { approvalStatus };
         return this.http.patch<AttendanceResponse>(`${this.skApiUrl}/${eventId}/rsvp/${attendanceId}/status`, body);
     }
 

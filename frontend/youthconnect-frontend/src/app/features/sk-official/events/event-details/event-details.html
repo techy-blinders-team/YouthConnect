@@ -708,29 +708,29 @@
                             <div class="detail-item full-width">
                                 <span class="detail-label">Full Name:</span>
                                 <span class="detail-value detail-value-bold">
-                                    {{ selectedAttendeeProfile?.firstName }}
-                                    {{ selectedAttendeeProfile?.middleName || '' }}
-                                    {{ selectedAttendeeProfile?.lastName }}
-                                    {{ selectedAttendeeProfile?.suffix || '' }}
+                                    {{ selectedAttendeeProfile.firstName }}
+                                    {{ selectedAttendeeProfile.middleName || '' }}
+                                    {{ selectedAttendeeProfile.lastName }}
+                                    {{ selectedAttendeeProfile.suffix || '' }}
                                 </span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Gender:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile?.gender }}</span>
+                                <span class="detail-value">{{ selectedAttendeeProfile.gender }}</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Birthday:</span>
-                                <span class="detail-value">{{ formatBirthday(selectedAttendeeProfile?.birthday || '')
+                                <span class="detail-value">{{ formatBirthday(selectedAttendeeProfile.birthday || '')
                                     }}</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Age:</span>
-                                <span class="detail-value">{{ getAge(selectedAttendeeProfile?.birthday || '') }} years
+                                <span class="detail-value">{{ getAge(selectedAttendeeProfile.birthday || '') }} years
                                     old</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Civil Status:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile?.civilStatus }}</span>
+                                <span class="detail-value">{{ selectedAttendeeProfile.civilStatus }}</span>
                             </div>
                         </div>
                     </div>
@@ -740,15 +740,15 @@
                         <div class="details-grid">
                             <div class="detail-item">
                                 <span class="detail-label">Email:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile?.email || 'N/A' }}</span>
+                                <span class="detail-value">{{ selectedAttendeeProfile.email || 'N/A' }}</span>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">Contact Number:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile?.contactNumber }}</span>
+                                <span class="detail-value">{{ selectedAttendeeProfile.contactNumber }}</span>
                             </div>
                             <div class="detail-item full-width">
                                 <span class="detail-label">Complete Address:</span>
-                                <span class="detail-value">{{ selectedAttendeeProfile?.completeAddress || 'N/A'
+                                <span class="detail-value">{{ selectedAttendeeProfile.completeAddress || 'N/A'
                                     }}</span>
                             </div>
                         </div>

@@ -1,9 +1,8 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { YouthMemberManagementService, YouthMemberListItem } from '@core/services/youth-member-management.service';
+import { UpdateYouthProfilePayload, YouthMemberManagementService, YouthMemberListItem } from '@core/services/youth-member-management.service';
 import { SessionService } from '@core/services/session.service';
-import { CivilStatus, Gender } from '@core/models/enums';
 import { forkJoin, Observable } from 'rxjs';
 import jsPDF from 'jspdf';
 import ExcelJS from 'exceljs';
@@ -64,7 +63,7 @@ export class YouthProfiling implements OnInit {
   selectedYouthProfile: YouthMemberListItem | null = null;
   editForm!: FormGroup;
   isSubmitting = false;
-  pendingEditPayload: any = null;
+  pendingEditPayload: UpdateYouthProfilePayload | null = null;
 
   constructor(
     private youthMemberManagementService: YouthMemberManagementService,
@@ -216,7 +215,7 @@ export class YouthProfiling implements OnInit {
           ])
         );
 
-        this.youthProfiles = profiles.map((profile: any) => {
+        this.youthProfiles = profiles.map((profile) => {
           const matchingUser = userByYouthIdMap.get(profile.youthId);
           const normalizedStatus = this.toApprovalStatus(matchingUser?.status);
 
@@ -225,26 +224,26 @@ export class YouthProfiling implements OnInit {
             youthId: profile.youthId,
             firstName: profile.firstName,
             lastName: profile.lastName,
-            email: matchingUser?.email || profile.email || '',
-            gender: profile.gender as Gender,
+            email: matchingUser?.email || '',
+            gender: profile.gender,
             birthday: profile.birthday,
             contactNumber: profile.contactNumber,
-            civilStatus: profile.civilStatus as CivilStatus,
-            isActive: matchingUser?.isActive ?? (profile.isActive !== undefined ? profile.isActive : true),
+            civilStatus: profile.civilStatus,
+            isActive: matchingUser?.isActive ?? true,
             status: normalizedStatus,
             createdAt: matchingUser?.createdAt || profile.createdAt,
             middleName: profile.middleName || null,
             suffix: profile.suffix || null,
             completeAddress: profile.completeAddress,
             youthClassification: profile.youthClassification ? {
-              youthClassification: profile.youthClassification.youthClassification || null,
-              educationBackground: profile.youthClassification.educationBackground || null,
-              workStatus: profile.youthClassification.workStatus || null,
+              youthClassification: profile.youthClassification.youthClassification,
+              educationBackground: profile.youthClassification.educationBackground,
+              workStatus: profile.youthClassification.workStatus,
               skVoter: profile.youthClassification.skVoter || false,
               nationalVoter: profile.youthClassification.nationalVoter || false,
               pastVoter: profile.youthClassification.pastVoter || false,
               numAttended: profile.youthClassification.numAttended || 0,
-              nonAttendedReason: profile.youthClassification.nonAttendedReason || null
+              nonAttendedReason: profile.youthClassification.nonAttendedReason
             } : undefined
           };
         });

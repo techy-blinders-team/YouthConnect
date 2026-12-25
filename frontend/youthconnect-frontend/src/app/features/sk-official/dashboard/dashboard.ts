@@ -30,7 +30,7 @@ export class Dashboard implements OnInit, OnDestroy {
   skOfficialInitials = 'SK';
   todayLabel = '';
   currentTime = '';
-  private clockInterval: any;
+  private clockInterval?: ReturnType<typeof setInterval>;
 
   // Counts
   youthMembersCount = 0;
@@ -143,7 +143,7 @@ export class Dashboard implements OnInit, OnDestroy {
         this.concerns = concernsList;
         this.concernsCount = concernsList.length;
       },
-      error: (err: any) => {
+      error: (err) => {
         console.error('Error loading concerns:', err);
         this.concerns = [];
         this.concernsCount = 0;

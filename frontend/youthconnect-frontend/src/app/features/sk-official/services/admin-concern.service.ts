@@ -46,11 +46,11 @@ export class AdminConcernService {
     return this.http.get<Concern[]>(this.apiUrl);
   }
 
-  updateConcernStatus(concernId: number, status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'): Observable<any> {
+  updateConcernStatus(concernId: number, status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED'): Observable<unknown> {
     return this.http.patch(`${this.apiUrl}/${concernId}/status?status=${status}`, {});
   }
 
-  addConcernUpdate(concernId: number, request: AdminConcernUpdateRequest): Observable<any> {
+  addConcernUpdate(concernId: number, request: AdminConcernUpdateRequest): Observable<string> {
     return this.http.post(`${this.apiUrl}/${concernId}/updates`, request, { responseType: 'text' });
   }
 

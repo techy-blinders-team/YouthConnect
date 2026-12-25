@@ -8,6 +8,13 @@ import { Tasking, TaskStatus } from '@core/models/enums';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { SkOfficialProfileService } from '../services/sk-official-profile.service';
 
+interface SkOfficialOption {
+  adminId: number;
+  fullName: string;
+  email: string;
+  position: string;
+}
+
 @Component({
   selector: 'app-task-tracker',
   imports: [CommonModule, ReactiveFormsModule, FormsModule],
@@ -63,7 +70,7 @@ export class TaskTracker implements OnInit {
   filteredTasks: TaskResponse[] = [];
 
   // SK Officials list for dropdown
-  skOfficials: any[] = [];
+  skOfficials: SkOfficialOption[] = [];
 
   // Form
   taskForm!: FormGroup;
@@ -81,7 +88,7 @@ export class TaskTracker implements OnInit {
   notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
   private notificationCounter = 0;
   isEditConfirmationModalOpen = false;
-  pendingEditPayload: any = null;
+  pendingEditPayload: TaskEditRequest | null = null;
   isDeleteConfirmationModalOpen = false;
   pendingDeleteTaskId: number | null = null;
   pendingDeleteTaskTitle: string = '';
@@ -328,7 +335,7 @@ export class TaskTracker implements OnInit {
     this.isEditing = true;
     this.currentEditingTaskId = task.taskId;
 
-    const isKnownTasking = Object.values(Tasking).includes(task.tasking as any);
+    const isKnownTasking = (Object.values(Tasking) as string[]).includes(task.tasking);
     const taskingType = isKnownTasking ? task.tasking : 'CUSTOM';
     const customTasking = isKnownTasking ? '' : task.tasking;
 
@@ -451,7 +458,7 @@ export class TaskTracker implements OnInit {
     this.isLoading = true;
 
     const taskId = this.currentEditingTaskId;
-    const request = this.pendingEditPayload as TaskEditRequest;
+    const request = this.pendingEditPayload;
 
     this.taskService.editTask(taskId, request).subscribe({
       next: (response) => {
@@ -586,13 +593,13 @@ export class TaskTracker implements OnInit {
     this.updateTaskStatus(taskId, 'IN_PROGRESS');
   }
 
-  getResolvedTasking(formValue: any): string {
+  getResolvedTasking(formValue: { taskingType: string; customTasking: string }): string {
     return formValue.taskingType === 'CUSTOM'
       ? (formValue.customTasking || '').trim()
       : (formValue.taskingType || '');
   }
 
-  getResolvedStatus(formValue: any): string {
+  getResolvedStatus(formValue: { status: string; customStatus: string }): string {
     return formValue.status === 'CUSTOM'
       ? (formValue.customStatus || '').trim()
       : (formValue.status || '');

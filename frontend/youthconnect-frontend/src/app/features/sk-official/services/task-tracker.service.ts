@@ -28,7 +28,7 @@ export class TaskTrackerService {
   }
 
   // Delete a task
-  deleteTask(taskId: number): Observable<any> {
+  deleteTask(taskId: number): Observable<string> {
     return this.http.delete(`${this.apiUrl}/${taskId}`, { responseType: 'text' });
   }
 

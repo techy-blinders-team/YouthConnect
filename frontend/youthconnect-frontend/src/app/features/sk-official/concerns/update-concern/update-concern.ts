@@ -28,7 +28,7 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
   toasts: Array<{ message: string; type: string; id: number }> = [];
   private pendingScrollToBottom = false;
   private pendingScrollSmooth = false;
-  private pollingIntervalId: any = null;
+  private pollingIntervalId: ReturnType<typeof setInterval> | null = null;
   private readonly POLL_INTERVAL_MS = 2000;
 
   // Delete modal state

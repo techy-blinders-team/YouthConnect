@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EventService, EventResponse } from '@core/services/event.service';
+import { EventService, EventResponse, EventRequest } from '@core/services/event.service';
 import { SessionService } from '@core/services/session.service';
 import { interval, Subscription, switchMap } from 'rxjs';
 
@@ -43,7 +43,7 @@ export class EventsComponent implements OnInit, OnDestroy {
   isDeleteConfirmationModalOpen = false;
   pendingDeleteEvent: EventResponse | null = null;
   isEditConfirmationModalOpen = false;
-  pendingEditPayload: any = null;
+  pendingEditPayload: EventRequest | null = null;
   private pendingEditEventId: number | null = null;
   private pendingDeleteEventId: number | null = null;
   private pollSubscription: Subscription | null = null;
@@ -143,7 +143,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       });
     }, 100);
   }
-
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
@@ -447,7 +446,6 @@ export class EventsComponent implements OnInit, OnDestroy {
         attendeeLimit: formValue.attendeeLimit ? Number(formValue.attendeeLimit) : null
       };
 
-
       this.isEditConfirmationModalOpen = true;
     } else {
       this.createEvent();
@@ -494,7 +492,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       createdByAdminId: this.currentAdminId,
       status: this.editingEvent?.status || 'Upcoming'
     };
-
 
     this.isLoading = true;
     this.eventService.editEvent(this.editingEventId, request).subscribe({
@@ -585,12 +582,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error creating event:', error);
-        console.error('Error details:', {
-          status: error.status,
-          statusText: error.statusText,
-          error: error.error,
-          message: error.message
-        });
         
         // Parse backend error message
         let errorMsg = 'Failed to create event. Please try again.';
@@ -658,7 +649,6 @@ export class EventsComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
 
-
     this.eventService.editEvent(this.editingEventId, this.pendingEditPayload).subscribe({
       next: () => {
         this.showNotification('Event updated successfully!');
@@ -672,12 +662,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error updating event:', error);
-        console.error('Error details:', {
-          status: error.status,
-          statusText: error.statusText,
-          error: error.error,
-          message: error.message
-        });
         
         // Parse backend error message
         let errorMsg = 'Failed to update event. Please try again.';

@@ -29,7 +29,7 @@ export class YouthConcernDetail implements OnInit, AfterViewChecked, OnDestroy {
 
   private pendingScrollToBottom = false;
   private pendingScrollSmooth = false;
-  private pollingIntervalId: any = null;
+  private pollingIntervalId: ReturnType<typeof setInterval> | null = null;
   private readonly POLL_INTERVAL_MS = 2000;
 
   constructor(

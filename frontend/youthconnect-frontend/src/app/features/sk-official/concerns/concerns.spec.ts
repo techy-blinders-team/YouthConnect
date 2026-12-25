@@ -21,8 +21,7 @@ describe('Concerns', () => {
       title: 'Issue with the project',
       description: 'Detailed description of the concern here.',
       status: 'OPEN' as const,
-      createdAt: '2026-03-21T14:14:03',
-      updatedAt: null as any
+      createdAt: '2026-03-21T14:14:03'
     },
     {
       concernId: 2,
