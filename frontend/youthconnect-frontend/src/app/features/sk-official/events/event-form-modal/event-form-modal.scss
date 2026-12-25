@@ -1,0 +1,274 @@
+@use 'colors';
+@use '../dialog';
+
+:host {
+  display: contents;
+}
+
+/* Events Pagination Footer */
+
+/* Modal Styles */
+
+.modal-subtitle {
+  font-size: 13px;
+  color: colors.$gray-700;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.scroll-indicator {
+  position: sticky;
+  left: 0;
+  right: 0;
+  height: 20px;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-indicator-top {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.scroll-indicator-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.modal-body-wrapper:not(:hover) .scroll-indicator {
+  opacity: 0 !important;
+}
+
+.modal-body-wrapper.can-scroll-up .scroll-indicator-top,
+.modal-body-wrapper.can-scroll-down .scroll-indicator-bottom {
+  opacity: 1;
+}
+
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: colors.$gray-800;
+  margin-bottom: 8px;
+}
+
+.required {
+  color: colors.$red;
+  margin-left: 4px;
+}
+
+.form-input,
+.form-textarea {
+  padding: 12px 14px;
+  border: 1px solid colors.$gray-300;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  background: white;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: colors.$gray-450;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: colors.$blue;
+  box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.6;
+}
+
+.btn-create,
+.btn-confirm-edit {
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-create {
+  background-color: colors.$green;
+  color: white;
+}
+
+.btn-create:hover {
+  background-color: colors.$green-dark;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 166, 81, 0.3);
+}
+
+.btn-create:disabled,
+.btn-confirm-edit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-create:disabled:hover {
+  background-color: colors.$green;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-confirm-edit {
+  background-color: colors.$blue;
+  color: white;
+}
+
+.btn-confirm-edit:hover {
+  background-color: colors.$blue-active;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 82, 204, 0.3);
+}
+
+.btn-confirm-edit:disabled:hover {
+  background-color: colors.$blue;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Error Styles */
+.form-error {
+  color: colors.$red;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* field-meta: error left, counter absolutely pinned to the right — never moves */
+.field-meta {
+  position: relative;
+  min-height: 18px;
+  margin-top: 4px;
+
+  .form-error {
+    margin-top: 0;
+    padding-right: 52px; // keep error text from running under the counter
+  }
+}
+
+.char-counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 11px;
+  color: colors.$gray-500;
+  font-weight: 400;
+  white-space: nowrap;
+  line-height: 1.4;
+  margin-right: 10px;
+
+  &.char-limit {
+    color: colors.$red;
+    font-weight: 600;
+  }
+}
+
+/* Hide number input spinners */
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.form-input.ng-invalid.ng-touched,
+.form-textarea.ng-invalid.ng-touched {
+  border-color: colors.$red;
+  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.1);
+}
+
+/* RSVP Donut Chart Styles */
+
+/* Ensure attendee details modal appears above event details modal */
+
+/* Mobile Responsive Styles */
+
+@media (max-width: 480px) {
+  .modal-subtitle {
+    font-size: 11px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .form-input,
+  .form-textarea {
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+
+  .form-textarea {
+    min-height: 80px;
+  }
+
+  .btn-create,
+  .btn-confirm-edit {
+    padding: 10px 20px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 320px) {
+  .modal-subtitle {
+    font-size: 11px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    font-size: 12px;
+  }
+
+  .form-input,
+  .form-textarea {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .form-textarea {
+    min-height: 70px;
+  }
+
+  .btn-create,
+  .btn-confirm-edit {
+    padding: 10px 22px;
+    font-size: 12px;
+  }
+}
