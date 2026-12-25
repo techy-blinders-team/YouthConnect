@@ -56,6 +56,6 @@ export class SkForgotPasswordPage {
     }
 
     goToLogin() {
-        this.router.navigate(['/sk-official-login']);
+        this.router.navigate(['/sk-official/login']);
     }
 }
