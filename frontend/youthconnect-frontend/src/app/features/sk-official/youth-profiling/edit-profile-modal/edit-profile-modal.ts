@@ -26,7 +26,7 @@ export class EditProfileModal implements OnInit {
 
   protected readonly form: FormGroup = inject(FormBuilder).group({
     firstName: ['', [Validators.required, Validators.maxLength(50)]],
-    middleName: ['', [Validators.required, Validators.maxLength(50)]],
+    middleName: ['', Validators.maxLength(50)],
     lastName: ['', [Validators.required, Validators.maxLength(50)]],
     suffix: [''],
     gender: ['', Validators.required],
