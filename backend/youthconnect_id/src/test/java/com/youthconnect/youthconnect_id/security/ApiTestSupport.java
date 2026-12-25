@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,6 +37,9 @@ abstract class ApiTestSupport {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -43,9 +47,18 @@ abstract class ApiTestSupport {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(springSecurityFilterChain).build();
     }
 
+    /** Calls as an account that must exist and be active. */
     MockHttpServletResponse call(int callerId, int roleId, String method, String path, String json) throws Exception {
-        return send(request(HttpMethod.valueOf(method), path).header("Authorization",
-                "Bearer " + jwtUtil.generateToken("caller@test.local", callerId, roleId)), json);
+        String email = jdbcTemplate.queryForObject(switch (roleId) {
+            case YOUTH -> "select email from tbl_user where user_id = ?";
+            case SK_OFFICIAL -> "select email from tbl_sk_official where admin_id = ?";
+            default -> "select email from tbl_administrator where administrator_id = ?";
+        }, String.class, callerId);
+        return callWithToken(jwtUtil.generateToken(email, callerId, roleId), method, path, json);
+    }
+
+    MockHttpServletResponse callWithToken(String token, String method, String path, String json) throws Exception {
+        return send(request(HttpMethod.valueOf(method), path).header("Authorization", "Bearer " + token), json);
     }
 
     MockHttpServletResponse callWithoutLogin(String method, String path, String json) throws Exception {

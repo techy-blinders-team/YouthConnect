@@ -22,53 +22,54 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private ActiveAccounts activeAccounts;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         
-        try {
-            String token = extractToken(request);
-            
-            if (token != null && jwtUtil.validateToken(token)) {
-                String email = jwtUtil.extractEmail(token);
-                Integer userId = jwtUtil.extractUserId(token);
-                Integer roleId = jwtUtil.extractRoleId(token);
-                
-                if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    // Create authorities based on roleId
-                    var authorities = new ArrayList<SimpleGrantedAuthority>();
-                    
-                    // Role mapping: 1=USER, 2=SK_OFFICIAL, 3=ADMIN
-                    if (roleId != null) {
-                        switch (roleId) {
-                            case 1:
-                                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
-                                break;
-                            case 2:
-                                authorities.add(new SimpleGrantedAuthority("ROLE_SK_OFFICIAL"));
-                                break;
-                            case 3:
-                                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                                break;
-                        }
-                    }
-                    
-                    UsernamePasswordAuthenticationToken authentication = 
-                        new UsernamePasswordAuthenticationToken(email, null, authorities);
-                    
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    
-                    // Store userId in authentication details for later use
-                    request.setAttribute("userId", userId);
-                    request.setAttribute("roleId", roleId);
-                    
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
-            }
-        } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e);
-        }
+        String token = extractToken(request);
         
+        if (token != null && jwtUtil.validateToken(token)) {
+            String email = jwtUtil.extractEmail(token);
+            Integer userId = jwtUtil.extractUserId(token);
+            Integer roleId = jwtUtil.extractRoleId(token);
+            
+            if (email != null && userId != null && roleId != null
+                    && SecurityContextHolder.getContext().getAuthentication() == null
+                    && activeAccounts.isActive(roleId, userId, email)) {
+                // Create authorities based on roleId
+                var authorities = new ArrayList<SimpleGrantedAuthority>();
+                
+                // Role mapping: 1=USER, 2=SK_OFFICIAL, 3=ADMIN
+                if (roleId != null) {
+                    switch (roleId) {
+                        case 1:
+                            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+                            break;
+                        case 2:
+                            authorities.add(new SimpleGrantedAuthority("ROLE_SK_OFFICIAL"));
+                            break;
+                        case 3:
+                            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+                            break;
+                    }
+                }
+                
+                UsernamePasswordAuthenticationToken authentication = 
+                    new UsernamePasswordAuthenticationToken(email, null, authorities);
+                
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                
+                // Store userId in authentication details for later use
+                request.setAttribute("userId", userId);
+                request.setAttribute("roleId", roleId);
+                
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
+        }
+
         filterChain.doFilter(request, response);
     }
     
