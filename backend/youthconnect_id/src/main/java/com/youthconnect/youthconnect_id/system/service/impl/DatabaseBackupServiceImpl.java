@@ -7,7 +7,9 @@ import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -57,7 +59,10 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
         dump.append("START TRANSACTION;\n");
         dump.append("SET FOREIGN_KEY_CHECKS=0;\n\n");
 
-        try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+        try (Connection connection = openOwnConnection(); Statement statement = connection.createStatement()) {
+            // The same time zone as in the file, so times stay the same after a restore
+            statement.execute("SET time_zone = \"+00:00\"");
+
             List<String> tableNames = getTableNames(connection, dbName);
 
             for (String tableName : tableNames) {
@@ -109,8 +114,7 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
     }
 
     private void replaceDatabase(BackupScript backup) throws Exception {
-        // Not from the pool, because a backup changes the settings of its connection
-        try (Connection connection = DriverManager.getConnection(datasourceUrl, dbUsername, dbPassword)) {
+        try (Connection connection = openOwnConnection()) {
             clearExistingTables(connection, getDatabaseName());
             try (Statement statement = connection.createStatement()) {
                 for (String sql : backup.statements()) {
@@ -118,6 +122,11 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
                 }
             }
         }
+    }
+
+    /** Not from the pool, because backups and restores change the settings of their connection. */
+    private Connection openOwnConnection() throws SQLException {
+        return DriverManager.getConnection(datasourceUrl, dbUsername, dbPassword);
     }
 
     private String getDatabaseName() {
@@ -207,6 +216,10 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
                         dump.append(", ");
                     }
                     Object value = resultSet.getObject(columnIndex);
+                    if (value instanceof Timestamp) {
+                        // The text is what the database holds. The object is converted to another time zone
+                        value = resultSet.getString(columnIndex);
+                    }
                     dump.append(toSqlLiteral(value));
                 }
                 dump.append(")");
