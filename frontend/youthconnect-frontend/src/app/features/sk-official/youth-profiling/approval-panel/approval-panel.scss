@@ -1,0 +1,468 @@
+@use 'colors';
+@use '../dialog';
+
+:host {
+  display: contents;
+}
+
+// search bar and export buttons
+
+.approval-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 1200;
+}
+
+.approval-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid colors.$slate-100;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    color: colors.$slate-900;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: colors.$slate-500;
+  }
+}
+
+.approval-filter-group {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 8px;
+}
+
+.filter-chip {
+  border: 1px solid colors.$slate-200;
+  background: colors.$slate-50;
+  color: colors.$slate-600;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  &.active {
+    background: colors.$blue;
+    border-color: colors.$blue;
+    color: colors.$white;
+
+    .filter-count {
+      background: colors.$white;
+      color: colors.$blue;
+    }
+  }
+}
+
+.filter-count {
+  background: colors.$red-bright;
+  color: colors.$white;
+  border-radius: 999px;
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 4px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.approval-search-section {
+  padding: 8px 20px 12px;
+}
+
+.approval-search-input {
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid colors.$slate-200;
+  border-radius: 8px;
+  font-size: 13px;
+  color: colors.$slate-900;
+  background: colors.$white;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: colors.$blue;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+  }
+
+  &::placeholder {
+    color: #98a2b3;
+  }
+}
+
+.approval-alert {
+  margin: 8px 20px 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+
+  &.approval-alert-error {
+    background: colors.$red-50;
+    color: #b42318;
+    border: 1px solid #fecdd3;
+  }
+
+  &.approval-alert-success {
+    background: colors.$green-50;
+    color: colors.$green-forest;
+    border: 1px solid #c8e6c9;
+  }
+}
+
+.approval-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+
+  /* Custom scrollbar styling */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f3f5;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #c1c8d1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #a8b1bd;
+    }
+  }
+}
+
+.approval-pagination-footer {
+  flex-shrink: 0;
+  background: colors.$white;
+  border-top: 1px solid colors.$slate-100;
+  padding: 12px 20px 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.approval-card {
+  border: 1px solid #e6ebf3;
+  border-radius: 12px;
+  padding: 14px;
+  background: linear-gradient(180deg, colors.$white 0%, #f9fbff 100%);
+}
+
+.approval-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600 !important;
+    color: #1f2937;
+  }
+}
+
+.approval-meta {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #5d6b83;
+  word-break: break-word;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: center;
+  justify-content: space-between;
+
+  button {
+    border: none;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+}
+
+.action-buttons-right {
+  display: flex;
+  gap: 6px !important;
+  margin-left: auto;
+}
+
+.btn-reactivate-panel {
+  background: colors.$green;
+  color: colors.$white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: colors.$green-hover;
+  }
+
+  &:disabled {
+    background: colors.$green-250;
+    cursor: not-allowed;
+  }
+}
+
+.btn-see-details {
+  background: colors.$blue;
+  color: colors.$white;
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: colors.$blue-hover;
+  }
+
+  &:disabled {
+    background: #a8c5f0;
+    cursor: not-allowed;
+  }
+}
+
+.approval-empty-state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  min-height: 200px;
+
+  p {
+    margin: 0;
+    color: colors.$slate-500;
+    font-size: 14px;
+  }
+}
+
+// Responsive Design
+
+@media (max-width: 480px) {
+  .form-control {
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+
+  .approval-panel-header {
+    padding: 16px 16px 12px;
+
+    h2 {
+      font-size: 18px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+  .approval-filter-group {
+    padding: 10px 16px 8px;
+    gap: 6px;
+  }
+
+  .filter-chip {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .approval-list {
+    padding: 12px 16px 20px;
+    gap: 10px;
+  }
+
+  .approval-pagination-footer {
+    padding: 10px 16px 14px;
+  }
+
+  .approval-pagination-footer {
+    --pagination-count-size: 12px;
+    --pagination-size: 34px;
+    --pagination-font-size: 12px;
+  }
+
+  .approval-card {
+    padding: 12px;
+  }
+
+  .approval-card-head h3 {
+    font-size: 14px;
+  }
+
+  .approval-meta {
+    font-size: 12px;
+  }
+
+  .approval-actions {
+    margin-top: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    button {
+      font-size: 13px;
+    }
+  }
+
+  .btn-see-details {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 320px) {
+  .form-control {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .approval-panel-header {
+    padding: 14px 14px 10px;
+
+    h2 {
+      font-size: 16px;
+    }
+
+    p {
+      font-size: 11px;
+    }
+  }
+
+  .approval-filter-group {
+    padding: 8px 14px 6px;
+    gap: 5px;
+  }
+
+  .filter-chip {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .approval-list {
+    padding: 10px 14px 18px;
+    gap: 8px;
+  }
+
+  .approval-pagination-footer {
+    padding: 8px 14px 12px;
+  }
+
+  .approval-pagination-footer {
+    --pagination-count-size: 11px;
+    --pagination-size: 30px;
+    --pagination-font-size: 11px;
+  }
+
+  .approval-card {
+    padding: 10px;
+  }
+
+  .approval-card-head h3 {
+    font-size: 13px;
+  }
+
+  .approval-meta {
+    font-size: 11px;
+  }
+
+  .approval-actions {
+    margin-top: 8px;
+    gap: 6px;
+
+    button {
+      font-size: 12px;
+    }
+  }
+
+  .btn-see-details {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+}
+
+// modal
+
+.form-control {
+  padding: 12px 14px;
+  border: 1px solid colors.$slate-250;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  background: white;
+  transition: all 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: colors.$slate-400;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  &:disabled {
+    background-color: colors.$slate-75;
+    color: colors.$slate-400;
+    cursor: not-allowed;
+  }
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 120px;
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+// Toast notifications
+
+// Loading spinner animation for buttons
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}

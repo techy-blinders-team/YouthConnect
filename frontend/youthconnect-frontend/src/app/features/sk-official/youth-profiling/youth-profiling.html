@@ -12,24 +12,48 @@
     <!-- Search Bar Section -->
     <div class="search-section">
       <div class="search-group">
-        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg
+          class="search-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.35-4.35"></path>
         </svg>
-        <input type="text" class="search-input" placeholder="Search profile by name, address, or classification"
-          [(ngModel)]="searchQuery" (keyup)="onSearch()" />
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search profile by name, address, or classification"
+          [ngModel]="search()"
+          (ngModelChange)="setSearch($event)"
+        />
       </div>
       <div class="export-buttons">
-        <button class="btn btn-approval-panel" (click)="openApprovalPanel()">
+        <button class="btn btn-approval-panel" (click)="isApprovalPanelOpen.set(true)">
           Approval Panel
-          <span class="notification-badge" *ngIf="pendingCount > 0">{{ pendingCount }}</span>
+          <span class="notification-badge" *ngIf="pendingCount() > 0">{{ pendingCount() }}</span>
         </button>
-        <button class="btn btn-pdf" (click)="exportToPDF()">
-          <img src="assets/sk-official-events-icons/export.svg" alt="Export" width="15" height="15">
+        <button class="btn btn-pdf" (click)="exportPdf()">
+          <img
+            src="assets/sk-official-events-icons/export.svg"
+            alt="Export"
+            width="15"
+            height="15"
+          />
           PDF
         </button>
-        <button class="btn btn-excel" (click)="exportToExcel()">
-          <img src="assets/sk-official-events-icons/export.svg" alt="Export" width="15" height="15">
+        <button class="btn btn-excel" (click)="exportExcel()">
+          <img
+            src="assets/sk-official-events-icons/export.svg"
+            alt="Export"
+            width="15"
+            height="15"
+          />
           Excel
         </button>
       </div>
@@ -46,7 +70,7 @@
     </div>
 
     <!-- Youth Profiles Table -->
-    <div *ngIf="!isLoading && filteredProfiles.length > 0" class="profiles-table-container">
+    <div *ngIf="!isLoading && shownProfiles().length > 0" class="profiles-table-container">
       <table class="profiles-table">
         <thead>
           <tr>
@@ -59,697 +83,129 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let profile of paginatedProfiles; trackBy: trackByYouthId" class="profile-row clickable-row"
-            (click)="openYouthDetailsModal(profile)">
-            <td class="name-cell">
-              {{ profile.firstName }}
-              {{ profile.middleName ? profile.middleName + ' ' : '' }}{{ profile.lastName }}{{ profile.suffix ? ' ' + profile.suffix : '' }}
-            </td>
-            <td>{{ getAge(profile.birthday) }}</td>
-            <td>{{ profile.gender }}</td>
-            <td>{{ formatDate(profile.birthday) }}</td>
-            <td>{{ profile.contactNumber }}</td>
-            <td class="actions-cell" (click)="$event.stopPropagation()">
-              <button class="btn-icon btn-edit" title="Edit" (click)="onEdit(profile)" aria-label="Edit profile">
-                <img src="assets/sk-official-events-icons/edit.svg" alt="Edit" width="16" height="16">
-              </button>
-              <button class="btn-icon btn-deactivate" title="Deactivate" (click)="onDeactivate(profile)"
-                aria-label="Deactivate profile">
-                <img src="assets/sk-official-events-icons/delete.svg" alt="Delete" width="16" height="16">
-              </button>
-            </td>
-          </tr>
+          @for (profile of pageProfiles(); track profile.youthId) {
+            <tr class="profile-row clickable-row" (click)="viewedProfile.set(profile)">
+              <td class="name-cell">
+                {{ profile.firstName }}
+                {{ profile.middleName ? profile.middleName + ' ' : '' }}{{ profile.lastName
+                }}{{ profile.suffix ? ' ' + profile.suffix : '' }}
+              </td>
+              <td>{{ ageOf(profile.birthday) }}</td>
+              <td>{{ profile.gender }}</td>
+              <td>{{ formatLongDate(profile.birthday) }}</td>
+              <td>{{ profile.contactNumber }}</td>
+              <td class="actions-cell" (click)="$event.stopPropagation()">
+                <button
+                  class="btn-icon btn-edit"
+                  title="Edit"
+                  (click)="editedProfile.set(profile)"
+                  aria-label="Edit profile"
+                >
+                  <img
+                    src="assets/sk-official-events-icons/edit.svg"
+                    alt="Edit"
+                    width="16"
+                    height="16"
+                  />
+                </button>
+                <button
+                  class="btn-icon btn-deactivate"
+                  title="Deactivate"
+                  (click)="deactivatingProfile.set(profile)"
+                  aria-label="Deactivate profile"
+                >
+                  <img
+                    src="assets/sk-official-events-icons/delete.svg"
+                    alt="Delete"
+                    width="16"
+                    height="16"
+                  />
+                </button>
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
 
     <!-- Sticky Pagination Footer -->
-    <div class="profiles-pagination-footer" *ngIf="filteredProfiles.length > profilesItemsPerPage">
-      <app-pagination itemName="youth profile" [totalItems]="filteredProfiles.length" [pageSize]="profilesItemsPerPage" [(page)]="profilesCurrentPage" />
+    <div class="profiles-pagination-footer" *ngIf="shownProfiles().length > pageSize">
+      <app-pagination
+        itemName="youth profile"
+        [totalItems]="shownProfiles().length"
+        [pageSize]="pageSize"
+        [(page)]="page"
+      />
     </div>
 
     <!-- Empty State -->
-    <div *ngIf="!isLoading && filteredProfiles.length === 0 && !searchQuery" class="empty-state">
+    <div *ngIf="!isLoading && shownProfiles().length === 0 && !search()" class="empty-state">
       <p>No youth profiles found.</p>
     </div>
 
     <!-- No Search Results -->
-    <div *ngIf="!isLoading && filteredProfiles.length === 0 && searchQuery" class="empty-state">
+    <div *ngIf="!isLoading && shownProfiles().length === 0 && search()" class="empty-state">
       <p>No youth profiles match your search.</p>
     </div>
   </div>
 
-  <div class="approval-panel-backdrop" *ngIf="isApprovalPanelOpen" (click)="closeApprovalPanel()"></div>
-
-  <aside class="approval-panel" [class.open]="isApprovalPanelOpen" [attr.aria-hidden]="!isApprovalPanelOpen">
-    <div class="approval-panel-header">
-      <div>
-        <h2>Registration Approval</h2>
-        <p>Review pending registrations and allow login access</p>
-      </div>
-      <button class="close-btn" type="button" (click)="closeApprovalPanel()"
-        aria-label="Close approval panel">&times;</button>
-    </div>
-
-    <div class="approval-filter-group">
-      <button type="button" class="filter-chip" [class.active]="approvalFilter === 'pending'"
-        (click)="setApprovalFilter('pending')">
-        Pending
-        <span class="filter-count">{{ pendingCount }}</span>
-      </button>
-      <button type="button" class="filter-chip" [class.active]="approvalFilter === 'rejected'"
-        (click)="setApprovalFilter('rejected')">
-        Rejected
-        <span class="filter-count">{{ rejectedCount }}</span>
-      </button>
-      <button type="button" class="filter-chip" [class.active]="approvalFilter === 'deactivated'"
-        (click)="setApprovalFilter('deactivated')">
-        Deactivated
-        <span class="filter-count">{{ deactivatedCount }}</span>
-      </button>
-    </div>
-
-    <!-- Search Bar for Approval Panel -->
-    <div class="approval-search-section">
-      <input type="text" class="approval-search-input" placeholder="Search by name, email, or contact"
-        [(ngModel)]="approvalSearchQuery" (keyup)="onApprovalSearch()" />
-    </div>
-
-    <div *ngIf="approvalError" class="approval-alert approval-alert-error">
-      {{ approvalError }}
-    </div>
-
-    <div *ngIf="approvalMessage" class="approval-alert approval-alert-success">
-      {{ approvalMessage }}
-    </div>
-
-    <div class="approval-list" *ngIf="paginatedApprovalProfiles.length > 0; else noApprovalRows">
-      <article class="approval-card" *ngFor="let profile of paginatedApprovalProfiles; trackBy: trackByUserId">
-        <div class="approval-card-head">
-          <h3>{{ profile.firstName }} {{ profile.lastName }}</h3>
-          <span class="approval-status" [class.pending]="isPendingProfile(profile)"
-            [class.approved]="isActiveApprovedProfile(profile)" [class.rejected]="isRejectedProfile(profile)"
-            [class.deactivated]="isDeactivatedProfile(profile)">
-            {{ getApprovalStatusLabel(profile) }}
-          </span>
-        </div>
-
-        <p class="approval-meta">Email: {{ profile.email || 'No email available' }}</p>
-        <p class="approval-meta">Contact: {{ profile.contactNumber }}</p>
-
-        <div class="approval-actions">
-          <button type="button" class="btn-see-details panel-btn" (click)="openDetailsModal(profile)">
-            See Details
-          </button>
-          <div class="action-buttons-right">
-            <!-- Pending: Show Approve & Reject -->
-            <button *ngIf="isPendingProfile(profile)" type="button" class="btn-approve panel-btn"
-              [disabled]="updatingApprovalUserId !== null" (click)="setRegistrationApproval(profile, true)">
-              {{ updatingApprovalUserId === profile.userId && updatingApprovalAction === 'approve' ? 'Approving...' :
-              'Approve' }}
-            </button>
-            <button *ngIf="isPendingProfile(profile)" type="button" class="btn-reject panel-btn"
-              [disabled]="updatingApprovalUserId !== null" (click)="rejectRegistration(profile)">
-              {{ updatingApprovalUserId === profile.userId && updatingApprovalAction === 'reject' ? 'Rejecting...' :
-              'Reject' }}
-            </button>
-
-            <!-- Deactivated: Show Reactivate -->
-            <button *ngIf="isDeactivatedProfile(profile)" type="button" class="btn-reactivate-panel panel-btn"
-              [disabled]="updatingApprovalUserId !== null" (click)="reactivateFromPanel(profile)">
-              {{ updatingApprovalUserId === profile.userId && updatingApprovalAction === 'reactivate' ?
-              'Reactivating...' : 'Reactivate' }}
-            </button>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <ng-template #noApprovalRows>
-      <div class="approval-empty-state">
-        <p>No records found for this filter.</p>
-      </div>
-    </ng-template>
-
-    <!-- Sticky Pagination Footer -->
-    <div class="approval-pagination-footer" *ngIf="filteredApprovalProfiles.length > approvalItemsPerPage">
-      <app-pagination variant="panel" itemName="youth registration" [totalItems]="filteredApprovalProfiles.length" [pageSize]="approvalItemsPerPage" [(page)]="approvalCurrentPage" />
-    </div>
-  </aside>
-
-  <!-- Edit Modal -->
-  <div class="modal-overlay" *ngIf="isEditModalOpen">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">Edit Youth Profile</h2>
-          <p class="modal-subtitle">Update the profile information for {{ selectedProfile?.firstName}} {{
-            selectedProfile?.lastName }}</p>
-        </div>
-        <button class="close-btn" (click)="closeEditModal()">✕</button>
-      </div>
-
-      <form [formGroup]="editForm" (ngSubmit)="submitEditForm()">
-        <div class="modal-body-wrapper" appScrollShadows>
-          <div class="scroll-indicator scroll-indicator-top"></div>
-
-          <!-- Modal Error Message -->
-          <div *ngIf="errorMessage" class="modal-alert alert-error">
-            {{ errorMessage }}
-          </div>
-
-          <!-- Modal Success Message -->
-          <div *ngIf="successMessage" class="modal-alert alert-success">
-            {{ successMessage }}
-          </div>
-
-          <div class="modal-body">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="firstName" class="form-label">First Name<span class="required">*</span></label>
-                <input type="text" id="firstName" class="form-input" formControlName="firstName" />
-              </div>
-              <div class="form-group">
-                <label for="middleName" class="form-label">Middle Name</label>
-                <input type="text" id="middleName" class="form-input" formControlName="middleName" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="lastName" class="form-label">Last Name<span class="required">*</span></label>
-                <input type="text" id="lastName" class="form-input" formControlName="lastName" />
-              </div>
-              <div class="form-group">
-                <label for="suffix" class="form-label">Suffix</label>
-                <select id="suffix" class="form-input" formControlName="suffix">
-                  <option value="">Select Suffix (Optional)</option>
-                  <option value="JR">JR</option>
-                  <option value="SR">SR</option>
-                  <option value="I">I</option>
-                  <option value="II">II</option>
-                  <option value="III">III</option>
-                  <option value="OTHER">OTHER</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="gender" class="form-label">Gender<span class="required">*</span></label>
-                <select id="gender" class="form-input" formControlName="gender">
-                  <option value="">Select Gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="birthday" class="form-label">Birthday<span class="required">*</span></label>
-                <input type="date" id="birthday" class="form-input" formControlName="birthday" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="contactNumber" class="form-label">Contact Number<span class="required">*</span></label>
-                <input type="text" id="contactNumber" class="form-input" formControlName="contactNumber" />
-              </div>
-              <div class="form-group">
-                <label for="civilStatus" class="form-label">Civil Status<span class="required">*</span></label>
-                <select id="civilStatus" class="form-input" formControlName="civilStatus">
-                  <option value="">Select Civil Status</option>
-                  <option value="SINGLE">Single</option>
-                  <option value="MARRIED">Married</option>
-                  <option value="WIDOWED">Widowed</option>
-                  <option value="DIVORCED">Divorced</option>
-                  <option value="ANNULLED">Annulled</option>
-                  <option value="UNKNOWN">Unknown</option>
-                  <option value="LIVE_IN">Live In</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group full-width">
-              <label for="completeAddress" class="form-label">Complete Address<span class="required">*</span></label>
-              <textarea id="completeAddress" class="form-textarea" rows="3"
-                formControlName="completeAddress"></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="youthClassification" class="form-label">Youth Classification</label>
-              <select id="youthClassification" class="form-input" formControlName="youthClassification">
-                <option value="">Select Youth Classification</option>
-                <option value="IN_SCHOOL_YOUTH">In School Youth</option>
-                <option value="OUT_OF_SCHOOL_YOUTH">Out of School Youth</option>
-                <option value="WORKING_YOUTH">Working Youth</option>
-                <option value="PERSON_WITH_DISABILITY">Person with Disability</option>
-                <option value="CHILDREN_IN_CONFLICT">Children in Conflict</option>
-                <option value="CHILDREN_IN_CONFLICT_LAW">Children in Conflict with Law</option>
-                <option value="INDIGENOUS_PEOPLE">Indigenous People</option>
-              </select>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="educationBackground" class="form-label">Education Background</label>
-                <select id="educationBackground" class="form-input" formControlName="educationBackground">
-                  <option value="">Select Education Background</option>
-                  <option value="ELEMENTARY_LEVEL">Elementary Level</option>
-                  <option value="ELEMENTARY_GRADUATE">Elementary Graduate</option>
-                  <option value="HIGH_SCHOOL_GRADUATE">High School Graduate</option>
-                  <option value="VOCATIONAL_GRAD">Vocational Graduate</option>
-                  <option value="COLLEGE_LEVEL">College Level</option>
-                  <option value="COLLEGE_GRADUATE">College Graduate</option>
-                  <option value="MASTERS_LEVEL">Master's Level</option>
-                  <option value="MASTERS_GRADUATE">Master's Graduate</option>
-                  <option value="DOCTOR_LEVEL">Doctoral Level</option>
-                  <option value="DOCTOR_GRADUATE">Doctoral Graduate</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="workStatus" class="form-label">Work Status</label>
-                <select id="workStatus" class="form-input" formControlName="workStatus">
-                  <option value="">Select Work Status</option>
-                  <option value="EMPLOYED">Employed</option>
-                  <option value="UNEMPLOYED">Unemployed</option>
-                  <option value="SELF_EMPLOYED">Self Employed</option>
-                  <option value="CURRENTLY_LOOKING">Currently Looking</option>
-                  <option value="NOT_INTERESTED">Not Interested</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group voting-group">
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="skVoter" />
-                SK Voter
-              </label>
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="nationalVoter" />
-                National Voter
-              </label>
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="pastVoter" />
-                Past Voter
-              </label>
-            </div>
-
-            <div class="form-group">
-              <label for="numberOfAttendedAssemblies" class="form-label">Number of Attended Assemblies</label>
-              <input type="number" id="numberOfAttendedAssemblies" class="form-input"
-                formControlName="numberOfAttendedAssemblies" min="0" />
-            </div>
-
-            <div class="form-group">
-              <label for="reason" class="form-label">Reason</label>
-              <textarea id="reason" class="form-textarea" rows="2" formControlName="reason"></textarea>
-            </div>
-          </div>
-
-          <div class="scroll-indicator scroll-indicator-bottom"></div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-cancel" (click)="closeEditModal()" [disabled]="isSubmitting">
-            Cancel
-          </button>
-          <button type="submit" class="btn-create" [disabled]="editForm.invalid || isSubmitting">
-            {{ isSubmitting ? 'Saving...' : 'Save Changes' }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-approval-panel
+    [(open)]="isApprovalPanelOpen"
+    [profiles]="profiles()"
+    (profileChange)="replaceProfile($event)"
+    (reload)="loadProfiles()"
+  />
 
   <!-- Deactivate Confirmation Modal -->
-  <div class="modal-overlay" *ngIf="isDeactivateConfirmationModalOpen">
+  <div class="modal-overlay" *ngIf="deactivatingProfile() as profile">
     <div class="modal-content modal-small" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div>
           <h2 class="modal-title">Confirm Deactivation</h2>
         </div>
-        <button class="close-btn" (click)="closeDeactivateConfirmationModal()">✕</button>
+        <button class="close-btn" (click)="deactivatingProfile.set(null)">✕</button>
       </div>
 
       <div class="modal-body-wrapper">
         <div class="modal-body">
           <p class="confirmation-text">
-            Are you sure you want to deactivate the profile for <strong>{{ selectedProfile?.firstName }} {{
-              selectedProfile?.lastName }}</strong>?
+            Are you sure you want to deactivate the profile for
+            <strong>{{ profile.firstName }} {{ profile.lastName }}</strong
+            >?
           </p>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn-cancel" (click)="closeDeactivateConfirmationModal()" [disabled]="isSubmitting">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="deactivatingProfile.set(null)"
+          [disabled]="isDeactivating"
+        >
           Cancel
         </button>
-        <button type="button" class="btn-confirm-deactivate" (click)="confirmDeactivateSubmission()"
-          [disabled]="isSubmitting">
-          {{ isSubmitting ? 'Deactivating...' : 'Confirm' }}
+        <button
+          type="button"
+          class="btn-confirm-deactivate"
+          (click)="deactivate(profile)"
+          [disabled]="isDeactivating"
+        >
+          {{ isDeactivating ? 'Deactivating...' : 'Confirm' }}
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Edit Confirmation Modal -->
-  <div class="modal-overlay" *ngIf="isEditConfirmationModalOpen">
-    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">Confirm Changes</h2>
-        </div>
-        <button class="close-btn" (click)="closeEditConfirmationModal()">✕</button>
-      </div>
+  @if (editedProfile(); as profile) {
+    <app-edit-profile-modal
+      [profile]="profile"
+      (saved)="loadProfiles()"
+      (closed)="editedProfile.set(null)"
+    />
+  }
 
-      <div class="modal-body-wrapper">
-        <div class="modal-body">
-          <p class="confirmation-text">
-            Are you sure you want to update the profile for <strong>{{ selectedProfile?.firstName }} {{
-              selectedProfile?.lastName }}</strong>?
-          </p>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-cancel" (click)="closeEditConfirmationModal()" [disabled]="isSubmitting">
-          Cancel
-        </button>
-        <button type="button" class="btn-confirm-edit" (click)="confirmEditSubmission()" [disabled]="isSubmitting">
-          {{ isSubmitting ? 'Updating...' : 'Confirm' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Rejection Modal -->
-  <div class="modal-overlay" *ngIf="isRejectModalOpen">
-    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">Reject Registration</h2>
-          <p class="modal-subtitle">Provide a reason for rejecting {{ selectedProfile?.firstName }} {{
-            selectedProfile?.lastName }}'s application</p>
-        </div>
-        <button class="close-btn" (click)="closeRejectModal()">✕</button>
-      </div>
-
-      <div class="modal-body-wrapper">
-        <div *ngIf="approvalError" class="modal-alert alert-error">
-          {{ approvalError }}
-        </div>
-
-        <div class="modal-body">
-          <div class="form-group">
-            <label for="rejectionReason">Rejection Reason <span class="required">*</span></label>
-            <textarea id="rejectionReason" [(ngModel)]="rejectionReason" rows="5"
-              placeholder="Please provide a clear and specific reason for rejection..." class="form-control"
-              [disabled]="updatingApprovalUserId !== null"></textarea>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-cancel" (click)="closeRejectModal()"
-          [disabled]="updatingApprovalUserId !== null">
-          Cancel
-        </button>
-        <button type="button" class="btn-reject" (click)="confirmRejectRegistration()"
-          [disabled]="updatingApprovalUserId !== null || !rejectionReason.trim()">
-          {{ updatingApprovalUserId !== null ? 'Rejecting...' : 'Confirm Rejection' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Details Modal -->
-  <div class="modal-overlay" *ngIf="isDetailsModalOpen">
-    <div class="modal-content modal-details" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">Youth Account Details</h2>
-          <p class="modal-subtitle">Complete youth profile and account summary</p>
-        </div>
-        <div class="modal-header-actions">
-          <span class="approval-status modal-status-badge" [class.pending]="selectedProfile?.status === 'pending'"
-            [class.approved]="selectedProfile?.status === 'approved'"
-            [class.rejected]="selectedProfile?.status === 'rejected'">
-            {{ selectedProfile?.status === 'approved' ? 'APPROVED' : (selectedProfile?.status === 'rejected' ?
-            'REJECTED' : 'PENDING') }}
-          </span>
-          <button class="close-btn" (click)="closeDetailsModal()">✕</button>
-        </div>
-      </div>
-
-      <div class="modal-body-wrapper" appScrollShadows>
-        <div class="scroll-indicator scroll-indicator-top"></div>
-
-        <div class="modal-body">
-          <div class="details-section">
-            <h3 class="section-title">Personal Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Full Name:</span>
-                <span class="detail-value">{{ selectedProfile?.firstName }} {{ selectedProfile?.middleName || '' }} {{
-                  selectedProfile?.lastName }} {{ selectedProfile?.suffix || '' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Gender:</span>
-                <span class="detail-value">{{ selectedProfile?.gender }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Birthday:</span>
-                <span class="detail-value">{{ formatDate(selectedProfile?.birthday || '') }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Age:</span>
-                <span class="detail-value">{{ getAge(selectedProfile?.birthday || '') }} years old</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Civil Status:</span>
-                <span class="detail-value">{{ selectedProfile?.civilStatus }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Contact Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Email:</span>
-                <span class="detail-value">{{ selectedProfile?.email || 'N/A' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Contact Number:</span>
-                <span class="detail-value">{{ selectedProfile?.contactNumber }}</span>
-              </div>
-              <div class="detail-item full-width">
-                <span class="detail-label">Complete Address:</span>
-                <span class="detail-value">{{ selectedProfile?.completeAddress || 'N/A' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Youth Classification</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Classification:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.youthClassification || 'N/A'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Education Background:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.educationBackground || 'N/A'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Work Status:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.workStatus || 'N/A' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Voter Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">SK Voter:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.skVoter ? 'Yes' : 'No' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">National Voter:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.nationalVoter ? 'Yes' : 'No'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Past Voter:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.pastVoter ? 'Yes' : 'No' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Assembly Participation</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Assemblies Attended:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.numAttended || 0 }}</span>
-              </div>
-              <div class="detail-item full-width">
-                <span class="detail-label">Non-Attendance Reason:</span>
-                <span class="detail-value">{{ selectedProfile?.youthClassification?.nonAttendedReason || 'N/A' }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="scroll-indicator scroll-indicator-bottom"></div>
-      </div>
-
-      <div class="modal-footer">
-        <button *ngIf="selectedProfile?.status !== 'approved' && selectedProfile?.status !== 'rejected'" type="button"
-          class="btn-approve" [disabled]="updatingApprovalUserId !== null" (click)="approveFromDetailsModal()">
-          {{ updatingApprovalUserId === selectedProfile?.userId && updatingApprovalAction === 'approve' ? 'Approving...'
-          : 'Approve' }}
-        </button>
-        <button *ngIf="selectedProfile?.status !== 'approved' && selectedProfile?.status !== 'rejected'" type="button"
-          class="btn-reject" [disabled]="updatingApprovalUserId !== null" (click)="rejectFromDetailsModal()">
-          {{ updatingApprovalUserId === selectedProfile?.userId && updatingApprovalAction === 'reject' ? 'Rejecting...'
-          : 'Reject' }}
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Youth Details Modal -->
-  <div class="modal-overlay" *ngIf="isYouthDetailsModalOpen">
-    <div class="modal-content modal-details" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">Youth Profile Details</h2>
-          <p class="modal-subtitle">Complete youth profile information</p>
-        </div>
-        <button class="close-btn" (click)="closeYouthDetailsModal()">✕</button>
-      </div>
-
-      <div class="modal-body-wrapper" appScrollShadows>
-        <div class="scroll-indicator scroll-indicator-top"></div>
-
-        <div class="modal-body">
-          <div class="details-section">
-            <h3 class="section-title">Personal Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">First Name:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.firstName }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Middle Name:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.middleName || 'N/A' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Last Name:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.lastName }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Suffix:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.suffix || 'N/A' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Birthday:</span>
-                <span class="detail-value">{{ formatDate(selectedYouthProfile?.birthday || '') }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Age:</span>
-                <span class="detail-value">{{ getAge(selectedYouthProfile?.birthday || '') }} years old</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Civil Status:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.civilStatus }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Contact Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Email:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.email || 'N/A' }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Contact Number:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.contactNumber }}</span>
-              </div>
-              <div class="detail-item full-width">
-                <span class="detail-label">Complete Address:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.completeAddress || 'N/A' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Youth Classification</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Classification:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.youthClassification || 'N/A'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Education Background:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.educationBackground || 'N/A'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Work Status:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.workStatus || 'N/A' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Voter Information</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">SK Voter:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.skVoter ? 'Yes' : 'No'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">National Voter:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.nationalVoter ? 'Yes' : 'No'
-                  }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">Past Voter:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.pastVoter ? 'Yes' : 'No'
-                  }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="details-section">
-            <h3 class="section-title">Assembly Participation</h3>
-            <div class="details-grid">
-              <div class="detail-item">
-                <span class="detail-label">Assemblies Attended:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.numAttended || 0 }}</span>
-              </div>
-              <div class="detail-item full-width">
-                <span class="detail-label">Non-Attendance Reason:</span>
-                <span class="detail-value">{{ selectedYouthProfile?.youthClassification?.nonAttendedReason || 'N/A'
-                  }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="scroll-indicator scroll-indicator-bottom"></div>
-      </div>
-
-      <div class="modal-footer"></div>
-    </div>
-  </div>
+  @if (viewedProfile(); as profile) {
+    <app-profile-details-modal [profile]="profile" (closed)="viewedProfile.set(null)" />
+  }
 </div>
