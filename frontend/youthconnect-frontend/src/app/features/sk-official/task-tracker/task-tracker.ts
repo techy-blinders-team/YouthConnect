@@ -9,6 +9,8 @@ import { SkOfficialManagementService } from '@core/services/sk-official-manageme
 import { SkOfficialProfileService } from '../services/sk-official-profile.service';
 import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
+import { PageToasts } from '@shared/toast-stack/page-toasts';
+import { ToastStack } from '@shared/toast-stack/toast-stack';
 
 interface SkOfficialOption {
   adminId: number;
@@ -19,11 +21,13 @@ interface SkOfficialOption {
 
 @Component({
   selector: 'app-task-tracker',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack],
+  providers: [PageToasts],
   templateUrl: './task-tracker.html',
   styleUrl: './task-tracker.scss',
 })
 export class TaskTracker implements OnInit {
+  private toasts = inject(PageToasts);
   private taskService = inject(TaskTrackerService);
   private skOfficialService = inject(SkOfficialManagementService);
   private profileService = inject(SkOfficialProfileService);
@@ -85,10 +89,6 @@ export class TaskTracker implements OnInit {
   Tasking = Tasking;
   taskingOptions = Object.values(Tasking);
   taskStatusOptions = Object.values(TaskStatus);
-
-  // Toast notifications
-  notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
-  private notificationCounter = 0;
   isEditConfirmationModalOpen = false;
   pendingEditPayload: TaskEditRequest | null = null;
   isDeleteConfirmationModalOpen = false;
@@ -418,7 +418,7 @@ export class TaskTracker implements OnInit {
 
     // Close modal immediately for better UX
     this.closeModal();
-    this.showNotification('Creating task...');
+    this.toasts.show('Creating task...');
 
     this.taskService.createTask(request).subscribe({
       next: (response) => {
@@ -430,7 +430,7 @@ export class TaskTracker implements OnInit {
           this.tasks.unshift(response);
         }
         this.applyFilters();
-        this.showNotification('Task created successfully! Email notification sent.');
+        this.toasts.show('Task created successfully! Email notification sent.');
         this.isLoading = false;
       },
       error: (error) => {
@@ -439,7 +439,7 @@ export class TaskTracker implements OnInit {
         this.tasks = this.tasks.filter(t => t.taskId !== optimisticTask.taskId);
         this.applyFilters();
         this.errorMessage = 'Failed to create task';
-        this.showNotification('Failed to create task', 'error');
+        this.toasts.show('Failed to create task', 'error');
         this.isLoading = false;
       }
     });
@@ -472,7 +472,7 @@ export class TaskTracker implements OnInit {
             this.selectedTask = response;
           }
         }
-        this.showNotification('Task updated successfully!');
+        this.toasts.show('Task updated successfully!');
         this.isLoading = false;
         this.closeEditConfirmationModal();
         this.closeModal();
@@ -502,7 +502,7 @@ export class TaskTracker implements OnInit {
       next: () => {
         this.tasks = this.tasks.filter(t => t.taskId !== this.pendingDeleteTaskId);
         this.applyFilters();
-        this.showNotification('Task deleted successfully!');
+        this.toasts.show('Task deleted successfully!');
         this.isLoading = false;
         this.closeDeleteConfirmationModal();
         this.closeDetailsModal();
@@ -549,15 +549,6 @@ export class TaskTracker implements OnInit {
     }
   }
 
-  private showNotification(message: string, type: 'success' | 'error' = 'success'): void {
-    const id = ++this.notificationCounter;
-    this.notifications = [...this.notifications, { id, message, type }];
-
-    setTimeout(() => {
-      this.notifications = this.notifications.filter(notification => notification.id !== id);
-    }, 3000);
-  }
-
   deleteTask(taskId: number) {
     const task = this.tasks.find(t => t.taskId === taskId);
     if (task) {
@@ -580,7 +571,7 @@ export class TaskTracker implements OnInit {
             this.selectedTask = response;
           }
         }
-        this.showNotification(`Task status updated to ${newStatus}`);
+        this.toasts.show(`Task status updated to ${newStatus}`);
       },
       error: (error) => {
         console.error('Error updating status:', error);

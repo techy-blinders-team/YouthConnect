@@ -23,41 +23,6 @@ body,
   max-height: 100dvh;
   overflow: hidden;
 
-  .notification-stack {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 1200;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 10px;
-    width: min(360px, calc(100vw - 32px));
-    pointer-events: none;
-  }
-
-  .toast-notification {
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-    border: 1px solid transparent;
-    animation: toastSlideIn 0.25s ease-out;
-    word-break: break-word;
-  }
-
-  .toast-success {
-    background-color: colors.$green-75;
-    color: colors.$green-moss;
-    border-color: colors.$green-225;
-  }
-
-  .toast-error {
-    background-color: colors.$red-75;
-    color: colors.$red-deep;
-    border-color: colors.$red-200;
-  }
-
   .tasks-container {
     padding: 30px;
     background-color: colors.$gray-125;
@@ -747,18 +712,6 @@ body,
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes toastSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) translateX(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) translateX(0);
   }
 }
 

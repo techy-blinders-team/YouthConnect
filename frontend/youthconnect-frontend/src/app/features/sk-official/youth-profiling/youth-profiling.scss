@@ -2006,50 +2006,6 @@ textarea.form-control {
 }
 
 // Toast notifications
-.notification-stack {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 10px;
-  z-index: 1200;
-  width: min(360px, calc(100vw - 32px));
-  pointer-events: none;
-}
-
-.toast-notification {
-  padding: 12px 14px;
-  font-size: 14px;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  animation: toastSlideIn 0.25s ease-out;
-  pointer-events: auto;
-}
-
-.toast-success {
-  background-color: colors.$green-75;
-  color: colors.$green-moss;
-  border: 1px solid colors.$green-225;
-}
-
-.toast-error {
-  background-color: colors.$red-75;
-  color: colors.$red-deep;
-  border: 1px solid colors.$red-200;
-}
-
-@keyframes toastSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) translateX(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) translateX(0);
-  }
-}
 
 // Loading spinner animation for buttons
 @keyframes spin {
@@ -2132,4 +2088,8 @@ textarea.form-control {
   .detail-item.full-width {
     grid-column: 1;
   }
+}
+
+app-toast-stack {
+  --toast-weight: 400;
 }

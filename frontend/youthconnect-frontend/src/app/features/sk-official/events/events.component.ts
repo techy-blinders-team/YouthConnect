@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
@@ -8,15 +8,19 @@ import { SessionService } from '@core/services/session.service';
 import { interval, Subscription, switchMap } from 'rxjs';
 import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
+import { PageToasts } from '@shared/toast-stack/page-toasts';
+import { ToastStack } from '@shared/toast-stack/toast-stack';
 
 @Component({
   selector: 'app-events',
   templateUrl: './events.component.html',
   styleUrls: ['./events.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination]
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack],
+  providers: [PageToasts],
 })
 export class EventsComponent implements OnInit, OnDestroy {
+  private toasts = inject(PageToasts);
   isModalOpen = false;
   eventForm!: FormGroup;
   events: EventResponse[] = [];
@@ -40,8 +44,6 @@ export class EventsComponent implements OnInit, OnDestroy {
     { value: 'Ongoing',   label: 'Ongoing' },
     { value: 'Completed', label: 'Completed' },
   ];
-  notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
-  private notificationCounter = 0;
   isDeleteConfirmationModalOpen = false;
   pendingDeleteEvent: EventResponse | null = null;
   isEditConfirmationModalOpen = false;
@@ -393,15 +395,6 @@ export class EventsComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showNotification(message: string, type: 'success' | 'error' = 'success'): void {
-    const id = ++this.notificationCounter;
-    this.notifications = [...this.notifications, { id, message, type }];
-
-    setTimeout(() => {
-      this.notifications = this.notifications.filter(notification => notification.id !== id);
-    }, 3000);
-  }
-
   saveEditedEvent() {
     if (this.eventForm.invalid) {
       this.errorMessage = 'Please fill in all required fields correctly';
@@ -438,7 +431,7 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.eventService.editEvent(this.editingEventId, request).subscribe({
       next: () => {
         this.successMessage = '';
-        this.showNotification('Event updated successfully!');
+        this.toasts.show('Event updated successfully!');
         this.eventForm.reset();
         this.editingEventId = null;
         this.editingEvent = null;
@@ -516,7 +509,7 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.eventService.createEvent(request).subscribe({
       next: () => {
         this.successMessage = '';
-        this.showNotification('Event created successfully!');
+        this.toasts.show('Event created successfully!');
         this.eventForm.reset();
         this.loadEvents();
         this.closeModal();
@@ -565,7 +558,7 @@ export class EventsComponent implements OnInit, OnDestroy {
 
     this.eventService.deleteEvent(this.pendingDeleteEvent.eventId).subscribe({
       next: () => {
-        this.showNotification('Event deleted successfully!');
+        this.toasts.show('Event deleted successfully!');
         this.isLoading = false;
         this.closeDeleteConfirmationModal();
         this.loadEvents();
@@ -592,7 +585,7 @@ export class EventsComponent implements OnInit, OnDestroy {
 
     this.eventService.editEvent(this.editingEventId, this.pendingEditPayload).subscribe({
       next: () => {
-        this.showNotification('Event updated successfully!');
+        this.toasts.show('Event updated successfully!');
         this.isLoading = false;
         this.closeEditConfirmationModal();
         this.eventForm.reset();
@@ -706,11 +699,11 @@ export class EventsComponent implements OnInit, OnDestroy {
           this.filteredEvents = [...this.events];
         }
         
-        this.showNotification(`Event status updated to ${nextStatus}`);
+        this.toasts.show(`Event status updated to ${nextStatus}`);
       },
       error: (error) => {
         console.error('Error updating event status:', error);
-        this.showNotification(error.error?.message || 'Failed to update event status', 'error');
+        this.toasts.show(error.error?.message || 'Failed to update event status', 'error');
       }
     });
   }

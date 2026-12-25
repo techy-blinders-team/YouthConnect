@@ -8,6 +8,8 @@ import { YouthMemberManagementService, YouthProfileAccount } from '@core/service
 import { SessionService } from '@core/services/session.service';
 import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
+import { PageToasts } from '@shared/toast-stack/page-toasts';
+import { ToastStack } from '@shared/toast-stack/toast-stack';
 
 export interface AttendeeRecord {
   attendanceId: number;
@@ -29,12 +31,14 @@ export interface AttendeeProfile extends YouthProfileAccount {
 
 @Component({
   selector: 'app-event-details-page',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination, ToastStack],
+  providers: [PageToasts],
   templateUrl: './event-details.html',
   styleUrl: './event-details.scss',
   standalone: true
 })
 export class EventDetailsPage implements OnInit, OnDestroy {
+  private toasts = inject(PageToasts);
   private eventService = inject(EventService);
   private youthMemberService = inject(YouthMemberManagementService);
   private session = inject(SessionService);
@@ -80,10 +84,6 @@ export class EventDetailsPage implements OnInit, OnDestroy {
   isAttendeeDetailsModalOpen = false;
   selectedAttendeeProfile: AttendeeProfile | null = null;
   attendeeModalStatusLabel = '';
-
-  // Toast notifications
-  notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
-  private notificationCounter = 0;
 
   // Edit modal
   isEditModalOpen = false;
@@ -220,7 +220,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
   exportEventReport(): void {
     if (!this.selectedEvent) {
-      this.showNotification('Event details are not available yet.', 'error');
+      this.toasts.show('Event details are not available yet.', 'error');
       return;
     }
 
@@ -549,11 +549,11 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         // ── Save ──────────────────────────────────────────────────────────
         const safeName = event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
         doc.save(`event_report_${safeName}.pdf`);
-        this.showNotification('PDF report exported successfully!', 'success');
+        this.toasts.show('PDF report exported successfully!', 'success');
       });
     } catch (err) {
       console.error('PDF export error:', err);
-      this.showNotification('Failed to export PDF. Please try again.', 'error');
+      this.toasts.show('Failed to export PDF. Please try again.', 'error');
     }
   }
 
@@ -635,7 +635,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         this.isLoading = false;
         this.closeEditConfirmModal();
         this.closeEditModal();
-        this.showNotification('Event updated successfully!', 'success');
+        this.toasts.show('Event updated successfully!', 'success');
       },
       error: (error) => {
         console.error('Error updating event:', error);
@@ -666,7 +666,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         console.error('Error deleting event:', error);
         this.isLoading = false;
         this.closeDeleteModal();
-        this.showNotification('Failed to delete event. Please try again.', 'error');
+        this.toasts.show('Failed to delete event. Please try again.', 'error');
       }
     });
   }
@@ -1148,12 +1148,12 @@ export class EventDetailsPage implements OnInit, OnDestroy {
           this.selectedEvent = { ...this.selectedEvent, status: nextStatus };
         }
         this.isStatusUpdating = false;
-        this.showNotification(`Event status updated to ${nextStatus}`, 'success');
+        this.toasts.show(`Event status updated to ${nextStatus}`, 'success');
       },
       error: (error) => {
         console.error('Error updating event status:', error);
         this.isStatusUpdating = false;
-        this.showNotification('Failed to update event status. Please try again.', 'error');
+        this.toasts.show('Failed to update event status. Please try again.', 'error');
       }
     });
   }
@@ -1184,11 +1184,4 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
   // ─── Notifications ────────────────────────────────────────────────────────
 
-  private showNotification(message: string, type: 'success' | 'error' = 'success'): void {
-    const id = ++this.notificationCounter;
-    this.notifications = [...this.notifications, { id, message, type }];
-    setTimeout(() => {
-      this.notifications = this.notifications.filter(n => n.id !== id);
-    }, 3000);
-  }
 }

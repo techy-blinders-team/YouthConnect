@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UpdateYouthProfilePayload, YouthMemberManagementService, YouthMemberListItem } from '@core/services/youth-member-management.service';
@@ -8,14 +8,18 @@ import jsPDF from 'jspdf';
 import ExcelJS from 'exceljs';
 import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
+import { PageToasts } from '@shared/toast-stack/page-toasts';
+import { ToastStack } from '@shared/toast-stack/toast-stack';
 
 @Component({
   selector: 'app-youth-profiling',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination, ToastStack],
+  providers: [PageToasts],
   templateUrl: './youth-profiling.html',
   styleUrl: './youth-profiling.scss',
 })
 export class YouthProfiling implements OnInit {
+  private toasts = inject(PageToasts);
   youthProfiles: YouthMemberListItem[] = [];
   filteredProfiles: YouthMemberListItem[] = [];
   userAccountByUserId = new Map<number, { email: string; roleId: number; isActive: boolean; status: 'pending' | 'approved' | 'rejected' }>();
@@ -46,10 +50,6 @@ export class YouthProfiling implements OnInit {
   rejectionReason: string = '';
   isRejectModalOpen: boolean = false;
   isDetailsModalOpen: boolean = false;
-
-  // Notification system
-  notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
-  private notificationCounter = 0;
 
   // Modal states
   isEditModalOpen = false;
@@ -524,7 +524,7 @@ export class YouthProfiling implements OnInit {
         this.updatingApprovalUserId = null;
         this.updatingApprovalAction = null;
 
-        this.showNotification(
+        this.toasts.show(
           approve
             ? `${fullName} has been approved successfully!`
             : `${fullName} has been moved back to pending.`,
@@ -616,7 +616,7 @@ export class YouthProfiling implements OnInit {
         this.updatingApprovalUserId = null;
         this.updatingApprovalAction = null;
 
-        this.showNotification(`${fullName} has been rejected successfully!`, 'success');
+        this.toasts.show(`${fullName} has been rejected successfully!`, 'success');
 
         this.closeRejectModal();
 
@@ -773,7 +773,7 @@ export class YouthProfiling implements OnInit {
 
     const dateTime = this.getFormattedDateTime();
     doc.save(`youth-profiles-report-${dateTime}.pdf`);
-    this.showNotification('PDF exported successfully!');
+    this.toasts.show('PDF exported successfully!');
   }
 
   exportToExcel(): void {
@@ -855,7 +855,7 @@ export class YouthProfiling implements OnInit {
       link.download = `youth-profiles-report-${dateTime}.xlsx`;
       link.click();
       URL.revokeObjectURL(url);
-      this.showNotification('Excel exported successfully!');
+      this.toasts.show('Excel exported successfully!');
     });
   }
 
@@ -982,7 +982,7 @@ export class YouthProfiling implements OnInit {
     this.youthMemberManagementService.updateYouthProfile(this.selectedProfile.youthId, this.pendingEditPayload).subscribe({
       next: () => {
         const fullName = `${this.selectedProfile?.firstName} ${this.selectedProfile?.lastName}`;
-        this.showNotification(`Profile for ${fullName} has been updated successfully!`);
+        this.toasts.show(`Profile for ${fullName} has been updated successfully!`);
         this.isSubmitting = false;
         this.closeEditConfirmationModal();
         this.loadYouthProfiles();
@@ -1025,7 +1025,7 @@ export class YouthProfiling implements OnInit {
 
     this.youthMemberManagementService.reactivateUser(this.selectedProfile.userId).subscribe({
       next: () => {
-        this.showNotification(`Account for ${this.selectedProfile?.firstName} ${this.selectedProfile?.lastName} has been reactivated successfully`, 'success');
+        this.toasts.show(`Account for ${this.selectedProfile?.firstName} ${this.selectedProfile?.lastName} has been reactivated successfully`, 'success');
         this.isSubmitting = false;
         this.closeReactivateConfirmationModal();
         this.loadYouthProfiles();
@@ -1054,7 +1054,7 @@ export class YouthProfiling implements OnInit {
     this.youthMemberManagementService.deactivateYouthProfile(this.selectedProfile.youthId).subscribe({
       next: () => {
         const fullName = `${this.selectedProfile?.firstName} ${this.selectedProfile?.lastName}`;
-        this.showNotification(`Profile for ${fullName} has been deactivated successfully!`);
+        this.toasts.show(`Profile for ${fullName} has been deactivated successfully!`);
         this.isSubmitting = false;
         this.closeDeactivateConfirmationModal();
         this.loadYouthProfiles();
@@ -1147,7 +1147,7 @@ export class YouthProfiling implements OnInit {
           this.updatingApprovalUserId = null;
           this.updatingApprovalAction = null;
 
-          this.showNotification(`${fullName} has been approved successfully!`, 'success');
+          this.toasts.show(`${fullName} has been approved successfully!`, 'success');
 
           // Close the details modal after successful approval
           this.closeDetailsModal();
@@ -1192,14 +1192,6 @@ export class YouthProfiling implements OnInit {
   closeYouthDetailsModal(): void {
     this.isYouthDetailsModalOpen = false;
     this.selectedYouthProfile = null;
-  }
-
-  private showNotification(message: string, type: 'success' | 'error' = 'success'): void {
-    const id = ++this.notificationCounter;
-    this.notifications = [...this.notifications, { id, message, type }];
-    setTimeout(() => {
-      this.notifications = this.notifications.filter(notification => notification.id !== id);
-    }, 3000);
   }
 
   // Pagination getters and methods for youth profiles table
