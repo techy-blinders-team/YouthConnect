@@ -1,8 +1,11 @@
 package com.youthconnect.youthconnect_id.ratelimit;
 
+import java.util.Collections;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,6 +21,9 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     
     @Autowired
     private RateLimitService rateLimitService;
+
+    @Value("${app.proxy-count}")
+    private int proxyCount;
     
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -73,19 +79,16 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
     
     /**
-     * Get the client's IP address from the request
+     * Get the client's IP address. Every proxy adds the address it was called from to the end of
+     * X-Forwarded-For, so only the last entries can be trusted. The caller can send anything before them.
      */
     private String getClientIpAddress(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
-            return xForwardedFor.split(",")[0].trim();
+        String forwardedFor = String.join(",", Collections.list(request.getHeaders("X-Forwarded-For")));
+        if (proxyCount == 0 || forwardedFor.isBlank()) {
+            return request.getRemoteAddr();
         }
-        
-        String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isEmpty()) {
-            return xRealIp;
-        }
-        
-        return request.getRemoteAddr();
+
+        String[] addresses = forwardedFor.split(",");
+        return addresses[Math.max(0, addresses.length - proxyCount)].trim();
     }
 }
