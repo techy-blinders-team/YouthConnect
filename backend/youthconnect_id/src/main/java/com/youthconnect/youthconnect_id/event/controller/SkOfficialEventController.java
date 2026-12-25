@@ -21,6 +21,7 @@ import com.youthconnect.youthconnect_id.event.dto.EventResponse;
 import com.youthconnect.youthconnect_id.event.dto.MarkAttendanceRequest;
 import com.youthconnect.youthconnect_id.event.dto.UpdateAttendanceStatusRequest;
 import com.youthconnect.youthconnect_id.event.service.EventService;
+import com.youthconnect.youthconnect_id.security.CurrentUser;
 
 @RestController
 @RequestMapping("/api/sk/events")
@@ -29,10 +30,13 @@ public class SkOfficialEventController {
     @Autowired
     private EventService eventService;
 
+    @Autowired
+    private CurrentUser currentUser;
+
     @PostMapping
     public ResponseEntity<?> createEvent(@RequestBody EventRequest request) {
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(request));
+            return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(request, currentUser.getSkOfficialId()));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());

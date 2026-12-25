@@ -174,7 +174,6 @@ export class EventDetailsPage implements OnInit, OnDestroy {
         description: event.description,
         eventDate: event.eventDate,
         location: event.location,
-        createdByAdminId: event.createdByAdminId,
         status,
         attendeeLimit: event.attendeeLimit ?? null,
       })

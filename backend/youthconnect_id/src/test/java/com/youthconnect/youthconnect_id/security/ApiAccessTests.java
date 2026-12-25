@@ -14,6 +14,10 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.youthconnect.youthconnect_id.administrator.model.Administrator;
 import com.youthconnect.youthconnect_id.administrator.repository.AdministratorRepo;
+import com.youthconnect.youthconnect_id.concern.model.Concern;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernType;
+import com.youthconnect.youthconnect_id.concern.repository.ConcernRepo;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
@@ -32,6 +36,9 @@ class ApiAccessTests extends ApiTestSupport {
 
     @Autowired
     private AdministratorRepo administratorRepo;
+
+    @Autowired
+    private ConcernRepo concernRepo;
 
     private User youth;
     private SkOfficialsUser official;
@@ -68,7 +75,8 @@ class ApiAccessTests extends ApiTestSupport {
 
         administrator = new Administrator();
         administrator.setUsername("admin");
-        administrator.setEmail("admin@test.local");
+        // The same email as the SK official, which must not mix them up
+        administrator.setEmail("official@test.local");
         administrator.setPasswordHash("hash");
         administrator.setCreatedAt(LocalDateTime.now());
         administratorRepo.saveAndFlush(administrator);
@@ -144,6 +152,35 @@ class ApiAccessTests extends ApiTestSupport {
 
         assertThat(call(SK_OFFICIAL, "POST", path, "{\"adminId\":999}").getStatus()).isEqualTo(200);
         assertThat(youth.getApprovedBy()).isEqualTo(callerIds.get(SK_OFFICIAL));
+    }
+
+    @Test
+    void theAuthorIsTheSkOfficialWhoIsLoggedIn() throws Exception {
+        Concern concern = new Concern();
+        concern.setYouthId(1);
+        concern.setTypeOfConcern(ConcernType.COMMUNITY_CONCERN);
+        concern.setTitle("Title");
+        concern.setStatus(ConcernStatus.OPEN);
+        concern.setCreatedAt(LocalDateTime.now());
+        String updates = "/api/admin/concerns/" + concernRepo.saveAndFlush(concern).getConcernId() + "/updates";
+        String update = "{\"adminId\":999,\"updateText\":\"Hello\"}";
+        String task = "{\"adminId\":999,\"tasking\":\"Task\"}";
+        String event = "{\"title\":\"Event\",\"description\":\"Text\",\"location\":\"Hall\",\"createdByAdminId\":999,\"eventDate\":\"2027-01-01T10:00:00\"}";
+        int officialId = callerIds.get(SK_OFFICIAL);
+
+        assertThat(call(SK_OFFICIAL, "POST", updates, update).getStatus()).isEqualTo(201);
+        assertThat(call(SK_OFFICIAL, "GET", updates, "").getContentAsString())
+                .contains("\"updatedByAdminId\":" + officialId);
+        assertThat(call(SK_OFFICIAL, "POST", "/api/sk/tasks", task).getContentAsString())
+                .contains("\"adminId\":" + officialId);
+        assertThat(call(SK_OFFICIAL, "POST", "/api/sk/events", event).getContentAsString())
+                .contains("\"createdByAdminId\":" + officialId);
+
+        // Administrators have no SK official ID to sign with
+        assertThat(call(ADMIN, "POST", updates, update).getStatus()).isEqualTo(403);
+        assertThat(call(ADMIN, "POST", "/api/sk/tasks", task).getStatus()).isEqualTo(403);
+        assertThat(call(ADMIN, "POST", "/api/sk/events", event).getContentAsString())
+                .contains("\"createdByAdminId\":null");
     }
 
     @Test

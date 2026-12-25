@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventRequest, EventResponse, EventService } from '@core/services/event.service';
-import { SessionService } from '@core/services/session.service';
 import { toDateTimeInput } from '@shared/utils/dates';
 
 /** The form to change an event, with a question before saving. */
@@ -14,7 +13,6 @@ import { toDateTimeInput } from '@shared/utils/dates';
 })
 export class EditEventModal implements OnInit {
   private readonly eventService = inject(EventService);
-  private readonly session = inject(SessionService);
 
   readonly event = input.required<EventResponse>();
   /** The event as it was saved. */
@@ -65,7 +63,6 @@ export class EditEventModal implements OnInit {
       description: value.description.trim(),
       eventDate: `${toDateTimeInput(value.dateTime)}:00`,
       location: value.location.trim(),
-      createdByAdminId: this.session.skOfficial.adminId,
       status: this.event().status || 'Upcoming',
       attendeeLimit: value.attendeeLimit ? Number(value.attendeeLimit) : null,
     };

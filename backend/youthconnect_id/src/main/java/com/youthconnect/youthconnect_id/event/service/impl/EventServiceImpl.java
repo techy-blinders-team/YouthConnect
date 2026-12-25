@@ -101,13 +101,13 @@ public class EventServiceImpl implements EventService {
     //SkOfficial
     @Override
     @Transactional
-    public EventResponse createEvent(EventRequest request) {
+    public EventResponse createEvent(EventRequest request, Integer skOfficialId) {
         Event event = new Event();
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
         event.setEventDate(request.getEventDate());
         event.setLocation(request.getLocation());
-        event.setCreatedByAdminId(request.getCreatedByAdminId());
+        event.setCreatedByAdminId(skOfficialId);
         event.setStatus(request.getStatus() != null ? request.getStatus() : "Upcoming");
         event.setCreatedAt(LocalDateTime.now());
         event.setAttendeeLimit(request.getAttendeeLimit());

@@ -49,9 +49,9 @@ public class TaskServiceImpl implements TaskService {
 
     // ── SK Official ───────────────────────────────────────
     @Override
-    public TaskResponse createTask(TaskRequest request) {
+    public TaskResponse createTask(TaskRequest request, int skOfficialId) {
         Task task = new Task();
-        task.setAdminId(request.getAdminId());
+        task.setAdminId(skOfficialId);
         task.setTasking(request.getTasking());
         task.setTaskDescription(request.getTaskDescription());
         task.setSkIncharge(request.getSkIncharge());
@@ -65,7 +65,7 @@ public class TaskServiceImpl implements TaskService {
         Task savedTask = taskRepo.save(task);
         
         // Send email notification to assigned SK Official
-        notifySkOfficialAboutTaskAssignment(savedTask, request.getAdminId());
+        notifySkOfficialAboutTaskAssignment(savedTask, skOfficialId);
         
         return toResponse(savedTask);
     }

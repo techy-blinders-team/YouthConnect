@@ -9,7 +9,7 @@ import com.youthconnect.youthconnect_id.task.dto.TaskResponse;
 import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
 
 public interface TaskService {
-    TaskResponse createTask(TaskRequest request);
+    TaskResponse createTask(TaskRequest request, int skOfficialId);
     TaskResponse editTask(int taskId, TaskEditRequest request);
     void deleteTask(int taskId);
     List<TaskResponse> getAllTasks();

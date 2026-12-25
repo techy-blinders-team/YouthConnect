@@ -1,7 +1,6 @@
 import { TaskStatus } from './enums';
 
 export interface TaskRequest {
-  adminId: number;
   tasking: string;
   taskDescription?: string;
   skIncharge?: string;

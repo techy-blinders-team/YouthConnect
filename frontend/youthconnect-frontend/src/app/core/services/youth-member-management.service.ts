@@ -132,9 +132,8 @@ export class YouthMemberManagementService {
     });
   }
 
-  approveUser(userId: number, adminId?: number): Observable<YouthUserAccount> {
-    const body = adminId ? { adminId } : {};
-    return this.http.post<YouthUserAccount>(`${this.approvalsUrl}/${userId}/approve`, body);
+  approveUser(userId: number): Observable<YouthUserAccount> {
+    return this.http.post<YouthUserAccount>(`${this.approvalsUrl}/${userId}/approve`, {});
   }
 
   deactivateUser(userId: number): Observable<YouthUserAccount> {

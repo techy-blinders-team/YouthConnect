@@ -10,7 +10,7 @@ import com.youthconnect.youthconnect_id.event.dto.RsvpRequest;
 import com.youthconnect.youthconnect_id.event.dto.UpdateAttendanceStatusRequest;
 
 public interface EventService {
-    EventResponse createEvent(EventRequest request);
+    EventResponse createEvent(EventRequest request, Integer skOfficialId);
     EventResponse editEvent(int eventId, EventRequest request);
     void deleteEvent(int eventId);
     List<EventResponse> getAllEvents();

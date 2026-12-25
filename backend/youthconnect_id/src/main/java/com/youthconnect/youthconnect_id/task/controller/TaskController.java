@@ -22,6 +22,8 @@ import com.youthconnect.youthconnect_id.task.dto.TaskRequest;
 import com.youthconnect.youthconnect_id.task.dto.TaskResponse;
 import com.youthconnect.youthconnect_id.task.enums.TaskStatus;
 import com.youthconnect.youthconnect_id.task.service.TaskService;
+import com.youthconnect.youthconnect_id.security.CurrentUser;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/sk/tasks")
@@ -30,10 +32,14 @@ public class TaskController {
     @Autowired
     private TaskService taskService;
 
+    @Autowired
+    private CurrentUser currentUser;
+
     @PostMapping
+    @PreAuthorize("hasRole('SK_OFFICIAL')")
     public ResponseEntity<?> createTask(@RequestBody TaskRequest request) {
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request));
+            return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request, currentUser.getSkOfficialId()));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());

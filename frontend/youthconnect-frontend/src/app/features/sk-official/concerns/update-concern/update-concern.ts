@@ -129,16 +129,10 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
       return;
     }
 
-    if (!this.currentAdminId) {
-      this.showToast('User information not found', 'error');
-      return;
-    }
-
     const formValue = this.responseForm.value;
     const selectedStatus = formValue.status as Concern['status'];
     const isInitialOpenEcho = this.concern.status === 'OPEN' && selectedStatus === 'OPEN';
     const request: AdminConcernUpdateRequest = {
-      adminId: this.currentAdminId,
       updateText: formValue.response,
       status: isInitialOpenEcho ? undefined : selectedStatus
     };

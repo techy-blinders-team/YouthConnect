@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.youthconnect.youthconnect_id.concern.dto.AdminConcernUpdateRequest;
 import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
 import com.youthconnect.youthconnect_id.concern.service.ConcernService;
+import com.youthconnect.youthconnect_id.security.CurrentUser;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/admin/concerns")
@@ -23,6 +25,9 @@ public class AdminConcernController {
 
     @Autowired
     private ConcernService concernService;
+
+    @Autowired
+    private CurrentUser currentUser;
 
     @GetMapping
     public ResponseEntity<?> getAllConcerns() {
@@ -44,10 +49,11 @@ public class AdminConcernController {
     }
 
     @PostMapping("/{concernId}/updates")
+    @PreAuthorize("hasRole('SK_OFFICIAL')")
     public ResponseEntity<?> addUpdate(@PathVariable int concernId,
             @RequestBody AdminConcernUpdateRequest request) {
         try {
-            concernService.addConcernUpdate(concernId, request);
+            concernService.addConcernUpdate(concernId, currentUser.getSkOfficialId(), request);
             return ResponseEntity.status(HttpStatus.CREATED).body("Update added successfully");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());

@@ -29,7 +29,6 @@ export interface ConcernUpdate {
 }
 
 export interface AdminConcernUpdateRequest {
-  adminId: number;
   updateText: string;
   status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 }

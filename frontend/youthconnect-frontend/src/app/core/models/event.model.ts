@@ -3,7 +3,6 @@ export interface EventRequest {
   description?: string;
   eventDate: string; // format: YYYY-MM-DDTHH:mm:ss
   location?: string;
-  createdByAdminId: number;
   status?: string;
 }
 

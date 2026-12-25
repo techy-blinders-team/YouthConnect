@@ -38,7 +38,6 @@ export interface EventRequest {
     description: string;
     eventDate: string;
     location: string;
-    createdByAdminId: number;
     status?: string;
     attendeeLimit?: number | null;
 }

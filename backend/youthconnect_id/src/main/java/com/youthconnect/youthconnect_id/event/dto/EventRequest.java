@@ -7,7 +7,6 @@ public class EventRequest {
     private String description;
     private LocalDateTime eventDate;
     private String location;
-    private Integer createdByAdminId;
     private String status;
     private Integer attendeeLimit;
 
@@ -34,12 +33,6 @@ public class EventRequest {
     }
     public void setLocation(String location) {
         this.location = location; 
-    }
-    public Integer getCreatedByAdminId() {
-        return createdByAdminId; 
-    }
-    public void setCreatedByAdminId(Integer createdByAdminId) {
-        this.createdByAdminId = createdByAdminId; 
     }
     public String getStatus() {
         return status; 

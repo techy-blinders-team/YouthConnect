@@ -6,7 +6,6 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
 import com.youthconnect.youthconnect_id.user.service.UserApprovalService;
+import com.youthconnect.youthconnect_id.security.CurrentUser;
 
 @RestController
 @RequestMapping("/api/admin/users")
@@ -23,6 +23,9 @@ public class UserApprovalController {
 
     @Autowired
     private UserApprovalService userApprovalService;
+
+    @Autowired
+    private CurrentUser currentUser;
 
     @GetMapping("/pending")
     public ResponseEntity<?> getPendingUsers() {
@@ -37,13 +40,12 @@ public class UserApprovalController {
 
     @PostMapping("/{userId}/approve")
     public ResponseEntity<?> approveUser(
-            @PathVariable int userId,
-            Authentication authentication) {
+            @PathVariable int userId) {
         try {
             System.out.println("🔵 CONTROLLER: Approve endpoint called for userId=" + userId);
 
             System.out.println("🔵 CONTROLLER: Calling userApprovalService.approveUser()");
-            boolean success = userApprovalService.approveUser(userId, authentication.getName());
+            boolean success = userApprovalService.approveUser(userId, currentUser.getSkOfficialId());
             System.out.println("🔵 CONTROLLER: approveUser() returned: " + success);
             
             if (success) {
