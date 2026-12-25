@@ -4,10 +4,12 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminConcernService, Concern, ConcernUpdate, AdminConcernUpdateRequest } from '../services/admin-concern.service';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
 
 @Component({
   selector: 'app-concerns',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination],
   templateUrl: './concerns.html',
   styleUrl: './concerns.scss',
 })
@@ -113,68 +115,7 @@ export class Concerns implements OnInit {
   }
 
   get paginatedConcerns(): Concern[] {
-    const startIndex = (this.concernsCurrentPage - 1) * this.concernsItemsPerPage;
-    const endIndex = startIndex + this.concernsItemsPerPage;
-    return this.filteredConcerns.slice(startIndex, endIndex);
-  }
-
-  get concernsTotalPages(): number {
-    return Math.ceil(this.filteredConcerns.length / this.concernsItemsPerPage);
-  }
-
-  get concernsVisiblePages(): number[] {
-    const totalPages = this.concernsTotalPages;
-    const currentPage = this.concernsCurrentPage;
-
-    if (totalPages <= 0) {
-      return [];
-    }
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showConcernsLeftEllipsis(): boolean {
-    const pages = this.concernsVisiblePages;
-    return this.concernsTotalPages > 3 && pages.length > 0 && pages[0] > 1;
-  }
-
-  get showConcernsRightEllipsis(): boolean {
-    const pages = this.concernsVisiblePages;
-    return this.concernsTotalPages > 3 && pages.length > 0 && pages[pages.length - 1] < this.concernsTotalPages;
-  }
-
-  get showConcernsPagination(): boolean {
-    return this.filteredConcerns.length > this.concernsItemsPerPage;
-  }
-
-  goToConcernsPage(page: number): void {
-    if (page >= 1 && page <= this.concernsTotalPages) {
-      this.concernsCurrentPage = page;
-    }
-  }
-
-  nextConcernsPage(): void {
-    if (this.concernsCurrentPage < this.concernsTotalPages) {
-      this.concernsCurrentPage++;
-    }
-  }
-
-  previousConcernsPage(): void {
-    if (this.concernsCurrentPage > 1) {
-      this.concernsCurrentPage--;
-    }
+    return pageItems(this.filteredConcerns, this.concernsCurrentPage, this.concernsItemsPerPage);
   }
 
   updateConcern(concern: Concern) {

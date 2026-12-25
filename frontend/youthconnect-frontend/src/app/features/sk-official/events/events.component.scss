@@ -235,99 +235,6 @@ body,
   box-shadow: none;
 }
 
-.events-data-count {
-  text-align: center;
-  margin-bottom: 12px;
-
-  p {
-    margin: 0;
-    font-size: 14px;
-    color: colors.$slate-500;
-    font-weight: 400;
-  }
-}
-
-.events-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.pagination-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid colors.$slate-200;
-  background: colors.$white;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: colors.$slate-600;
-
-  &:hover:not(:disabled) {
-    background: colors.$slate-50;
-    border-color: colors.$blue;
-    color: colors.$blue;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.pagination-numbers {
-  display: flex;
-  gap: 4px;
-}
-
-.pagination-number {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid colors.$slate-200;
-  background: colors.$white;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
-  font-size: 13px;
-  font-weight: 400;
-  color: colors.$slate-600;
-  will-change: transform, box-shadow;
-
-  &.active {
-    background: colors.$blue;
-    border-color: colors.$blue;
-    color: colors.$white;
-    font-weight: 600;
-    box-shadow: 0 6px 12px rgba(0, 82, 204, 0.2);
-    transform: translateY(-1px) scale(1.02);
-  }
-}
-
-.pagination-ellipsis {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 6px;
-  color: colors.$slate-500;
-  font-weight: 600;
-  letter-spacing: 2px;
-  user-select: none;
-}
-
 .event-card {
   background: colors.$white;
   border-radius: 14px;
@@ -645,8 +552,8 @@ body,
     margin-top: 32px;
   }
 
-  .events-data-count p {
-    font-size: 13px;
+  .events-pagination-footer {
+    --pagination-count-size: 13px;
   }
 }
 
@@ -673,8 +580,8 @@ body,
     margin-top: 28px;
   }
 
-  .events-data-count p {
-    font-size: 12px;
+  .events-pagination-footer {
+    --pagination-count-size: 12px;
   }
 }
 
@@ -1222,8 +1129,8 @@ body,
     margin-top: 24px;
   }
 
-  .events-data-count p {
-    font-size: 11px;
+  .events-pagination-footer {
+    --pagination-count-size: 11px;
   }
 }
 

@@ -6,13 +6,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { EventService, EventResponse, EventRequest } from '@core/services/event.service';
 import { SessionService } from '@core/services/session.service';
 import { interval, Subscription, switchMap } from 'rxjs';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
 
 @Component({
   selector: 'app-events',
   templateUrl: './events.component.html',
   styleUrls: ['./events.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule]
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination]
 })
 export class EventsComponent implements OnInit, OnDestroy {
   isModalOpen = false;
@@ -280,68 +282,7 @@ export class EventsComponent implements OnInit, OnDestroy {
 
   // Pagination getters and methods
   get paginatedEvents(): EventResponse[] {
-    const startIndex = (this.eventsCurrentPage - 1) * this.eventsItemsPerPage;
-    const endIndex = startIndex + this.eventsItemsPerPage;
-    return this.filteredEvents.slice(startIndex, endIndex);
-  }
-
-  get eventsTotalPages(): number {
-    return Math.ceil(this.filteredEvents.length / this.eventsItemsPerPage);
-  }
-
-  get eventsVisiblePages(): number[] {
-    const totalPages = this.eventsTotalPages;
-    const currentPage = this.eventsCurrentPage;
-
-    if (totalPages <= 0) {
-      return [];
-    }
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showEventsLeftEllipsis(): boolean {
-    const pages = this.eventsVisiblePages;
-    return this.eventsTotalPages > 3 && pages.length > 0 && pages[0] > 1;
-  }
-
-  get showEventsRightEllipsis(): boolean {
-    const pages = this.eventsVisiblePages;
-    return this.eventsTotalPages > 3 && pages.length > 0 && pages[pages.length - 1] < this.eventsTotalPages;
-  }
-
-  get showEventsPagination(): boolean {
-    return this.filteredEvents.length > this.eventsItemsPerPage;
-  }
-
-  goToEventsPage(page: number): void {
-    if (page >= 1 && page <= this.eventsTotalPages) {
-      this.eventsCurrentPage = page;
-    }
-  }
-
-  nextEventsPage(): void {
-    if (this.eventsCurrentPage < this.eventsTotalPages) {
-      this.eventsCurrentPage++;
-    }
-  }
-
-  previousEventsPage(): void {
-    if (this.eventsCurrentPage > 1) {
-      this.eventsCurrentPage--;
-    }
+    return pageItems(this.filteredEvents, this.eventsCurrentPage, this.eventsItemsPerPage);
   }
 
   openModal() {

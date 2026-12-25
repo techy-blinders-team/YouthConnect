@@ -6,10 +6,12 @@ import { SessionService } from '@core/services/session.service';
 import { forkJoin, Observable } from 'rxjs';
 import jsPDF from 'jspdf';
 import ExcelJS from 'exceljs';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
 
 @Component({
   selector: 'app-youth-profiling',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination],
   templateUrl: './youth-profiling.html',
   styleUrl: './youth-profiling.scss',
 })
@@ -405,71 +407,7 @@ export class YouthProfiling implements OnInit {
   }
 
   get paginatedApprovalProfiles(): YouthMemberListItem[] {
-    const totalPages = this.approvalTotalPages;
-    if (totalPages === 0) {
-      return [];
-    }
-
-    if (this.approvalCurrentPage > totalPages) {
-      this.approvalCurrentPage = totalPages;
-    }
-
-    const startIndex = (this.approvalCurrentPage - 1) * this.approvalItemsPerPage;
-    const endIndex = startIndex + this.approvalItemsPerPage;
-    return this.filteredApprovalProfiles.slice(startIndex, endIndex);
-  }
-
-  get approvalTotalPages(): number {
-    return Math.ceil(this.filteredApprovalProfiles.length / this.approvalItemsPerPage);
-  }
-
-  get approvalVisiblePages(): number[] {
-    const totalPages = this.approvalTotalPages;
-    const currentPage = this.approvalCurrentPage;
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showApprovalLeftEllipsis(): boolean {
-    return this.approvalTotalPages > 3 && this.approvalCurrentPage > 2;
-  }
-
-  get showApprovalRightEllipsis(): boolean {
-    return this.approvalTotalPages > 3 && this.approvalCurrentPage < this.approvalTotalPages - 1;
-  }
-
-  get showApprovalPagination(): boolean {
-    return this.filteredApprovalProfiles.length > this.approvalItemsPerPage;
-  }
-
-  goToApprovalPage(page: number): void {
-    if (page >= 1 && page <= this.approvalTotalPages) {
-      this.approvalCurrentPage = page;
-    }
-  }
-
-  nextApprovalPage(): void {
-    if (this.approvalCurrentPage < this.approvalTotalPages) {
-      this.approvalCurrentPage++;
-    }
-  }
-
-  previousApprovalPage(): void {
-    if (this.approvalCurrentPage > 1) {
-      this.approvalCurrentPage--;
-    }
+    return pageItems(this.filteredApprovalProfiles, this.approvalCurrentPage, this.approvalItemsPerPage);
   }
 
   reactivateFromPanel(profile: YouthMemberListItem): void {
@@ -1266,68 +1204,7 @@ export class YouthProfiling implements OnInit {
 
   // Pagination getters and methods for youth profiles table
   get paginatedProfiles(): YouthMemberListItem[] {
-    const startIndex = (this.profilesCurrentPage - 1) * this.profilesItemsPerPage;
-    const endIndex = startIndex + this.profilesItemsPerPage;
-    return this.filteredProfiles.slice(startIndex, endIndex);
-  }
-
-  get profilesTotalPages(): number {
-    return Math.ceil(this.filteredProfiles.length / this.profilesItemsPerPage);
-  }
-
-  get profilesVisiblePages(): number[] {
-    const totalPages = this.profilesTotalPages;
-    const currentPage = this.profilesCurrentPage;
-
-    if (totalPages <= 0) {
-      return [];
-    }
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showProfilesLeftEllipsis(): boolean {
-    const pages = this.profilesVisiblePages;
-    return this.profilesTotalPages > 3 && pages.length > 0 && pages[0] > 1;
-  }
-
-  get showProfilesRightEllipsis(): boolean {
-    const pages = this.profilesVisiblePages;
-    return this.profilesTotalPages > 3 && pages.length > 0 && pages[pages.length - 1] < this.profilesTotalPages;
-  }
-
-  get showProfilesPagination(): boolean {
-    return this.filteredProfiles.length > this.profilesItemsPerPage;
-  }
-
-  goToProfilesPage(page: number): void {
-    if (page >= 1 && page <= this.profilesTotalPages) {
-      this.profilesCurrentPage = page;
-    }
-  }
-
-  nextProfilesPage(): void {
-    if (this.profilesCurrentPage < this.profilesTotalPages) {
-      this.profilesCurrentPage++;
-    }
-  }
-
-  previousProfilesPage(): void {
-    if (this.profilesCurrentPage > 1) {
-      this.profilesCurrentPage--;
-    }
+    return pageItems(this.filteredProfiles, this.profilesCurrentPage, this.profilesItemsPerPage);
   }
 
   // TrackBy functions for optimal rendering

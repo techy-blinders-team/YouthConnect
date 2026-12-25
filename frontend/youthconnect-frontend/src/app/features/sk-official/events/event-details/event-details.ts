@@ -6,6 +6,8 @@ import { forkJoin, interval, of, Subscription, switchMap } from 'rxjs';
 import { EventService, EventResponse, EventRequest, AttendanceResponse } from '@core/services/event.service';
 import { YouthMemberManagementService, YouthProfileAccount } from '@core/services/youth-member-management.service';
 import { SessionService } from '@core/services/session.service';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
 
 export interface AttendeeRecord {
   attendanceId: number;
@@ -27,7 +29,7 @@ export interface AttendeeProfile extends YouthProfileAccount {
 
 @Component({
   selector: 'app-event-details-page',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Pagination],
   templateUrl: './event-details.html',
   styleUrl: './event-details.scss',
   standalone: true
@@ -923,66 +925,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
   }
 
   get paginatedApprovalAttendees(): AttendeeRecord[] {
-    const totalPages = this.approvalTotalPages;
-    if (totalPages === 0) {
-      return [];
-    }
-
-    if (this.approvalCurrentPage > totalPages) {
-      this.approvalCurrentPage = totalPages;
-    }
-
-    const start = (this.approvalCurrentPage - 1) * this.approvalItemsPerPage;
-    return this.filteredApprovalAttendees.slice(start, start + this.approvalItemsPerPage);
-  }
-
-  get approvalTotalPages(): number {
-    return Math.ceil(this.filteredApprovalAttendees.length / this.approvalItemsPerPage);
-  }
-
-  get approvalVisiblePages(): number[] {
-    const totalPages = this.approvalTotalPages;
-    const currentPage = this.approvalCurrentPage;
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showApprovalLeftEllipsis(): boolean {
-    return this.approvalTotalPages > 3 && this.approvalCurrentPage > 2;
-  }
-
-  get showApprovalRightEllipsis(): boolean {
-    return this.approvalTotalPages > 3 && this.approvalCurrentPage < this.approvalTotalPages - 1;
-  }
-
-  get showApprovalPagination(): boolean {
-    return this.filteredApprovalAttendees.length > this.approvalItemsPerPage;
-  }
-
-  goToApprovalPage(page: number): void {
-    if (page >= 1 && page <= this.approvalTotalPages) {
-      this.approvalCurrentPage = page;
-    }
-  }
-
-  nextApprovalPage(): void {
-    if (this.approvalCurrentPage < this.approvalTotalPages) this.approvalCurrentPage++;
-  }
-
-  previousApprovalPage(): void {
-    if (this.approvalCurrentPage > 1) this.approvalCurrentPage--;
+    return pageItems(this.filteredApprovalAttendees, this.approvalCurrentPage, this.approvalItemsPerPage);
   }
 
   trackByAttendanceId(index: number, attendee: AttendeeRecord): number {

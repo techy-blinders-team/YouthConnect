@@ -7,6 +7,8 @@ import { TaskResponse, TaskRequest, TaskEditRequest } from '@core/models/task.mo
 import { Tasking, TaskStatus } from '@core/models/enums';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { SkOfficialProfileService } from '../services/sk-official-profile.service';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
 
 interface SkOfficialOption {
   adminId: number;
@@ -17,7 +19,7 @@ interface SkOfficialOption {
 
 @Component({
   selector: 'app-task-tracker',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination],
   templateUrl: './task-tracker.html',
   styleUrl: './task-tracker.scss',
 })
@@ -297,10 +299,8 @@ export class TaskTracker implements OnInit {
     this.filteredTasks = filtered;
 
     if (resetPage) {
-      this.resetActivePagination();
+      this.tasksCurrentPage = 1;
     }
-
-    this.clampActivePagination();
   }
 
   onTaskingFilterChange(value: string) {
@@ -666,83 +666,7 @@ export class TaskTracker implements OnInit {
   }
 
   get paginatedTasks(): TaskResponse[] {
-    const startIndex = (this.tasksCurrentPage - 1) * this.tasksItemsPerPage;
-    const endIndex = startIndex + this.tasksItemsPerPage;
-    return this.filteredTasks.slice(startIndex, endIndex);
-  }
-
-  get tasksTotalPages(): number {
-    return Math.ceil(this.filteredTasks.length / this.tasksItemsPerPage);
-  }
-
-  get tasksVisiblePages(): number[] {
-    const totalPages = this.tasksTotalPages;
-    const currentPage = this.tasksCurrentPage;
-
-    if (totalPages <= 0) {
-      return [];
-    }
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showTasksLeftEllipsis(): boolean {
-    const pages = this.tasksVisiblePages;
-    return this.tasksTotalPages > 3 && pages.length > 0 && pages[0] > 1;
-  }
-
-  get showTasksRightEllipsis(): boolean {
-    const pages = this.tasksVisiblePages;
-    return this.tasksTotalPages > 3 && pages.length > 0 && pages[pages.length - 1] < this.tasksTotalPages;
-  }
-
-  get showTasksPagination(): boolean {
-    return this.filteredTasks.length > this.tasksItemsPerPage;
-  }
-
-  goToTasksPage(page: number): void {
-    if (page >= 1 && page <= this.tasksTotalPages) {
-      this.tasksCurrentPage = page;
-    }
-  }
-
-  nextTasksPage(): void {
-    if (this.tasksCurrentPage < this.tasksTotalPages) {
-      this.tasksCurrentPage++;
-    }
-  }
-
-  previousTasksPage(): void {
-    if (this.tasksCurrentPage > 1) {
-      this.tasksCurrentPage--;
-    }
-  }
-
-  private resetActivePagination(): void {
-    this.tasksCurrentPage = 1;
-  }
-
-  private clampActivePagination(): void {
-    if (this.tasksTotalPages === 0) {
-      this.tasksCurrentPage = 1;
-      return;
-    }
-
-    if (this.tasksCurrentPage > this.tasksTotalPages) {
-      this.tasksCurrentPage = this.tasksTotalPages;
-    }
+    return pageItems(this.filteredTasks, this.tasksCurrentPage, this.tasksItemsPerPage);
   }
 
   trackByTaskId(index: number, task: TaskResponse): number {
