@@ -38,7 +38,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             
             if (email != null && userId != null && roleId != null
                     && SecurityContextHolder.getContext().getAuthentication() == null
-                    && activeAccounts.isActive(roleId, userId, email)) {
+                    && activeAccounts.findPasswordHash(roleId, userId, email)
+                            .filter(passwordHash -> jwtUtil.matchesPassword(token, passwordHash)).isPresent()) {
                 // Create authorities based on roleId
                 var authorities = new ArrayList<SimpleGrantedAuthority>();
                 

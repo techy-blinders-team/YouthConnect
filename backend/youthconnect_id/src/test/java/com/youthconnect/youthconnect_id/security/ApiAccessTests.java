@@ -201,8 +201,42 @@ class ApiAccessTests extends ApiTestSupport {
     }
 
     @Test
+    void aNewPasswordEndsEarlierLogins() throws Exception {
+        String events = "/api/sk/events";
+        User youthCaller = userRepo.findById(callerIds.get(YOUTH)).orElseThrow();
+        youthCaller.setResetToken("youth-reset");
+        youthCaller.setResetTokenExpiry(LocalDateTime.now().plusHours(1));
+        official.setResetToken("official-reset");
+        official.setResetTokenExpiry(LocalDateTime.now().plusHours(1));
+        userRepo.flush();
+        String youthToken = tokenFor(callerIds.get(YOUTH), YOUTH);
+        String officialToken = tokenFor(callerIds.get(SK_OFFICIAL), SK_OFFICIAL);
+        String adminToken = tokenFor(callerIds.get(ADMIN), ADMIN);
+        assertThat(callWithToken(youthToken, "GET", events, "").getStatus()).isEqualTo(200);
+
+        assertThat(callWithoutLogin("POST", "/api/password-reset/reset-password",
+                "{\"token\":\"youth-reset\",\"newPassword\":\"NewPassw0rd!\"}").getStatus()).isEqualTo(200);
+        userRepo.flush();
+        assertThat(callWithToken(youthToken, "GET", events, "").getStatus()).isEqualTo(401);
+        assertThat(callWithToken(officialToken, "GET", events, "").getStatus()).isEqualTo(200);
+
+        assertThat(callWithoutLogin("POST", "/api/password-reset/sk-official/reset-password",
+                "{\"token\":\"official-reset\",\"newPassword\":\"NewPassw0rd!\"}").getStatus()).isEqualTo(200);
+        administrator.setPasswordHash("new-hash");
+        userRepo.flush();
+        assertThat(callWithToken(officialToken, "GET", events, "").getStatus()).isEqualTo(401);
+        assertThat(callWithToken(adminToken, "GET", events, "").getStatus()).isEqualTo(401);
+
+        // Logging in again works
+        for (int roleId : new int[] { YOUTH, SK_OFFICIAL, ADMIN }) {
+            assertThat(call(roleId, "GET", events, "").getStatus()).isEqualTo(200);
+        }
+    }
+
+    @Test
     void aTokenDoesNotWorkForAnotherAccountWithTheSameId() throws Exception {
-        String token = jwtUtil.generateToken("someone-else@test.local", official.getAdminId(), SK_OFFICIAL);
+        String token = jwtUtil.generateToken("someone-else@test.local", official.getAdminId(), SK_OFFICIAL,
+                official.getPasswordHash());
 
         assertThat(callWithToken(token, "GET", "/api/sk/events", "").getStatus()).isEqualTo(401);
     }

@@ -2,6 +2,8 @@ package com.youthconnect.youthconnect_id.security;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,12 +51,17 @@ abstract class ApiTestSupport {
 
     /** Calls as an account that must exist and be active. */
     MockHttpServletResponse call(int callerId, int roleId, String method, String path, String json) throws Exception {
-        String email = jdbcTemplate.queryForObject(switch (roleId) {
-            case YOUTH -> "select email from tbl_user where user_id = ?";
-            case SK_OFFICIAL -> "select email from tbl_sk_official where admin_id = ?";
-            default -> "select email from tbl_administrator where administrator_id = ?";
-        }, String.class, callerId);
-        return callWithToken(jwtUtil.generateToken(email, callerId, roleId), method, path, json);
+        return callWithToken(tokenFor(callerId, roleId), method, path, json);
+    }
+
+    String tokenFor(int callerId, int roleId) {
+        Map<String, Object> account = jdbcTemplate.queryForMap(switch (roleId) {
+            case YOUTH -> "select email, password_hash from tbl_user where user_id = ?";
+            case SK_OFFICIAL -> "select email, password_hash from tbl_sk_official where admin_id = ?";
+            default -> "select email, password_hash from tbl_administrator where administrator_id = ?";
+        }, callerId);
+        return jwtUtil.generateToken((String) account.get("email"), callerId, roleId,
+                (String) account.get("password_hash"));
     }
 
     MockHttpServletResponse callWithToken(String token, String method, String path, String json) throws Exception {

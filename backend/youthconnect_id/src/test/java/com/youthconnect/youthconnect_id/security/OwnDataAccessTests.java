@@ -54,7 +54,7 @@ class OwnDataAccessTests extends ApiTestSupport {
     void setUp() {
         owner = createYouth("owner@test.local");
         otherYouth = createYouth("other@test.local");
-        jdbcTemplate.update("insert into tbl_sk_official (admin_id, email, is_active) values (?, ?, true)",
+        jdbcTemplate.update("insert into tbl_sk_official (admin_id, email, password_hash, is_active) values (?, ?, 'hash', true)",
                 owner.getUserId(), "official@test.local");
 
         Concern concern = new Concern();
