@@ -10,10 +10,12 @@ import java.util.regex.Pattern;
 
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.HtmlUtils;
 
 /**
  * Fills in the HTML emails stored in {@code resources/templates/email}.
- * A template marks its values as {@code {{name}}}.
+ * A template marks its values as {@code {{name}}}. Values are HTML-escaped,
+ * because many of them are typed in by users.
  */
 @Component
 public class EmailTemplateRenderer {
@@ -37,7 +39,8 @@ public class EmailTemplateRenderer {
                 throw new IllegalArgumentException(
                         "Missing value '" + name + "' for email template '" + templateName + "'");
             }
-            return Matcher.quoteReplacement(String.valueOf(values.get(name)));
+            return Matcher.quoteReplacement(
+                    HtmlUtils.htmlEscape(String.valueOf(values.get(name)), StandardCharsets.UTF_8.name()));
         });
     }
 

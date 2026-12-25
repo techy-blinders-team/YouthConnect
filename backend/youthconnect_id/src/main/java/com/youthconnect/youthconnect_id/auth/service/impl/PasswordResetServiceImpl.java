@@ -57,7 +57,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             user.setResetTokenExpiry(LocalDateTime.now().plusHours(1)); // Token valid for 1 hour
             skOfficialRepo.save(user);
 
-            System.out.println("✅ Reset token generated and saved: " + resetToken);
+            System.out.println("✅ Reset token generated for SK Official ID: " + user.getAdminId());
             System.out.println("📧 Attempting to send email to: " + email);
             emailService.sendPasswordResetEmail(email, user.getFirstName(), resetToken, true);
             System.out.println("✅ Email service call completed");

@@ -80,6 +80,7 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Async
     @Override
     public void notifySkOfficialsNewUser(User user, String youthName) {
         try {

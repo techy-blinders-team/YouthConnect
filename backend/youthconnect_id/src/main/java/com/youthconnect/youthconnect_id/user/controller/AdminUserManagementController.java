@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.youthconnect.youthconnect_id.user.dto.AdminUserUpdateRequest;
 import com.youthconnect.youthconnect_id.user.service.UserManagementService;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/administrator/users")
 public class AdminUserManagementController {
@@ -44,8 +46,16 @@ public class AdminUserManagementController {
 
     @PutMapping("/{userId}")
     public ResponseEntity<?> updateUser(@PathVariable int userId,
-            @RequestBody AdminUserUpdateRequest request) {
+            @RequestBody AdminUserUpdateRequest request,
+            HttpServletRequest httpRequest) {
         try {
+            boolean changesRole = request.getRoleId() != null
+                    && request.getRoleId() != userManagementService.getUserById(userId).getRoleId();
+            if (changesRole && !httpRequest.isUserInRole("ADMIN")) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Failed: Only administrators can change a user's role");
+            }
+
             return ResponseEntity.ok(userManagementService.updateUser(userId, request));
         } catch (Exception e) {
             e.printStackTrace();

@@ -75,6 +75,8 @@ class EmailServiceImplTests {
                         s -> s.notifySkOfficialsNewUser(user, "Ana")),
                 email("registration confirmation", "Ana",
                         s -> s.sendRegistrationConfirmationEmail("to@test.local", "Ana")),
+                email("escaped user input", "&lt;b&gt;Ana&lt;/b&gt;",
+                        s -> s.sendRegistrationConfirmationEmail("to@test.local", "<b>Ana</b>")),
                 email("youth password reset", "http://app.test/reset-password?token=abc",
                         s -> s.sendPasswordResetEmail("to@test.local", "Ana", "abc", false)),
                 email("SK official password reset", "http://app.test/sk-official/reset-password?token=abc",
