@@ -13,6 +13,7 @@ import com.youthconnect.youthconnect_id.auth.dto.AdminLoginResponse;
 import com.youthconnect.youthconnect_id.auth.dto.SkOfficialLoginRequest;
 import com.youthconnect.youthconnect_id.auth.dto.SkOfficialLoginResponse;
 import com.youthconnect.youthconnect_id.auth.service.AdminAuthService;
+import com.youthconnect.youthconnect_id.ratelimit.LoginAttempts;
 
 @RestController
 @RequestMapping("/api/admin/auth")
@@ -21,12 +22,20 @@ public class AdminAuthController {
     @Autowired
     private AdminAuthService adminAuthService;
 
+    @Autowired
+    private LoginAttempts loginAttempts;
+
     @PostMapping("/sk-official/login")
     public ResponseEntity<SkOfficialLoginResponse> skOfficialLogin(
             @RequestBody SkOfficialLoginRequest request) {
+        if (!loginAttempts.start("sk-official", request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new SkOfficialLoginResponse(false, LoginAttempts.BLOCKED_MESSAGE));
+        }
         try {
             SkOfficialLoginResponse response = adminAuthService.loginSkOfficial(request);
             if (response.isSuccess()) {
+                loginAttempts.succeeded("sk-official", request.getEmail());
                 return ResponseEntity.ok(response);
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
@@ -41,9 +50,14 @@ public class AdminAuthController {
     @PostMapping("/administrator/login")
     public ResponseEntity<AdminLoginResponse> administratorLogin(
             @RequestBody AdminLoginRequest request) {
+        if (!loginAttempts.start("administrator", request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new AdminLoginResponse(false, LoginAttempts.BLOCKED_MESSAGE));
+        }
         try {
             AdminLoginResponse response = adminAuthService.loginAdministrator(request);
             if (response.isSuccess()) {
+                loginAttempts.succeeded("administrator", request.getEmail());
                 return ResponseEntity.ok(response);
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);

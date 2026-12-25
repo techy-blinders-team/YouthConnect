@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,6 +21,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Autowired
@@ -41,7 +43,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/register").permitAll()
                 .requestMatchers("/api/admin/auth/**").permitAll()
                 .requestMatchers("/api/password-reset/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/concerns/*/updates").permitAll()
                 
                 // Admin endpoints
                 .requestMatchers("/api/admin/users/**").hasAnyRole("ADMIN", "SK_OFFICIAL")
@@ -59,18 +60,14 @@ public class SecurityConfig {
                 .requestMatchers("/api/administrator/**").hasRole("ADMIN")
                 
                 // SK Official endpoints
-                .requestMatchers("/api/sk/events").authenticated()
+                // Youths see the same list of events
+                .requestMatchers(HttpMethod.GET, "/api/sk/events").authenticated()
                 .requestMatchers("/api/sk/**").hasAnyRole("SK_OFFICIAL", "ADMIN")
                 
-                // Protected endpoints
+                // Protected endpoints. The controllers also check that the data belongs to the caller
                 .requestMatchers("/api/concerns/**").authenticated()
                 .requestMatchers("/api/events/**").authenticated()
                 .requestMatchers("/api/notifications/**").authenticated()
-                
-                // Test endpoints - REMOVE IN PRODUCTION
-                .requestMatchers("/api/test/**").permitAll()
-                .requestMatchers("/api/email-test/**").permitAll()
-                .requestMatchers("/api/debug/**").permitAll()
                 
                 // All other requests
                 .anyRequest().authenticated()

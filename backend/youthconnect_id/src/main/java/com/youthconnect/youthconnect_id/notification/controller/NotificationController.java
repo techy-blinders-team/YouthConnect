@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,7 @@ public class NotificationController {
      * Get all notifications for a youth user (concern updates - legacy endpoint)
      */
     @GetMapping("/youth/{youthId}")
+    @PreAuthorize("@access.isYouth(#youthId)")
     public ResponseEntity<?> getNotificationsByYouthId(@PathVariable int youthId) {
         try {
             List<NotificationResponse> notifications = notificationService.getNotificationsByYouthId(youthId);
@@ -43,6 +45,7 @@ public class NotificationController {
      * Get all notifications for a user (new endpoint)
      */
     @GetMapping("/user/{userId}")
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> getNotificationsByUserId(@PathVariable int userId) {
         try {
             List<NotificationResponse> notifications = notificationService.getNotificationsByUserId(userId);
@@ -57,6 +60,7 @@ public class NotificationController {
      * Get unread notifications for a user
      */
     @GetMapping("/user/{userId}/unread")
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> getUnreadNotifications(@PathVariable int userId) {
         try {
             List<NotificationResponse> notifications = notificationService.getUnreadNotificationsByUserId(userId);
@@ -71,6 +75,7 @@ public class NotificationController {
      * Get unread notification count for a user
      */
     @GetMapping("/user/{userId}/unread-count")
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> getUnreadNotificationCount(@PathVariable int userId) {
         try {
             Long count = notificationService.getUnreadNotificationCount(userId);
@@ -87,6 +92,7 @@ public class NotificationController {
      * Get unread notification count for the currently logged-in user
      */
     @GetMapping("/unread-count")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<?> getUnreadNotificationCountForCurrentUser(HttpServletRequest request) {
         try {
             Object userIdAttr = request.getAttribute("userId");
@@ -109,6 +115,7 @@ public class NotificationController {
      * Mark a notification as read
      */
     @PutMapping("/{notificationId}/read")
+    @PreAuthorize("@access.ownsNotification(#notificationId)")
     public ResponseEntity<?> markAsRead(@PathVariable int notificationId) {
         try {
             notificationService.markNotificationAsRead(notificationId);
@@ -125,6 +132,7 @@ public class NotificationController {
      * Mark all notifications as read for a user
      */
     @PutMapping("/user/{userId}/mark-all-read")
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> markAllAsRead(@PathVariable int userId) {
         try {
             notificationService.markAllAsRead(userId);

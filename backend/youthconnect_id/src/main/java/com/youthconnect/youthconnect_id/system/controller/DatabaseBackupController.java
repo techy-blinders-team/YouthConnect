@@ -48,6 +48,8 @@ public class DatabaseBackupController {
         try {
             databaseBackupService.restoreBackup(backupFile.getBytes());
             return ResponseEntity.ok("Database restored successfully.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

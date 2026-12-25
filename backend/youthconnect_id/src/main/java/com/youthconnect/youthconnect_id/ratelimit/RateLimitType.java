@@ -8,6 +8,11 @@ public enum RateLimitType {
      * Login attempts: 5 attempts per 15 minutes per IP
      */
     LOGIN(5, 15 * 60),
+
+    /**
+     * Failed logins: 10 per 15 minutes per account
+     */
+    FAILED_LOGIN(10, 15 * 60),
     
     /**
      * Registration: 3 attempts per hour per IP

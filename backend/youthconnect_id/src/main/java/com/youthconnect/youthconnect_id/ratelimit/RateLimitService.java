@@ -15,7 +15,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class RateLimitService {
     
-    private final Map<String, Bucket> cache = new ConcurrentHashMap<>();
+    private static final int CLEANUP_SIZE = 10_000;
+
+    private final Map<String, Entry> cache = new ConcurrentHashMap<>();
+
+    private record Entry(Bucket bucket, RateLimitType type) {
+        /** Nothing was used, so a new bucket would be the same. */
+        boolean isFull() {
+            return bucket.getAvailableTokens() >= type.getRequests();
+        }
+    }
     
     /**
      * Resolve a bucket for the given key and rate limit type
@@ -25,7 +34,11 @@ public class RateLimitService {
      * @return Bucket for rate limiting
      */
     public Bucket resolveBucket(String key, RateLimitType type) {
-        return cache.computeIfAbsent(key, k -> createNewBucket(type));
+        // Forget old callers so the list cannot grow forever
+        if (cache.size() >= CLEANUP_SIZE) {
+            cache.values().removeIf(Entry::isFull);
+        }
+        return cache.computeIfAbsent(key, k -> new Entry(createNewBucket(type), type)).bucket();
     }
     
     /**
@@ -66,5 +79,12 @@ public class RateLimitService {
     public long getAvailableTokens(String key, RateLimitType type) {
         Bucket bucket = resolveBucket(key, type);
         return bucket.getAvailableTokens();
+    }
+
+    /**
+     * Forget the requests made with the given key
+     */
+    public void reset(String key) {
+        cache.remove(key);
     }
 }

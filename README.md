@@ -117,6 +117,9 @@ MAIL_USERNAME=your_email@gmail.com
 MAIL_PASSWORD=your_gmail_app_password
 
 APP_BASE_URL=http://localhost:4200
+
+# Proxies in front of the backend, such as nginx or Cloudflare (default 1)
+PROXY_COUNT=0
 ```
 
 > **Note:** `JWT_SECRET` signs login tokens. Use a private random value of at least 32 characters, for example from `openssl rand -base64 48`. The backend does not start without it.

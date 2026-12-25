@@ -13,6 +13,7 @@ import com.youthconnect.youthconnect_id.auth.dto.LoginResponse;
 import com.youthconnect.youthconnect_id.auth.dto.RegistrationRequest;
 import com.youthconnect.youthconnect_id.auth.dto.RegistrationResponse;
 import com.youthconnect.youthconnect_id.auth.service.AuthService;
+import com.youthconnect.youthconnect_id.ratelimit.LoginAttempts;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimit;
 import com.youthconnect.youthconnect_id.ratelimit.RateLimitType;
 
@@ -22,6 +23,9 @@ public class AuthController {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private LoginAttempts loginAttempts;
 
     @PostMapping("/register")
     @RateLimit(type = RateLimitType.REGISTRATION, useIpAddress = true)
@@ -44,10 +48,15 @@ public class AuthController {
     @PostMapping("/login")
     @RateLimit(type = RateLimitType.LOGIN, useIpAddress = true)
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+        if (!loginAttempts.start("youth", request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new LoginResponse(false, LoginAttempts.BLOCKED_MESSAGE));
+        }
         try {
             LoginResponse response = authService.loginUser(request);
             
             if (response.isSuccess()) {
+                loginAttempts.succeeded("youth", request.getEmail());
                 return ResponseEntity.ok(response);
             } else {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
