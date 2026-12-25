@@ -31,9 +31,6 @@ export class YouthProfiling implements OnInit {
   profilesCurrentPage: number = 1;
   profilesItemsPerPage: number = 25;
 
-  // Cache flag to prevent reloading
-  private profilesLoaded = false;
-
   // Tab management
   activeTab: 'active' | 'inactive' | 'pending' | 'rejected' = 'active';
 
@@ -189,11 +186,6 @@ export class YouthProfiling implements OnInit {
   }
 
   loadYouthProfiles(): void {
-    // Only load if not already loaded
-    if (this.profilesLoaded && this.youthProfiles.length > 0) {
-      return;
-    }
-
     this.isLoading = true;
     this.errorMessage = '';
 
@@ -249,7 +241,6 @@ export class YouthProfiling implements OnInit {
         });
 
         this.filteredProfiles = this.getProfilesByTab();
-        this.profilesLoaded = true; // Mark as loaded
         this.isLoading = false;
       },
       error: (error) => {
@@ -1056,6 +1047,7 @@ export class YouthProfiling implements OnInit {
         this.showNotification(`Profile for ${fullName} has been updated successfully!`);
         this.isSubmitting = false;
         this.closeEditConfirmationModal();
+        this.loadYouthProfiles();
       },
       error: (error) => {
         console.error('Error updating profile:', error);
@@ -1069,7 +1061,6 @@ export class YouthProfiling implements OnInit {
     this.isEditConfirmationModalOpen = false;
     this.pendingEditPayload = null;
     this.closeEditModal();
-    this.loadYouthProfiles();
   }
 
   onDeactivate(profile: YouthMemberListItem): void {
