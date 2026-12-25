@@ -80,8 +80,7 @@
               "buildTarget": "youthconnect-frontend:build:production"
             },
             "development": {
-              "buildTarget": "youthconnect-frontend:build:development",
-              "proxyConfig": "proxy.conf.json"
+              "buildTarget": "youthconnect-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
