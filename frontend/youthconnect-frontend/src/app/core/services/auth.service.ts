@@ -4,7 +4,7 @@ import { UserRole } from "@core/models/UserRole";
 import { LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse } from "@core/models/auth.model";
 import { BehaviorSubject, map, Observable, catchError, throwError } from "rxjs";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { environment } from "../../../environments/environment.development";
+import { environment } from '@env/environment';
 
 @Injectable({
     providedIn: 'root'

@@ -7,6 +7,7 @@ import { Concerns } from './concerns';
 import { AuthService } from '@core/services/auth.service';
 import { AdminConcernService } from '../services/admin-concern.service';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { environment } from '@env/environment';
 
 describe('Concerns', () => {
   let component: Concerns;
@@ -99,8 +100,8 @@ describe('Concerns', () => {
     expect(skOfficialsReq.request.method).toBe('GET');
     skOfficialsReq.flush(mockSkOfficials);
 
-    // Mock the concerns request (uses environment-based URL)
-    const concernsReq = httpMock.expectOne('http://localhost:8080/api/admin/concerns');
+    // Mock the concerns request
+    const concernsReq = httpMock.expectOne(`${environment.apiUrl}/api/admin/concerns`);
     expect(concernsReq.request.method).toBe('GET');
     concernsReq.flush(mockConcerns);
 
