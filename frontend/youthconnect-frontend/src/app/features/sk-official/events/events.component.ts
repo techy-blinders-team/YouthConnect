@@ -10,13 +10,14 @@ import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
 import { PageToasts } from '@shared/toast-stack/page-toasts';
 import { ToastStack } from '@shared/toast-stack/toast-stack';
+import { ScrollShadows } from '@shared/scroll-shadows/scroll-shadows';
 
 @Component({
   selector: 'app-events',
   templateUrl: './events.component.html',
   styleUrls: ['./events.component.scss'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack, ScrollShadows],
   providers: [PageToasts],
 })
 export class EventsComponent implements OnInit, OnDestroy {
@@ -109,43 +110,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       this.pollSubscription.unsubscribe();
       this.pollSubscription = null;
     }
-  }
-
-  ngAfterViewInit() {
-    this.setupScrollIndicators();
-  }
-
-  setupScrollIndicators() {
-    setTimeout(() => {
-      const modalBodyWrappers = document.querySelectorAll('.modal-body-wrapper, .details-modal-body-wrapper');
-      
-      modalBodyWrappers.forEach((wrapper) => {
-        const element = wrapper as HTMLElement;
-        
-        const updateScrollIndicators = () => {
-          const canScrollUp = element.scrollTop > 10;
-          const canScrollDown = element.scrollTop < element.scrollHeight - element.clientHeight - 10;
-          
-          if (canScrollUp) {
-            element.classList.add('can-scroll-up');
-          } else {
-            element.classList.remove('can-scroll-up');
-          }
-          
-          if (canScrollDown) {
-            element.classList.add('can-scroll-down');
-          } else {
-            element.classList.remove('can-scroll-down');
-          }
-        };
-        
-        element.addEventListener('scroll', updateScrollIndicators);
-        updateScrollIndicators();
-        
-        const resizeObserver = new ResizeObserver(updateScrollIndicators);
-        resizeObserver.observe(element);
-      });
-    }, 100);
   }
 
   formatDate(dateString: string): string {
@@ -294,7 +258,6 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.eventForm.reset();
     this.errorMessage = '';
     this.successMessage = '';
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   editEvent(event: EventResponse) {
@@ -321,7 +284,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       attendeeLimit: event.attendeeLimit ?? null
     });
     
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   closeModal() {

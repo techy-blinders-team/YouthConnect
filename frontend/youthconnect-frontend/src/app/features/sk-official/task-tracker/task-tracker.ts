@@ -11,6 +11,7 @@ import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
 import { PageToasts } from '@shared/toast-stack/page-toasts';
 import { ToastStack } from '@shared/toast-stack/toast-stack';
+import { ScrollShadows } from '@shared/scroll-shadows/scroll-shadows';
 
 interface SkOfficialOption {
   adminId: number;
@@ -21,7 +22,7 @@ interface SkOfficialOption {
 
 @Component({
   selector: 'app-task-tracker',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack, ScrollShadows],
   providers: [PageToasts],
   templateUrl: './task-tracker.html',
   styleUrl: './task-tracker.scss',
@@ -145,43 +146,6 @@ export class TaskTracker implements OnInit {
     this.loadSkOfficialProfile();
     this.loadSkOfficials();
     this.loadTasks();
-  }
-
-  ngAfterViewInit() {
-    this.setupScrollIndicators();
-  }
-
-  setupScrollIndicators() {
-    setTimeout(() => {
-      const modalBodyWrappers = document.querySelectorAll('.modal-body-wrapper, .details-modal-body-wrapper');
-
-      modalBodyWrappers.forEach((wrapper) => {
-        const element = wrapper as HTMLElement;
-
-        const updateScrollIndicators = () => {
-          const canScrollUp = element.scrollTop > 10;
-          const canScrollDown = element.scrollTop < element.scrollHeight - element.clientHeight - 10;
-
-          if (canScrollUp) {
-            element.classList.add('can-scroll-up');
-          } else {
-            element.classList.remove('can-scroll-up');
-          }
-
-          if (canScrollDown) {
-            element.classList.add('can-scroll-down');
-          } else {
-            element.classList.remove('can-scroll-down');
-          }
-        };
-
-        element.addEventListener('scroll', updateScrollIndicators);
-        updateScrollIndicators();
-
-        const resizeObserver = new ResizeObserver(updateScrollIndicators);
-        resizeObserver.observe(element);
-      });
-    }, 100);
   }
 
   loadSkOfficialProfile() {
@@ -328,7 +292,6 @@ export class TaskTracker implements OnInit {
     this.currentEditingTaskId = null;
     this.taskForm.reset();
     this.isModalOpen = true;
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   openEditModal(task: TaskResponse) {
@@ -355,7 +318,6 @@ export class TaskTracker implements OnInit {
       customStatus: customStatusValue
     });
     this.isModalOpen = true;
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   closeModal() {
@@ -368,7 +330,6 @@ export class TaskTracker implements OnInit {
   openDetailsModal(task: TaskResponse) {
     this.selectedTask = task;
     this.isDetailsModalOpen = true;
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   closeDetailsModal() {

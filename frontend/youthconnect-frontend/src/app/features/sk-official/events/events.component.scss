@@ -971,42 +971,6 @@ body,
   background-color: rgba(0, 82, 204, 0.1);
 }
 
-/* Details Modal Styles */
-
-.details-modal-body-wrapper {
-  position: relative;
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  min-height: 0;
-
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: colors.$gray-100;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: colors.$gray-400;
-    border-radius: 4px;
-
-    &:hover {
-      background: colors.$gray-475;
-    }
-  }
-}
-
-.details-modal-body-wrapper:not(:hover) .scroll-indicator {
-  opacity: 0 !important;
-}
-
-.details-modal-body-wrapper.can-scroll-up .scroll-indicator-top,
-.details-modal-body-wrapper.can-scroll-down .scroll-indicator-bottom {
-  opacity: 1;
-}
-
 /* RSVP Donut Chart Styles */
 
 /* Ensure attendee details modal appears above event details modal */
