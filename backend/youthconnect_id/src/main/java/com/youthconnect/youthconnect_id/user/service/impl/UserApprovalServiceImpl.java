@@ -6,13 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.email.service.EmailService;
-import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
-import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
@@ -23,14 +23,13 @@ import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 @Service
 public class UserApprovalServiceImpl implements UserApprovalService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserApprovalServiceImpl.class);
+
     @Autowired
     private UserRepo userRepo;
 
     @Autowired
     private YouthProfileRepo youthProfileRepo;
-
-    @Autowired
-    private SkOfficialRepo skOfficialRepo;
 
     @Autowired
     private EmailService emailService;
@@ -64,29 +63,21 @@ public class UserApprovalServiceImpl implements UserApprovalService {
     }
 
     @Override
-    public boolean approveUser(int userId, String approverEmail) {
-        System.out.println("🟢 SERVICE: approveUser() called for userId=" + userId);
-        
+    public boolean approveUser(int userId, Integer approverId) {
         Optional<User> userOpt = userRepo.findById(userId);
         
         if (userOpt.isEmpty()) {
-            System.out.println("🔴 SERVICE: User not found");
             return false;
         }
 
         User user = userOpt.get();
-        System.out.println("🟢 SERVICE: Found user: " + user.getEmail());
-        
         // Get youth profile for name
         Optional<YouthProfile> profileOpt = youthProfileRepo.findById(user.getYouthId());
         String firstName = "User";
         if (profileOpt.isPresent()) {
             firstName = profileOpt.get().getFirstName();
         }
-        System.out.println("🟢 SERVICE: Youth name: " + firstName);
-        
         // Update user status in a transaction
-        Integer approverId = skOfficialRepo.findByEmail(approverEmail).map(SkOfficialsUser::getAdminId).orElse(null);
         boolean updated = updateUserStatus(user, approverId);
         
         if (!updated) {
@@ -94,16 +85,10 @@ public class UserApprovalServiceImpl implements UserApprovalService {
         }
         
         // Send approval email AFTER transaction commits
-        System.out.println("=== Attempting to send approval email ===");
-        System.out.println("To: " + user.getEmail());
-        System.out.println("Name: " + firstName);
-        
         try {
             emailService.sendApprovalEmail(user.getEmail(), firstName);
-            System.out.println("✅ Approval email sent successfully");
         } catch (Exception e) {
-            System.err.println("❌ Failed to send approval email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send approval email", e);
         }
 
         return true;
@@ -118,37 +103,28 @@ public class UserApprovalServiceImpl implements UserApprovalService {
             user.setApprovedBy(approverId);
             user.setApprovedAt(LocalDateTime.now());
             userRepo.save(user);
-            System.out.println("🟢 SERVICE: User status updated in database");
             return true;
         } catch (Exception e) {
-            System.err.println("🔴 SERVICE: Failed to update user status: " + e.getMessage());
+            log.error("Failed to update user status", e);
             return false;
         }
     }
 
     @Override
     public boolean rejectUser(int userId, String reason) {
-        System.out.println("🔴 SERVICE: rejectUser() called for userId=" + userId);
-        
         Optional<User> userOpt = userRepo.findById(userId);
         
         if (userOpt.isEmpty()) {
-            System.out.println("🔴 SERVICE: User not found");
             return false;
         }
 
         User user = userOpt.get();
-        System.out.println("🔴 SERVICE: Found user: " + user.getEmail());
-        
         // Get youth profile for name
         Optional<YouthProfile> profileOpt = youthProfileRepo.findById(user.getYouthId());
         String firstName = "User";
         if (profileOpt.isPresent()) {
             firstName = profileOpt.get().getFirstName();
         }
-        System.out.println("🔴 SERVICE: Youth name: " + firstName);
-        System.out.println("🔴 SERVICE: Rejection reason: " + reason);
-        
         // Update user status in a transaction
         boolean updated = updateUserStatusRejected(user, reason);
         
@@ -157,17 +133,10 @@ public class UserApprovalServiceImpl implements UserApprovalService {
         }
         
         // Send rejection email AFTER transaction commits
-        System.out.println("=== Attempting to send rejection email ===");
-        System.out.println("To: " + user.getEmail());
-        System.out.println("Name: " + firstName);
-        System.out.println("Reason: " + reason);
-        
         try {
             emailService.sendRejectionEmail(user.getEmail(), firstName, reason);
-            System.out.println("✅ Rejection email sent successfully");
         } catch (Exception e) {
-            System.err.println("❌ Failed to send rejection email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send rejection email", e);
         }
 
         return true;
@@ -202,10 +171,9 @@ public class UserApprovalServiceImpl implements UserApprovalService {
             user.setActive(false);
             user.setRejectionReason(reason);
             userRepo.save(user);
-            System.out.println("🔴 SERVICE: User status updated to rejected in database");
             return true;
         } catch (Exception e) {
-            System.err.println("🔴 SERVICE: Failed to update user status: " + e.getMessage());
+            log.error("Failed to update user status", e);
             return false;
         }
     }

@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,8 @@ import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 
 @Service
 public class NotificationServiceImpl implements NotificationService {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationServiceImpl.class);
 
     @Autowired
     private NotificationRepo notificationRepo;
@@ -121,7 +125,6 @@ public class NotificationServiceImpl implements NotificationService {
                 userRepo.findByStatusAndIsActive("approved", true);
             
             if (approvedUsers.isEmpty()) {
-                System.out.println("⚠️ No approved users to create new event notifications");
                 return;
             }
             
@@ -142,11 +145,9 @@ public class NotificationServiceImpl implements NotificationService {
                 
                 notificationRepo.save(notification);
             }
-            
-            System.out.println("✅ Created new event notifications for " + approvedUsers.size() + " users");
+
         } catch (Exception e) {
-            System.err.println("❌ Error creating new event notifications: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error creating new event notifications", e);
         }
     }
 
@@ -159,7 +160,6 @@ public class NotificationServiceImpl implements NotificationService {
                                               List<Integer> userIds) {
         try {
             if (userIds == null || userIds.isEmpty()) {
-                System.out.println("⚠️ No users to create event status notifications");
                 return;
             }
 
@@ -168,7 +168,6 @@ public class NotificationServiceImpl implements NotificationService {
             );
 
             if (approvedUserIds.isEmpty()) {
-                System.out.println("⚠️ No approved attendees found for event status notifications");
                 return;
             }
             
@@ -199,11 +198,9 @@ public class NotificationServiceImpl implements NotificationService {
                     createdCount++;
                 }
             }
-            
-            System.out.println("✅ Created event status notifications for " + createdCount + " approved attendees");
+
         } catch (Exception e) {
-            System.err.println("❌ Error creating event status notifications: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error creating event status notifications", e);
         }
     }
 
@@ -216,7 +213,6 @@ public class NotificationServiceImpl implements NotificationService {
         try {
             User user = userRepo.findByYouthId(youthId).orElse(null);
             if (user == null) {
-                System.out.println("⚠️ No user found for youthId=" + youthId + " when creating concern update notification");
                 return;
             }
             // Format title: CONCERN UPDATE: <STATUS> (replace underscores with spaces)
@@ -229,7 +225,6 @@ public class NotificationServiceImpl implements NotificationService {
             );
 
             if (exists) {
-                System.out.println("⚠️ Duplicate concern notification detected for userId=" + user.getUserId() + ", skipping creation");
                 return;
             }
 
@@ -244,10 +239,8 @@ public class NotificationServiceImpl implements NotificationService {
             notification.setCreatedAt(LocalDateTime.now());
 
             notificationRepo.save(notification);
-            System.out.println("✅ Created concern update notification for userId=" + user.getUserId());
         } catch (Exception e) {
-            System.err.println("❌ Error creating concern update notification: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error creating concern update notification", e);
         }
     }
 
@@ -274,7 +267,6 @@ public class NotificationServiceImpl implements NotificationService {
             );
 
             if (exists) {
-                System.out.println("⚠️ Duplicate attendee decision notification detected for userId=" + userId + ", skipping creation");
                 return;
             }
 
@@ -290,10 +282,8 @@ public class NotificationServiceImpl implements NotificationService {
             notification.setCreatedAt(LocalDateTime.now());
 
             notificationRepo.save(notification);
-            System.out.println("✅ Created attendee decision notification for userId=" + userId + ", attendanceId=" + attendanceId);
         } catch (Exception e) {
-            System.err.println("❌ Error creating attendee decision notification: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error creating attendee decision notification", e);
         }
     }
 

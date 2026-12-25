@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SessionService } from '@core/services/session.service';
 import {
   YouthMemberListItem,
   YouthMemberManagementService,
@@ -27,7 +26,6 @@ const MESSAGE_MS = 3000;
 })
 export class ApprovalPanel {
   private readonly youthMembers = inject(YouthMemberManagementService);
-  private readonly session = inject(SessionService);
   private readonly toasts = inject(PageToasts);
 
   readonly open = model(false);
@@ -100,7 +98,7 @@ export class ApprovalPanel {
       return;
     }
 
-    this.youthMembers.approveUser(profile.userId, this.session.skOfficial.adminId).subscribe({
+    this.youthMembers.approveUser(profile.userId).subscribe({
       next: (user) => {
         this.finish(profile, user, 'approved');
         this.detailsProfile.set(null);

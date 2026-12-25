@@ -30,9 +30,8 @@ export class UserApprovalService {
         return this.http.get<PendingUser[]>(`${this.apiUrl}/pending`);
     }
 
-    approveUser(userId: number, adminId?: number): Observable<ApprovalResponse> {
-        const body = adminId ? { adminId } : {};
-        return this.http.post<ApprovalResponse>(`${this.apiUrl}/${userId}/approve`, body);
+    approveUser(userId: number): Observable<ApprovalResponse> {
+        return this.http.post<ApprovalResponse>(`${this.apiUrl}/${userId}/approve`, {});
     }
 
     rejectUser(userId: number, reason: string): Observable<ApprovalResponse> {

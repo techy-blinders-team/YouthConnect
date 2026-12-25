@@ -134,7 +134,7 @@ export class TaskTracker implements OnInit {
     this.isLoading = true;
     this.toasts.show('Creating task...');
 
-    this.taskService.createTask({ ...request, adminId: this.me().adminId }).subscribe({
+    this.taskService.createTask(request).subscribe({
       next: (task) => {
         this.tasks.update((tasks) => [task, ...tasks]);
         this.isLoading = false;

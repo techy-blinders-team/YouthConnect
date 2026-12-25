@@ -222,7 +222,7 @@ public class ConcernServiceImpl implements ConcernService {
 
     @Override
     @Transactional
-    public void addConcernUpdate(int concernId, AdminConcernUpdateRequest request) {
+    public void addConcernUpdate(int concernId, int skOfficialId, AdminConcernUpdateRequest request) {
         Concern concern = concernRepo.findById(concernId)
                 .orElseThrow(() -> new RuntimeException("Concern not found"));
 
@@ -235,7 +235,7 @@ public class ConcernServiceImpl implements ConcernService {
 
         ConcernUpdate update = new ConcernUpdate();
         update.setConcernId(concernId);
-        update.setUpdatedByAdminId(request.getAdminId());
+        update.setUpdatedByAdminId(skOfficialId);
         update.setYouthId(null);
         update.setUpdateText(request.getUpdateText());
         update.setStatus(updateStatus);

@@ -94,7 +94,7 @@ export class SkResetPasswordPage implements OnInit {
                     this.successMessage = response.message;
                     // Redirect to SK login after 3 seconds
                     setTimeout(() => {
-                        this.router.navigate(['/sk-official-login']);
+                        this.router.navigate(['/sk-official/login']);
                     }, 3000);
                 } else {
                     this.errorMessage = response.message || 'Failed to reset password';
@@ -185,6 +185,6 @@ export class SkResetPasswordPage implements OnInit {
     }
 
     goToLogin() {
-        this.router.navigate(['/sk-official-login']);
+        this.router.navigate(['/sk-official/login']);
     }
 }

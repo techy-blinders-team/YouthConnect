@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.system.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,8 @@ import com.youthconnect.youthconnect_id.system.service.DatabaseBackupService;
 @RequestMapping("/api/administrator/backup")
 public class DatabaseBackupController {
 
+    private static final Logger log = LoggerFactory.getLogger(DatabaseBackupController.class);
+
     @Autowired
     private DatabaseBackupService databaseBackupService;
 
@@ -33,7 +37,7 @@ public class DatabaseBackupController {
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .body(backupData);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: backup database", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Backup failed: " + e.getMessage());
         }
@@ -51,7 +55,7 @@ public class DatabaseBackupController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: restore database", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Restore failed: " + e.getMessage());
         }

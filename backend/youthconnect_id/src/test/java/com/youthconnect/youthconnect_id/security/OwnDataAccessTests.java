@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
 import com.youthconnect.youthconnect_id.concern.enums.ConcernType;
@@ -24,6 +25,9 @@ import com.youthconnect.youthconnect_id.youth.model.YouthProfile;
 import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 class OwnDataAccessTests extends ApiTestSupport {
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private UserRepo userRepo;
@@ -50,6 +54,8 @@ class OwnDataAccessTests extends ApiTestSupport {
     void setUp() {
         owner = createYouth("owner@test.local");
         otherYouth = createYouth("other@test.local");
+        jdbcTemplate.update("insert into tbl_sk_official (admin_id, email, is_active) values (?, ?, true)",
+                owner.getUserId(), "official@test.local");
 
         Concern concern = new Concern();
         concern.setYouthId(owner.getYouthId());
@@ -97,7 +103,7 @@ class OwnDataAccessTests extends ApiTestSupport {
         String path = fill(pathTemplate);
         String json = jsonTemplate == null ? "" : fill(jsonTemplate).replace('\'', '"');
 
-        assertThat(callWithoutLogin(method, path, json).getStatus()).isEqualTo(403);
+        assertThat(callWithoutLogin(method, path, json).getStatus()).isEqualTo(401);
         assertThat(call(otherYouth.getUserId(), YOUTH, method, path, json).getStatus()).isEqualTo(403);
         // An SK official can have the same ID as a youth
         assertThat(call(owner.getUserId(), SK_OFFICIAL, method, path, json).getStatus()).isEqualTo(403);
@@ -138,6 +144,8 @@ class OwnDataAccessTests extends ApiTestSupport {
         user.setRoleId(YOUTH);
         user.setEmail(email);
         user.setPasswordHash("hash");
+        user.setStatus(User.STATUS_APPROVED);
+        user.setActive(true);
         user.setCreatedAt(LocalDateTime.now());
         return userRepo.saveAndFlush(user);
     }

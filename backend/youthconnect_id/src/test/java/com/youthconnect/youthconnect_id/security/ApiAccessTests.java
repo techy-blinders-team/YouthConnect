@@ -3,6 +3,7 @@ package com.youthconnect.youthconnect_id.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import com.youthconnect.youthconnect_id.administrator.model.Administrator;
+import com.youthconnect.youthconnect_id.administrator.repository.AdministratorRepo;
+import com.youthconnect.youthconnect_id.concern.model.Concern;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernStatus;
+import com.youthconnect.youthconnect_id.concern.enums.ConcernType;
+import com.youthconnect.youthconnect_id.concern.repository.ConcernRepo;
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
@@ -19,12 +26,24 @@ import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 class ApiAccessTests extends ApiTestSupport {
 
     @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
     private UserRepo userRepo;
 
     @Autowired
     private SkOfficialRepo skOfficialRepo;
 
+    @Autowired
+    private AdministratorRepo administratorRepo;
+
+    @Autowired
+    private ConcernRepo concernRepo;
+
     private User youth;
+    private SkOfficialsUser official;
+    private Administrator administrator;
+    private Map<Integer, Integer> callerIds;
 
     @BeforeEach
     void setUp() {
@@ -37,6 +56,33 @@ class ApiAccessTests extends ApiTestSupport {
         user.setResetTokenExpiry(LocalDateTime.now());
         user.setCreatedAt(LocalDateTime.now());
         youth = userRepo.saveAndFlush(user);
+
+        User youthCaller = new User();
+        youthCaller.setYouthId(2);
+        youthCaller.setRoleId(YOUTH);
+        youthCaller.setEmail("youth-caller@test.local");
+        youthCaller.setPasswordHash("hash");
+        youthCaller.setStatus(User.STATUS_APPROVED);
+        youthCaller.setActive(true);
+        youthCaller.setCreatedAt(LocalDateTime.now());
+        userRepo.saveAndFlush(youthCaller);
+
+        official = new SkOfficialsUser();
+        official.setEmail("official@test.local");
+        official.setPasswordHash("hash");
+        official.setActive(true);
+        skOfficialRepo.saveAndFlush(official);
+
+        administrator = new Administrator();
+        administrator.setUsername("admin");
+        // The same email as the SK official, which must not mix them up
+        administrator.setEmail("official@test.local");
+        administrator.setPasswordHash("hash");
+        administrator.setCreatedAt(LocalDateTime.now());
+        administratorRepo.saveAndFlush(administrator);
+
+        callerIds = Map.of(YOUTH, youthCaller.getUserId(), SK_OFFICIAL, official.getAdminId(),
+                ADMIN, administrator.getAdministratorId());
     }
 
     @ParameterizedTest
@@ -100,18 +146,65 @@ class ApiAccessTests extends ApiTestSupport {
     void approvalRecordsTheSkOfficialWhoIsLoggedIn() throws Exception {
         String path = "/api/admin/users/" + youth.getUserId() + "/approve";
 
-        // No SK official has this email, just like for an administrator
         assertThat(call(ADMIN, "POST", path, "{}").getStatus()).isEqualTo(200);
         assertThat(youth.getStatus()).isEqualTo(User.STATUS_APPROVED);
         assertThat(youth.getApprovedBy()).isNull();
 
-        SkOfficialsUser official = new SkOfficialsUser();
-        official.setEmail("caller@test.local");
-        official.setPasswordHash("hash");
-        int officialId = skOfficialRepo.saveAndFlush(official).getAdminId();
-
         assertThat(call(SK_OFFICIAL, "POST", path, "{\"adminId\":999}").getStatus()).isEqualTo(200);
-        assertThat(youth.getApprovedBy()).isEqualTo(officialId);
+        assertThat(youth.getApprovedBy()).isEqualTo(callerIds.get(SK_OFFICIAL));
+    }
+
+    @Test
+    void theAuthorIsTheSkOfficialWhoIsLoggedIn() throws Exception {
+        Concern concern = new Concern();
+        concern.setYouthId(1);
+        concern.setTypeOfConcern(ConcernType.COMMUNITY_CONCERN);
+        concern.setTitle("Title");
+        concern.setStatus(ConcernStatus.OPEN);
+        concern.setCreatedAt(LocalDateTime.now());
+        String updates = "/api/admin/concerns/" + concernRepo.saveAndFlush(concern).getConcernId() + "/updates";
+        String update = "{\"adminId\":999,\"updateText\":\"Hello\"}";
+        String task = "{\"adminId\":999,\"tasking\":\"Task\"}";
+        String event = "{\"title\":\"Event\",\"description\":\"Text\",\"location\":\"Hall\",\"createdByAdminId\":999,\"eventDate\":\"2027-01-01T10:00:00\"}";
+        int officialId = callerIds.get(SK_OFFICIAL);
+
+        assertThat(call(SK_OFFICIAL, "POST", updates, update).getStatus()).isEqualTo(201);
+        assertThat(call(SK_OFFICIAL, "GET", updates, "").getContentAsString())
+                .contains("\"updatedByAdminId\":" + officialId);
+        assertThat(call(SK_OFFICIAL, "POST", "/api/sk/tasks", task).getContentAsString())
+                .contains("\"adminId\":" + officialId);
+        assertThat(call(SK_OFFICIAL, "POST", "/api/sk/events", event).getContentAsString())
+                .contains("\"createdByAdminId\":" + officialId);
+
+        // Administrators have no SK official ID to sign with
+        assertThat(call(ADMIN, "POST", updates, update).getStatus()).isEqualTo(403);
+        assertThat(call(ADMIN, "POST", "/api/sk/tasks", task).getStatus()).isEqualTo(403);
+        assertThat(call(ADMIN, "POST", "/api/sk/events", event).getContentAsString())
+                .contains("\"createdByAdminId\":null");
+    }
+
+    @Test
+    void aDeactivatedAccountLosesAccessAtOnce() throws Exception {
+        String events = "/api/sk/events";
+        User youthCaller = userRepo.findById(callerIds.get(YOUTH)).orElseThrow();
+        for (int roleId : new int[] { YOUTH, SK_OFFICIAL, ADMIN }) {
+            assertThat(call(roleId, "GET", events, "").getStatus()).isEqualTo(200);
+        }
+
+        youthCaller.setActive(false);
+        official.setActive(false);
+        administrator.setActive(false);
+        userRepo.flush();
+        for (int roleId : new int[] { YOUTH, SK_OFFICIAL, ADMIN }) {
+            assertThat(call(roleId, "GET", events, "").getStatus()).isEqualTo(401);
+        }
+    }
+
+    @Test
+    void aTokenDoesNotWorkForAnotherAccountWithTheSameId() throws Exception {
+        String token = jwtUtil.generateToken("someone-else@test.local", official.getAdminId(), SK_OFFICIAL);
+
+        assertThat(callWithToken(token, "GET", "/api/sk/events", "").getStatus()).isEqualTo(401);
     }
 
     @Test
@@ -130,6 +223,6 @@ class ApiAccessTests extends ApiTestSupport {
     }
 
     private MockHttpServletResponse call(int roleId, String method, String path, String json) throws Exception {
-        return call(1, roleId, method, path, json);
+        return call(callerIds.get(roleId), roleId, method, path, json);
     }
 }

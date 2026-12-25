@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class PasswordResetServiceImpl implements PasswordResetService {
+
+    private static final Logger log = LoggerFactory.getLogger(PasswordResetServiceImpl.class);
 
     @Autowired
     private UserRepo userRepo;
@@ -38,34 +42,23 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     @Transactional
     public void initiatePasswordReset(String email, boolean isSkOfficial) {
-        System.out.println("🔐 Initiating password reset for: " + email + " (SK Official: " + isSkOfficial + ")");
-
         if (isSkOfficial) {
             Optional<SkOfficialsUser> userOpt = skOfficialRepo.findByEmail(email);
             if (userOpt.isEmpty()) {
-                System.out.println("⚠️ SK Official not found with email: " + email);
-                System.out.println("⚠️ Email will NOT be sent - user does not exist in database");
                 // Don't reveal if email exists or not for security
                 return;
             }
 
             SkOfficialsUser user = userOpt.get();
-            System.out.println("✅ SK Official found: " + user.getFirstName() + " " + user.getLastName() + " (ID: " + user.getAdminId() + ")");
-            
             String resetToken = UUID.randomUUID().toString();
             user.setResetToken(resetToken);
             user.setResetTokenExpiry(LocalDateTime.now().plusHours(1)); // Token valid for 1 hour
             skOfficialRepo.save(user);
 
-            System.out.println("✅ Reset token generated for SK Official ID: " + user.getAdminId());
-            System.out.println("📧 Attempting to send email to: " + email);
             emailService.sendPasswordResetEmail(email, user.getFirstName(), resetToken, true);
-            System.out.println("✅ Email service call completed");
-
         } else {
             Optional<User> userOpt = userRepo.findByEmail(email);
             if (userOpt.isEmpty()) {
-                System.out.println("⚠️ Youth user not found with email: " + email);
                 // Don't reveal if email exists or not for security
                 return;
             }
@@ -76,8 +69,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             user.setResetTokenExpiry(LocalDateTime.now().plusHours(1)); // Token valid for 1 hour
             userRepo.save(user);
 
-            System.out.println("✅ Reset token generated for youth user ID: " + user.getUserId());
-            
             // Get youth profile to get first name
             String firstName = "User"; // Default
             try {
@@ -86,7 +77,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                     firstName = youthProfile.get().getFirstName();
                 }
             } catch (Exception e) {
-                System.err.println("⚠️ Could not fetch youth profile: " + e.getMessage());
+                log.error("Could not fetch youth profile", e);
             }
 
             emailService.sendPasswordResetEmail(email, firstName, resetToken, false);
@@ -96,8 +87,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     @Transactional
     public void resetPassword(String token, String newPassword, boolean isSkOfficial) {
-        System.out.println("🔐 Resetting password with token (SK Official: " + isSkOfficial + ")");
-
         if (isSkOfficial) {
             Optional<SkOfficialsUser> userOpt = skOfficialRepo.findByResetToken(token);
             if (userOpt.isEmpty()) {
@@ -116,8 +105,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             user.setResetToken(null);
             user.setResetTokenExpiry(null);
             skOfficialRepo.save(user);
-
-            System.out.println("✅ Password reset successful for SK Official: " + user.getFirstName());
 
         } else {
             Optional<User> userOpt = userRepo.findByResetToken(token);
@@ -138,7 +125,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             user.setResetTokenExpiry(null);
             userRepo.save(user);
 
-            System.out.println("✅ Password reset successful for youth user ID: " + user.getUserId());
         }
     }
 

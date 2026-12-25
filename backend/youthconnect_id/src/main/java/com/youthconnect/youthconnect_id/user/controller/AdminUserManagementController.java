@@ -2,6 +2,8 @@ package com.youthconnect.youthconnect_id.user.controller;
 
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/administrator/users")
 public class AdminUserManagementController {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminUserManagementController.class);
+
     @Autowired
     private UserManagementService userManagementService;
 
@@ -30,7 +34,7 @@ public class AdminUserManagementController {
         try {
             return ResponseEntity.ok(userManagementService.getAllUsers());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get all users", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -58,7 +62,7 @@ public class AdminUserManagementController {
 
             return ResponseEntity.ok(userManagementService.updateUser(userId, request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: update user", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -69,7 +73,7 @@ public class AdminUserManagementController {
             userManagementService.deleteUser(userId);
             return ResponseEntity.ok(Map.of("message", "User deleted successfully"));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: delete user", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "Failed: " + e.getMessage()));
         }
     }
@@ -79,7 +83,7 @@ public class AdminUserManagementController {
         try {
             return ResponseEntity.ok(userManagementService.approveUser(userId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: approve user", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));
         }
     }
@@ -89,7 +93,7 @@ public class AdminUserManagementController {
         try {
             return ResponseEntity.ok(userManagementService.rejectUser(userId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: reject user", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));
         }
     }
@@ -99,7 +103,7 @@ public class AdminUserManagementController {
         try {
             return ResponseEntity.ok(userManagementService.deactivateUser(userId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: deactivate user", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -109,7 +113,7 @@ public class AdminUserManagementController {
         try {
             return ResponseEntity.ok(userManagementService.reactivateUser(userId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: reactivate user", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Failed: " + e.getMessage()));
         }
     }

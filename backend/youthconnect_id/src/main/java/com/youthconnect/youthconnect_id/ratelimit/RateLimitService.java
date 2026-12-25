@@ -6,6 +6,7 @@ import io.github.bucket4j.Refill;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -86,5 +87,12 @@ public class RateLimitService {
      */
     public void reset(String key) {
         cache.remove(key);
+    }
+
+    /**
+     * Key for something that is limited per account
+     */
+    public static String accountKey(String action, String portal, String email) {
+        return action + ":" + portal + ":" + (email == null ? "" : email.trim().toLowerCase(Locale.ROOT));
     }
 }

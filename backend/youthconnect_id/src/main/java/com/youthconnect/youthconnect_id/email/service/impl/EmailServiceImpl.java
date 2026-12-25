@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -22,6 +24,8 @@ import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class EmailServiceImpl implements EmailService {
+
+    private static final Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     private static final String SENDER_NAME = "YouthConnect - Barangay 183";
     private static final String YOUTH_EVENTS_PATH = "/youth/events";
@@ -48,21 +52,13 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendApprovalEmail(String to, String firstName) {
         try {
-            System.out.println("📧 Building approval email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + to);
-            System.out.println("Subject: YouthConnect - Account Approved");
-            
-            System.out.println("📤 Sending approval email via SMTP...");
             sendHtml(to, "YouthConnect - Account Approved",
                     templateRenderer.render("account-approved", values(
                     "firstName", firstName,
                     "baseUrl", baseUrl)));
-            System.out.println("✅ Approval email sent successfully!");
         } catch (Exception e) {
             // Log error but don't fail the approval process
-            System.err.println("❌ Failed to send approval email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send approval email", e);
         }
     }
 
@@ -75,8 +71,7 @@ public class EmailServiceImpl implements EmailService {
                     "firstName", firstName,
                     "reason", reasonOrDefault(reason))));
         } catch (Exception e) {
-            System.err.println("Failed to send rejection email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send rejection email", e);
         }
     }
 
@@ -97,51 +92,33 @@ public class EmailServiceImpl implements EmailService {
                     "registeredDate", user.getCreatedAt(),
                     "baseUrl", baseUrl)));
         } catch (Exception e) {
-            System.err.println("Failed to send notification to SK officials: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send notification to SK officials", e);
         }
     }
 
     @Override
     public void sendRegistrationConfirmationEmail(String to, String firstName) {
         try {
-            System.out.println("📧 Building registration confirmation email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + to);
-            System.out.println("Subject: YouthConnect - Account Registration Successful!");
-            
-            System.out.println("📤 Sending email via SMTP...");
             sendHtml(to, "YouthConnect - Account Registration Successful!",
                     templateRenderer.render("registration-confirmation", values(
                     "firstName", firstName)));
-            System.out.println("✅ Email sent successfully!");
         } catch (Exception e) {
-            System.err.println("❌ Failed to send registration confirmation email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send registration confirmation email", e);
         }
     }
 
     @Override
     public void sendPasswordResetEmail(String toEmail, String firstName, String resetToken, boolean isSkOfficial) {
         try {
-            System.out.println("🔐 Building password reset email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + toEmail);
-            System.out.println("Subject: YouthConnect - Password Reset Request");
-            
             String resetUrl = baseUrl + (isSkOfficial ? "/sk-official/reset-password" : "/reset-password")
                     + "?token=" + resetToken;
 
-            System.out.println("📤 Sending password reset email via SMTP...");
             sendHtml(toEmail, "YouthConnect - Password Reset Request 🔐",
                     templateRenderer.render("password-reset", values(
                     "firstName", firstName,
                     "resetUrl", resetUrl)));
-            System.out.println("✅ Password reset email sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ Failed to send password reset email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send password reset email", e);
         }
     }
 
@@ -149,12 +126,6 @@ public class EmailServiceImpl implements EmailService {
     public void sendNewEventNotification(String toEmail, String userName, String eventTitle, 
                                          String eventDescription, String eventDate, String eventLocation) {
         try {
-            System.out.println("📧 Building new event notification email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + toEmail);
-            System.out.println("Subject: New Event: " + eventTitle);
-            
-            System.out.println("📤 Sending new event notification email via SMTP...");
             sendHtml(toEmail, "YouthConnect - New Event: " + eventTitle + " 🎉",
                     templateRenderer.render("event-new", values(
                     "userName", userName,
@@ -163,11 +134,8 @@ public class EmailServiceImpl implements EmailService {
                     "eventDate", eventDate,
                     "eventLocation", eventLocation,
                     "eventsUrl", baseUrl + YOUTH_EVENTS_PATH)));
-            System.out.println("✅ New event notification email sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ Failed to send new event notification email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send new event notification email", e);
         }
     }
 
@@ -176,11 +144,6 @@ public class EmailServiceImpl implements EmailService {
                                                   String eventDescription, String eventDate, String eventLocation, 
                                                   String newStatus) {
         try {
-            System.out.println("📧 Building event status change notification email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + toEmail);
-            System.out.println("Status: " + newStatus);
-            
             String subject = switch (newStatus.toLowerCase()) {
                 case "ongoing" -> "YouthConnect - Event Starting Now: " + eventTitle + " 🎉";
                 case "completed" -> "YouthConnect - Thank You for Attending: " + eventTitle + " ✅";
@@ -188,7 +151,6 @@ public class EmailServiceImpl implements EmailService {
                 default -> "YouthConnect - Event Update: " + eventTitle;
             };
 
-            System.out.println("📤 Sending event status change notification email via SMTP...");
             sendHtml(toEmail, subject,
                     templateRenderer.render(eventStatusTemplate(newStatus), values(
                     "userName", userName,
@@ -198,11 +160,8 @@ public class EmailServiceImpl implements EmailService {
                     "eventLocation", eventLocation,
                     "eventsUrl", baseUrl + YOUTH_EVENTS_PATH,
                     "newStatus", newStatus)));
-            System.out.println("✅ Event status change notification email sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ Failed to send event status change notification email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send event status change notification email", e);
         }
     }
 
@@ -210,12 +169,6 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendNewEventNotificationsAsync(List<User> users, String eventTitle, String eventDescription,
                                               String eventDate, String eventLocation) {
-        System.out.println("🚀 [ASYNC] Starting bulk event notification sending in background thread...");
-        System.out.println("📧 [ASYNC] Sending event notifications to " + users.size() + " approved users");
-        
-        int successCount = 0;
-        int failCount = 0;
-        
         for (User user : users) {
             try {
                 // Get youth profile to get first name
@@ -227,26 +180,18 @@ public class EmailServiceImpl implements EmailService {
                 
                 sendNewEventNotification(user.getEmail(), firstName, eventTitle, eventDescription, 
                                        eventDate, eventLocation);
-                successCount++;
             } catch (Exception e) {
-                failCount++;
-                System.err.println("❌ [ASYNC] Failed to send notification to " + user.getEmail() + ": " + e.getMessage());
+                log.error("Could not send the notification email to user {}", user.getUserId(), e);
             }
         }
         
-        System.out.println("📊 [ASYNC] Event notification complete: " + successCount + " sent, " + failCount + " failed");
+        log.info("New event emails handled for {} users", users.size());
     }
 
     @Async
     @Override
     public void sendEventStatusChangeNotificationsAsync(List<User> users, String eventTitle, String eventDescription,
                                                        String eventDate, String eventLocation, String newStatus) {
-        System.out.println("🚀 [ASYNC] Starting bulk status change notification sending in background thread...");
-        System.out.println("📧 [ASYNC] Sending status change (" + newStatus + ") notifications to " + users.size() + " users");
-        
-        int successCount = 0;
-        int failCount = 0;
-        
         for (User user : users) {
             try {
                 // Get youth profile to get first name
@@ -258,14 +203,12 @@ public class EmailServiceImpl implements EmailService {
                 
                 sendEventStatusChangeNotification(user.getEmail(), firstName, eventTitle, eventDescription,
                                                  eventDate, eventLocation, newStatus);
-                successCount++;
             } catch (Exception e) {
-                failCount++;
-                System.err.println("❌ [ASYNC] Failed to send status change notification to " + user.getEmail() + ": " + e.getMessage());
+                log.error("Could not send the status change notification email to user {}", user.getUserId(), e);
             }
         }
         
-        System.out.println("📊 [ASYNC] Status change notification complete: " + successCount + " sent, " + failCount + " failed");
+        log.info("Event status emails handled for {} users", users.size());
     }
 
     @Async
@@ -273,10 +216,6 @@ public class EmailServiceImpl implements EmailService {
     public void sendTaskAssignmentNotificationAsync(String toEmail, String skOfficialName, String taskTitle,
                                                    String taskDescription, String dueDate, String assignedBy) {
         try {
-            System.out.println("🚀 [ASYNC] Sending task assignment notification in background...");
-            System.out.println("📧 To: " + toEmail);
-            System.out.println("📋 Task: " + taskTitle);
-            
             sendHtml(toEmail, "YouthConnect - New Task Assigned: " + taskTitle + " 📋",
                     templateRenderer.render("task-assigned", values(
                     "skOfficialName", skOfficialName,
@@ -285,11 +224,8 @@ public class EmailServiceImpl implements EmailService {
                     "dueDate", dueDate,
                     "assignedBy", assignedBy,
                     "tasksUrl", baseUrl + "/sk-official/task-tracker")));
-            System.out.println("✅ [ASYNC] Task assignment notification sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ [ASYNC] Failed to send task assignment notification: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send task assignment notification", e);
         }
     }
 
@@ -297,12 +233,6 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendAttendeeApprovalEmail(String toEmail, String userName, String eventTitle, String eventDate, String eventLocation) {
         try {
-            System.out.println("📧 Building attendee approval email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + toEmail);
-            System.out.println("Event: " + eventTitle);
-            
-            System.out.println("📤 Sending attendee approval email via SMTP...");
             sendHtml(toEmail, "YouthConnect - Event Registration Approved ✅",
                     templateRenderer.render("attendee-approved", values(
                     "userName", userName,
@@ -310,11 +240,8 @@ public class EmailServiceImpl implements EmailService {
                     "eventDate", eventDate,
                     "eventLocation", eventLocation,
                     "eventsUrl", baseUrl + YOUTH_EVENTS_PATH)));
-            System.out.println("✅ Attendee approval email sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ Failed to send attendee approval email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send attendee approval email", e);
         }
     }
 
@@ -322,23 +249,14 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendAttendeeRejectionEmail(String toEmail, String userName, String eventTitle, String rejectionReason) {
         try {
-            System.out.println("📧 Building attendee rejection email...");
-            System.out.println("From: " + fromEmail);
-            System.out.println("To: " + toEmail);
-            System.out.println("Event: " + eventTitle);
-            
-            System.out.println("📤 Sending attendee rejection email via SMTP...");
             sendHtml(toEmail, "YouthConnect - Event Registration Update",
                     templateRenderer.render("attendee-rejected", values(
                     "userName", userName,
                     "eventTitle", eventTitle,
                     "reason", reasonOrDefault(rejectionReason),
                     "eventsUrl", baseUrl + YOUTH_EVENTS_PATH)));
-            System.out.println("✅ Attendee rejection email sent successfully!");
-
         } catch (Exception e) {
-            System.err.println("❌ Failed to send attendee rejection email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send attendee rejection email", e);
         }
     }
 

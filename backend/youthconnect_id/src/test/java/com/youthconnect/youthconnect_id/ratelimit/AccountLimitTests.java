@@ -26,7 +26,7 @@ import com.youthconnect.youthconnect_id.administrator.repository.AdministratorRe
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-class LoginLimitTests {
+class AccountLimitTests {
 
     private static final String YOUTH_LOGIN = "/api/auth/login";
     private static final String ADMIN_LOGIN = "/api/admin/auth/administrator/login";
@@ -53,19 +53,19 @@ class LoginLimitTests {
     @ValueSource(strings = { YOUTH_LOGIN, ADMIN_LOGIN, "/api/admin/auth/sk-official/login" })
     void guessingOnePasswordIsStoppedEvenFromManyAddresses(String path) throws Exception {
         for (int i = 0; i < 10; i++) {
-            assertThat(login(path, email, "wrong", newAddress())).isEqualTo(401);
+            assertThat(send(path, email, "wrong", newAddress())).isEqualTo(401);
         }
-        assertThat(login(path, email.toUpperCase(), "wrong", newAddress())).isEqualTo(429);
-        assertThat(login(path, "other-" + email, "wrong", newAddress())).isEqualTo(401);
+        assertThat(send(path, email.toUpperCase(), "wrong", newAddress())).isEqualTo(429);
+        assertThat(send(path, "other-" + email, "wrong", newAddress())).isEqualTo(401);
     }
 
     @Test
     void aMadeUpAddressDoesNotAvoidTheAddressLimit() throws Exception {
         String realAddress = newAddress();
         for (int i = 0; i < 5; i++) {
-            assertThat(login(YOUTH_LOGIN, i + email, "wrong", newAddress() + ", " + realAddress)).isEqualTo(401);
+            assertThat(send(YOUTH_LOGIN, i + email, "wrong", newAddress() + ", " + realAddress)).isEqualTo(401);
         }
-        assertThat(login(YOUTH_LOGIN, "last-" + email, "wrong", newAddress() + ", " + realAddress)).isEqualTo(429);
+        assertThat(send(YOUTH_LOGIN, "last-" + email, "wrong", newAddress() + ", " + realAddress)).isEqualTo(429);
     }
 
     @Test
@@ -80,17 +80,27 @@ class LoginLimitTests {
 
         for (int round = 0; round < 2; round++) {
             for (int i = 0; i < 9; i++) {
-                assertThat(login(ADMIN_LOGIN, email, "wrong", newAddress())).isEqualTo(401);
+                assertThat(send(ADMIN_LOGIN, email, "wrong", newAddress())).isEqualTo(401);
             }
-            assertThat(login(ADMIN_LOGIN, email, "right", newAddress())).isEqualTo(200);
+            assertThat(send(ADMIN_LOGIN, email, "right", newAddress())).isEqualTo(200);
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "/api/password-reset/forgot-password", "/api/password-reset/sk-official/forgot-password" })
+    void nobodyCanFloodAnInboxWithResetEmails(String path) throws Exception {
+        for (int i = 0; i < 3; i++) {
+            assertThat(send(path, email, "", newAddress())).isEqualTo(200);
+        }
+        assertThat(send(path, " " + email.toUpperCase(), "", newAddress())).isEqualTo(429);
+        assertThat(send(path, "other-" + email, "", newAddress())).isEqualTo(200);
     }
 
     private String newAddress() {
         return UUID.randomUUID().toString();
     }
 
-    private int login(String path, String email, String password, String forwardedFor) throws Exception {
+    private int send(String path, String email, String password, String forwardedFor) throws Exception {
         return mockMvc.perform(post(path)
                 .header("X-Forwarded-For", forwardedFor)
                 .contentType(MediaType.APPLICATION_JSON)

@@ -22,7 +22,7 @@ public interface ConcernService {
     // Admin
     List<ConcernResponse> getAllConcerns();
     ConcernResponse updateConcernStatus(int concernId, ConcernStatus status);
-    void addConcernUpdate(int concernId, AdminConcernUpdateRequest request);
+    void addConcernUpdate(int concernId, int skOfficialId, AdminConcernUpdateRequest request);
     List<ConcernUpdateResponse> getConcernUpdates(int concernId);
     ConcernUpdateResponse addYouthReply(int concernId, YouthConcernReplyRequest request);
 }

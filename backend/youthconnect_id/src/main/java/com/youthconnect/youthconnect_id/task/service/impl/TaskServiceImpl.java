@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,8 @@ import com.youthconnect.youthconnect_id.task.service.TaskService;
 
 @Service
 public class TaskServiceImpl implements TaskService {
+
+    private static final Logger log = LoggerFactory.getLogger(TaskServiceImpl.class);
 
     @Autowired
     private TaskRepo taskRepo;
@@ -49,9 +53,9 @@ public class TaskServiceImpl implements TaskService {
 
     // ── SK Official ───────────────────────────────────────
     @Override
-    public TaskResponse createTask(TaskRequest request) {
+    public TaskResponse createTask(TaskRequest request, int skOfficialId) {
         Task task = new Task();
-        task.setAdminId(request.getAdminId());
+        task.setAdminId(skOfficialId);
         task.setTasking(request.getTasking());
         task.setTaskDescription(request.getTaskDescription());
         task.setSkIncharge(request.getSkIncharge());
@@ -65,7 +69,7 @@ public class TaskServiceImpl implements TaskService {
         Task savedTask = taskRepo.save(task);
         
         // Send email notification to assigned SK Official
-        notifySkOfficialAboutTaskAssignment(savedTask, request.getAdminId());
+        notifySkOfficialAboutTaskAssignment(savedTask, skOfficialId);
         
         return toResponse(savedTask);
     }
@@ -80,7 +84,6 @@ public class TaskServiceImpl implements TaskService {
             // Parse the SK Incharge name to find the SK Official
             String skInchargeName = task.getSkIncharge();
             if (skInchargeName == null || skInchargeName.trim().isEmpty()) {
-                System.out.println("⚠️ No SK Incharge specified for task");
                 return;
             }
             
@@ -97,7 +100,6 @@ public class TaskServiceImpl implements TaskService {
             }
             
             if (assignedOfficial == null) {
-                System.out.println("⚠️ SK Official not found for name: " + skInchargeName);
                 return;
             }
             
@@ -108,9 +110,7 @@ public class TaskServiceImpl implements TaskService {
             // Get task title from tasking
             String taskTitle = task.getTasking() != null ? 
                 task.getTasking().replace("_", " ") : "New Task";
-            
-            System.out.println("Queuing task assignment notification for: " + assignedOfficial.getEmail() + " (async)");
-            
+
             // Send email notification asynchronously
             emailService.sendTaskAssignmentNotificationAsync(
                 assignedOfficial.getEmail(),
@@ -120,11 +120,9 @@ public class TaskServiceImpl implements TaskService {
                 formattedDueDate,
                 assignedByName
             );
-            
-            System.out.println("✅ Task assignment notification queued successfully (will process in background)");
+
         } catch (Exception e) {
-            System.err.println("❌ Error queuing task assignment notification: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error queuing task assignment notification", e);
             // Don't throw exception - task creation should succeed even if email fails
         }
     }

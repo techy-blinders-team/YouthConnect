@@ -3,7 +3,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventRequest, EventResponse, EventService } from '@core/services/event.service';
-import { SessionService } from '@core/services/session.service';
 import { ScrollShadows } from '@shared/scroll-shadows/scroll-shadows';
 import { PageToasts } from '@shared/toast-stack/page-toasts';
 import { toDateTimeInput } from '@shared/utils/dates';
@@ -19,7 +18,6 @@ const INVALID_FORM = 'Please fill in all required fields correctly';
 })
 export class EventFormModal implements OnInit {
   private readonly eventService = inject(EventService);
-  private readonly session = inject(SessionService);
   private readonly toasts = inject(PageToasts);
 
   /** The event to change, or null to make a new one. */
@@ -103,18 +101,11 @@ export class EventFormModal implements OnInit {
       return null;
     }
 
-    const adminId = this.session.skOfficial.adminId;
-    if (!adminId) {
-      this.errorMessage = 'User information not found. Please log in again.';
-      return null;
-    }
-
     return {
       title: value.eventTitle.trim(),
       description: value.description.trim(),
       eventDate: `${toDateTimeInput(value.dateTime)}:00`,
       location: value.location.trim(),
-      createdByAdminId: adminId,
       status: this.event()?.status || 'Upcoming',
       attendeeLimit: Number(value.attendeeLimit),
     };

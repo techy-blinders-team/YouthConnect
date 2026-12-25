@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,8 @@ import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class AuthServiceImpl implements AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     @Autowired
     private UserRepo userRepo;
@@ -115,19 +119,13 @@ public class AuthServiceImpl implements AuthService {
 
         // Send registration confirmation email to the youth user
         try {
-            System.out.println("=== Attempting to send registration confirmation email ===");
-            System.out.println("To: " + savedUser.getEmail());
-            System.out.println("Name: " + savedProfile.getFirstName());
-            
             emailService.sendRegistrationConfirmationEmail(
                 savedUser.getEmail(), 
                 savedProfile.getFirstName()
             );
-            
-            System.out.println("✅ Registration confirmation email sent successfully");
+
         } catch (Exception e) {
-            System.err.println("❌ Failed to send registration confirmation email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send registration confirmation email", e);
         }
 
         emailService.notifySkOfficialsNewUser(savedUser, fullName(savedProfile));
@@ -250,19 +248,13 @@ public class AuthServiceImpl implements AuthService {
 
             // Send registration confirmation email
             try {
-                System.out.println("=== Attempting to send re-registration confirmation email ===");
-                System.out.println("To: " + savedUser.getEmail());
-                System.out.println("Name: " + youthProfile.getFirstName());
-                
                 emailService.sendRegistrationConfirmationEmail(
                     savedUser.getEmail(), 
                     youthProfile.getFirstName()
                 );
-                
-                System.out.println("✅ Re-registration confirmation email sent successfully");
+
             } catch (Exception e) {
-                System.err.println("❌ Failed to send re-registration confirmation email: " + e.getMessage());
-                e.printStackTrace();
+                log.error("Failed to send re-registration confirmation email", e);
             }
 
             emailService.notifySkOfficialsNewUser(savedUser, fullName(youthProfile));
@@ -275,8 +267,7 @@ public class AuthServiceImpl implements AuthService {
 
             return response;
         } catch (Exception e) {
-            System.err.println("❌ Failed to update rejected user registration: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to update rejected user registration", e);
             return new RegistrationResponse(false, "Failed to update registration. Please try again.");
         }
     }

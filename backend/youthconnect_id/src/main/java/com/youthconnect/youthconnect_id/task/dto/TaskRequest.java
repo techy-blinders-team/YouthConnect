@@ -4,21 +4,12 @@ import java.time.LocalDateTime;
 
 public class TaskRequest {
 
-    private int adminId;
     private String tasking;
     private String taskDescription;
     private String skIncharge;
     private String hyperlink;
     private LocalDateTime dueDate;
     private String status;
-
-    public int getAdminId() {
-        return adminId;
-    }
-
-    public void setAdminId(int adminId) {
-        this.adminId = adminId;
-    }
 
     public String getTasking() {
         return tasking;
