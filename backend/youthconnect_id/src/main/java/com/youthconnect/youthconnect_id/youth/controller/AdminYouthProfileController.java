@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.youth.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,8 @@ import com.youthconnect.youthconnect_id.youth.service.YouthProfileService;
 @RequestMapping("/api/administrator/youth-profiles")
 public class AdminYouthProfileController {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminYouthProfileController.class);
+
     @Autowired
     private YouthProfileService youthProfileService;
 
@@ -26,7 +30,7 @@ public class AdminYouthProfileController {
         try {
             return ResponseEntity.ok(youthProfileService.getAllYouthProfiles());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get all youth profiles", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -46,7 +50,7 @@ public class AdminYouthProfileController {
         try {
             return ResponseEntity.ok(youthProfileService.updateYouthProfile(youthId, request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: update youth profile", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -56,7 +60,7 @@ public class AdminYouthProfileController {
         try {
             return ResponseEntity.ok(youthProfileService.deactivateYouthProfile(youthId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: deactivate youth profile", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -67,7 +71,7 @@ public class AdminYouthProfileController {
             youthProfileService.deleteYouthProfile(youthId);
             return ResponseEntity.ok("Youth profile deleted successfully");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: delete youth profile", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }

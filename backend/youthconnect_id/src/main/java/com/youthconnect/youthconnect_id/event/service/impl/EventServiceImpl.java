@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,8 @@ import com.youthconnect.youthconnect_id.youth.repository.YouthProfileRepo;
 
 @Service
 public class EventServiceImpl implements EventService {
+
+    private static final Logger log = LoggerFactory.getLogger(EventServiceImpl.class);
 
     @Autowired
     private EventRepo eventRepo;
@@ -126,12 +130,9 @@ public class EventServiceImpl implements EventService {
             List<User> approvedUsers = userRepo.findByStatusAndIsActive("approved", true);
             
             if (approvedUsers.isEmpty()) {
-                System.out.println("⚠️ No approved users to notify about new event");
                 return;
             }
-            
-            System.out.println("📧 Queuing event notifications for " + approvedUsers.size() + " approved users (async)");
-            
+
             // Format event date
             String formattedDate = event.getEventDate() != null ? 
                 event.getEventDate().toString() : "TBA";
@@ -147,11 +148,9 @@ public class EventServiceImpl implements EventService {
                 formattedDate,
                 event.getLocation()
             );
-            
-            System.out.println("✅ Event notification task queued successfully (will process in background)");
+
         } catch (Exception e) {
-            System.err.println("❌ Error queuing event notifications: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error queuing event notifications", e);
             // Don't throw exception - event creation should succeed even if email queuing fails
         }
     }
@@ -196,13 +195,9 @@ public class EventServiceImpl implements EventService {
                     .findByEventIdAndApprovalStatusIgnoreCase(event.getEventId(), "approved");
             
             if (attendances.isEmpty()) {
-                System.out.println("⚠️ No approved attendees to notify about status change for event: " + event.getTitle());
                 return;
             }
-            
-            System.out.println("📧 Queuing event status change notifications (" + newStatus + ") for " + 
-                             attendances.size() + " approved attendees (async)");
-            
+
             // Get user objects from attendances
             List<User> registeredUsers = new java.util.ArrayList<>();
             List<Integer> userIds = new java.util.ArrayList<>();
@@ -216,7 +211,6 @@ public class EventServiceImpl implements EventService {
             }
             
             if (registeredUsers.isEmpty()) {
-                System.out.println("⚠️ No valid users found for status change notification");
                 return;
             }
             
@@ -236,11 +230,9 @@ public class EventServiceImpl implements EventService {
                 event.getLocation(),
                 newStatus
             );
-            
-            System.out.println("✅ Status change notification task queued successfully (will process in background)");
+
         } catch (Exception e) {
-            System.err.println("❌ Error queuing event status change notifications: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Error queuing event status change notifications", e);
             // Don't throw exception - event update should succeed even if email queuing fails
         }
     }
@@ -344,12 +336,6 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public AttendanceResponse updateAttendanceStatus(int eventId, int attendanceId, UpdateAttendanceStatusRequest request) {
-        System.out.println("=== UPDATE ATTENDANCE STATUS CALLED ===");
-        System.out.println("Event ID: " + eventId);
-        System.out.println("Attendance ID: " + attendanceId);
-        System.out.println("Requested Status: " + request.getApprovalStatus());
-        System.out.println("Rejection Reason: " + request.getRejectionReason());
-        
         EventAttendance attendance = eventAttendanceRepo.findById(attendanceId)
                 .orElseThrow(() -> new RuntimeException("Attendance record not found"));
 
@@ -373,33 +359,25 @@ public class EventServiceImpl implements EventService {
         }
         
         AttendanceResponse response = toAttendanceResponse(eventAttendanceRepo.save(attendance));
-        
-        System.out.println("✅ Attendance status updated successfully");
-        
+
         // Send email notification to the attendee
         try {
-            System.out.println("=== ATTEMPTING TO SEND EMAIL NOTIFICATION ===");
-            
             // Get user and event details
             User user = userRepo.findById(attendance.getUserId())
                     .orElse(null);
             
             if (user == null) {
-                System.err.println("❌ User not found with ID: " + attendance.getUserId());
+                log.warn("User not found with ID: {}", attendance.getUserId());
                 return response;
             }
-            
-            System.out.println("✅ User found: " + user.getEmail());
-            
+
             Event event = eventRepo.findById(eventId)
                     .orElse(null);
             
             if (event == null) {
-                System.err.println("❌ Event not found with ID: " + eventId);
+                log.warn("Event not found with ID: {}", eventId);
                 return response;
             }
-            
-            System.out.println("✅ Event found: " + event.getTitle());
 
             try {
                 boolean approved = "approved".equalsIgnoreCase(status);
@@ -412,10 +390,8 @@ public class EventServiceImpl implements EventService {
                         approved,
                         request.getRejectionReason()
                 );
-                System.out.println("✅ Attendee notification saved successfully");
             } catch (Exception notificationError) {
-                System.err.println("❌ Failed to create attendee notification: " + notificationError.getMessage());
-                notificationError.printStackTrace();
+                log.error("Failed to create attendee notification", notificationError);
             }
             
             // Get user's name from youth profile
@@ -423,17 +399,14 @@ public class EventServiceImpl implements EventService {
                 youthProfileRepo.findById(user.getYouthId()).orElse(null);
             
             if (profile == null) {
-                System.err.println("❌ Youth profile not found for youth ID: " + user.getYouthId());
+                log.warn("Youth profile not found for youth ID: {}", user.getYouthId());
                 return response;
             }
-            
-            System.out.println("✅ Profile found: " + profile.getFirstName() + " " + profile.getLastName());
-            
+
             String userName = profile.getFirstName();
             String eventDate = event.getEventDate() != null ? event.getEventDate().toString() : "TBA";
             
             if ("approved".equalsIgnoreCase(status)) {
-                System.out.println("📧 Sending attendee APPROVAL email to: " + user.getEmail());
                 emailService.sendAttendeeApprovalEmail(
                     user.getEmail(),
                     userName,
@@ -441,9 +414,7 @@ public class EventServiceImpl implements EventService {
                     eventDate,
                     event.getLocation()
                 );
-                System.out.println("✅ Approval email sent successfully!");
             } else if ("rejected".equalsIgnoreCase(status)) {
-                System.out.println("📧 Sending attendee REJECTION email to: " + user.getEmail());
                 String rejectionReason = request.getRejectionReason() != null ? 
                     request.getRejectionReason() : "Not specified";
                 emailService.sendAttendeeRejectionEmail(
@@ -452,15 +423,12 @@ public class EventServiceImpl implements EventService {
                     event.getTitle(),
                     rejectionReason
                 );
-                System.out.println("✅ Rejection email sent successfully!");
             }
         } catch (Exception e) {
-            System.err.println("❌ Failed to send attendee status email: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to send attendee status email", e);
             // Don't fail the status update if email fails
         }
-        
-        System.out.println("=== UPDATE ATTENDANCE STATUS COMPLETED ===");
+
         return response;
     }
 }

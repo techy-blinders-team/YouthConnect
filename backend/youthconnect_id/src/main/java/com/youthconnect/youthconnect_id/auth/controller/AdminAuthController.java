@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.auth.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,8 @@ import com.youthconnect.youthconnect_id.ratelimit.LoginAttempts;
 @RestController
 @RequestMapping("/api/admin/auth")
 public class AdminAuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminAuthController.class);
 
     @Autowired
     private AdminAuthService adminAuthService;
@@ -41,7 +45,7 @@ public class AdminAuthController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: SK official login", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new SkOfficialLoginResponse(false, "Login failed: " + e.getMessage()));
         }
@@ -63,7 +67,7 @@ public class AdminAuthController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: administrator login", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new AdminLoginResponse(false, "Login failed: " + e.getMessage()));
         }

@@ -2,6 +2,8 @@ package com.youthconnect.youthconnect_id.task.controller;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +31,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 @RequestMapping("/api/sk/tasks")
 public class TaskController {
 
+    private static final Logger log = LoggerFactory.getLogger(TaskController.class);
+
     @Autowired
     private TaskService taskService;
 
@@ -41,7 +45,7 @@ public class TaskController {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request, currentUser.getSkOfficialId()));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: create task", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -52,7 +56,7 @@ public class TaskController {
         try {
             return ResponseEntity.ok(taskService.editTask(taskId, request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: edit task", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -63,7 +67,7 @@ public class TaskController {
             taskService.deleteTask(taskId);
             return ResponseEntity.ok("Task deleted successfully");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: delete task", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -74,7 +78,7 @@ public class TaskController {
             List<TaskResponse> tasks = taskService.getAllTasks();
             return ResponseEntity.ok(tasks);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get all tasks", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -85,7 +89,7 @@ public class TaskController {
         try {
             return ResponseEntity.ok(taskService.updateTaskStatus(taskId, status));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: update task status", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -96,7 +100,7 @@ public class TaskController {
         try {
             return ResponseEntity.ok(taskService.addHyperlink(taskId, request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: add hyperlink", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }

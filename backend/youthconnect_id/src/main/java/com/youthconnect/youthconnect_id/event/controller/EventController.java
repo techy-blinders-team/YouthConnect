@@ -2,6 +2,8 @@ package com.youthconnect.youthconnect_id.event.controller;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,8 @@ import com.youthconnect.youthconnect_id.ratelimit.RateLimitType;
 @RequestMapping("/api/events")
 public class EventController {
 
+    private static final Logger log = LoggerFactory.getLogger(EventController.class);
+
     @Autowired
     private EventService eventService;
 
@@ -35,7 +39,7 @@ public class EventController {
             List<EventResponse> events = eventService.getAllEvents();
             return ResponseEntity.ok(events);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get all events", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -46,7 +50,7 @@ public class EventController {
         try {
             return ResponseEntity.ok(eventService.getEventById(eventId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get event by id", e);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed: " + e.getMessage());
         }
     }
@@ -58,7 +62,7 @@ public class EventController {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(eventService.rsvpEvent(request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: RSVP event", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -72,7 +76,7 @@ public class EventController {
             eventService.cancelRsvp(eventId, userId);
             return ResponseEntity.ok("RSVP cancelled successfully");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: cancel RSVP", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -85,7 +89,7 @@ public class EventController {
             List<AttendanceResponse> rsvps = eventService.getOwnRsvps(userId);
             return ResponseEntity.ok(rsvps);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get own RSVPs", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }

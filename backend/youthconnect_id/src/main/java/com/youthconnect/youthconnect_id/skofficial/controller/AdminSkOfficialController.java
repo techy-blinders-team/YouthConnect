@@ -1,5 +1,7 @@
 package com.youthconnect.youthconnect_id.skofficial.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,8 @@ import com.youthconnect.youthconnect_id.skofficial.service.SkOfficialService;
 @RequestMapping("/api/administrator/sk-officials")
 public class AdminSkOfficialController {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminSkOfficialController.class);
+
     @Autowired
     private SkOfficialService skOfficialService;
 
@@ -27,7 +31,7 @@ public class AdminSkOfficialController {
         try {
             return ResponseEntity.ok(skOfficialService.getAllSkOfficials());
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: get all SK officials", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -47,7 +51,7 @@ public class AdminSkOfficialController {
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(skOfficialService.createSkOfficial(request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: create SK official", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -58,7 +62,7 @@ public class AdminSkOfficialController {
         try {
             return ResponseEntity.ok(skOfficialService.updateSkOfficial(adminId, request));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: update SK official", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -69,7 +73,7 @@ public class AdminSkOfficialController {
             skOfficialService.deleteSkOfficial(adminId);
             return ResponseEntity.ok("SK Official deleted successfully");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: delete SK official", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed: " + e.getMessage());
         }
     }
@@ -79,7 +83,7 @@ public class AdminSkOfficialController {
         try {
             return ResponseEntity.ok(skOfficialService.deactivateSkOfficial(adminId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: deactivate SK official", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }
@@ -89,7 +93,7 @@ public class AdminSkOfficialController {
         try {
             return ResponseEntity.ok(skOfficialService.activateSkOfficial(adminId));
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Request failed: activate SK official", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Failed: " + e.getMessage());
         }
     }

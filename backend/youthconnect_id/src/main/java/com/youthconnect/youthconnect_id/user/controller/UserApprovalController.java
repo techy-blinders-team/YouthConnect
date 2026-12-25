@@ -3,6 +3,8 @@ package com.youthconnect.youthconnect_id.user.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,8 @@ import com.youthconnect.youthconnect_id.security.CurrentUser;
 @RestController
 @RequestMapping("/api/admin/users")
 public class UserApprovalController {
+
+    private static final Logger log = LoggerFactory.getLogger(UserApprovalController.class);
 
     @Autowired
     private UserApprovalService userApprovalService;
@@ -42,12 +46,7 @@ public class UserApprovalController {
     public ResponseEntity<?> approveUser(
             @PathVariable int userId) {
         try {
-            System.out.println("🔵 CONTROLLER: Approve endpoint called for userId=" + userId);
-
-            System.out.println("🔵 CONTROLLER: Calling userApprovalService.approveUser()");
             boolean success = userApprovalService.approveUser(userId, currentUser.getSkOfficialId());
-            System.out.println("🔵 CONTROLLER: approveUser() returned: " + success);
-            
             if (success) {
                 // Return the updated user object
                 return ResponseEntity.ok(userApprovalService.getUserById(userId));
@@ -56,8 +55,7 @@ public class UserApprovalController {
                         .body(Map.of("error", "User not found"));
             }
         } catch (Exception e) {
-            System.err.println("🔴 CONTROLLER ERROR: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Failed to approve user", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Failed to approve user: " + e.getMessage()));
         }
