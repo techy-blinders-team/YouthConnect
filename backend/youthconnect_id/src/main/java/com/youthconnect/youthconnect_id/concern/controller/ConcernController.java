@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -32,6 +33,7 @@ public class ConcernController {
 
     @PostMapping
     @RateLimit(type = RateLimitType.CREATE_CONCERN, useIpAddress = false)
+    @PreAuthorize("@access.isYouth(#request.youthId)")
     public ResponseEntity<?> submitConcern(@RequestBody ConcernRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(concernService.submitConcern(request));
@@ -42,6 +44,7 @@ public class ConcernController {
 
     @GetMapping("/youth/{youthId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.isYouth(#youthId)")
     public ResponseEntity<?> getOwnConcerns(@PathVariable int youthId) {
         try {
             List<ConcernResponse> concerns = concernService.getOwnConcerns(youthId);
@@ -53,6 +56,7 @@ public class ConcernController {
 
     @GetMapping("/{concernId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId)")
     public ResponseEntity<?> getConcernById(@PathVariable int concernId) {
         try {
             return ResponseEntity.ok(concernService.getConcernById(concernId));
@@ -63,6 +67,7 @@ public class ConcernController {
 
     @GetMapping("/{concernId}/updates")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId)")
     public ResponseEntity<?> getConcernUpdates(@PathVariable int concernId) {
         try {
             return ResponseEntity.ok(concernService.getConcernUpdates(concernId));
@@ -73,6 +78,7 @@ public class ConcernController {
 
     @PostMapping("/{concernId}/updates/youth")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId) and @access.isYouth(#request.youthId)")
     public ResponseEntity<?> addYouthReply(@PathVariable int concernId,
             @RequestBody YouthConcernReplyRequest request) {
         try {
@@ -84,6 +90,7 @@ public class ConcernController {
 
     @PutMapping("/{concernId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId)")
     public ResponseEntity<?> editConcern(@PathVariable int concernId,
             @RequestBody ConcernUpdateRequest request) {
         try {
@@ -95,6 +102,7 @@ public class ConcernController {
 
     @PatchMapping("/{concernId}/cancel")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId)")
     public ResponseEntity<?> cancelConcern(@PathVariable int concernId) {
         try {
             concernService.cancelConcern(concernId);
@@ -106,6 +114,7 @@ public class ConcernController {
 
     @DeleteMapping("/{concernId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.ownsConcern(#concernId)")
     public ResponseEntity<?> deleteConcern(@PathVariable int concernId) {
         try {
             concernService.deleteConcern(concernId);

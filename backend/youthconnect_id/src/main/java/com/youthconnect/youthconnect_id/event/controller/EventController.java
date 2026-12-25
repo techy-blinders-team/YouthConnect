@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +53,7 @@ public class EventController {
 
     @PostMapping("/rsvp")
     @RateLimit(type = RateLimitType.RSVP_EVENT, useIpAddress = false)
+    @PreAuthorize("@access.isUser(#request.userId)")
     public ResponseEntity<?> rsvpEvent(@RequestBody RsvpRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(eventService.rsvpEvent(request));
@@ -63,6 +65,7 @@ public class EventController {
 
     @DeleteMapping("/{eventId}/rsvp/{userId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> cancelRsvp(@PathVariable int eventId,
             @PathVariable int userId) {
         try {
@@ -76,6 +79,7 @@ public class EventController {
 
     @GetMapping("/rsvp/user/{userId}")
     @RateLimit(type = RateLimitType.GENERAL_API, useIpAddress = false)
+    @PreAuthorize("@access.isUser(#userId)")
     public ResponseEntity<?> getOwnRsvps(@PathVariable int userId) {
         try {
             List<AttendanceResponse> rsvps = eventService.getOwnRsvps(userId);

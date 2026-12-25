@@ -3,6 +3,7 @@ package com.youthconnect.youthconnect_id.youth.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +23,7 @@ public class YouthProfileController {
      * Accessible to any authenticated user (youth role included).
      */
     @GetMapping("/{youthId}")
+    @PreAuthorize("@access.isYouth(#youthId)")
     public ResponseEntity<?> getYouthProfile(@PathVariable int youthId) {
         try {
             return ResponseEntity.ok(youthProfileService.getYouthProfileById(youthId));

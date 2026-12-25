@@ -1,7 +1,6 @@
 package com.youthconnect.youthconnect_id.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.time.LocalDateTime;
 
@@ -10,40 +9,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
 
 import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
 import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
 
-import jakarta.servlet.Filter;
-
-@SpringBootTest
-@ActiveProfiles("test")
-@Transactional
-class ApiAccessTests {
-
-    private static final int YOUTH = 1;
-    private static final int SK_OFFICIAL = 2;
-    private static final int ADMIN = 3;
-
-    @Autowired
-    private WebApplicationContext context;
-
-    @Autowired
-    private Filter springSecurityFilterChain;
-
-    @Autowired
-    private JwtUtil jwtUtil;
+class ApiAccessTests extends ApiTestSupport {
 
     @Autowired
     private UserRepo userRepo;
@@ -51,13 +24,10 @@ class ApiAccessTests {
     @Autowired
     private SkOfficialRepo skOfficialRepo;
 
-    private MockMvc mockMvc;
     private User youth;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).addFilters(springSecurityFilterChain).build();
-
         User user = new User();
         user.setYouthId(1);
         user.setRoleId(YOUTH);
@@ -133,10 +103,6 @@ class ApiAccessTests {
     }
 
     private MockHttpServletResponse call(int roleId, String method, String path, String json) throws Exception {
-        return mockMvc.perform(request(HttpMethod.valueOf(method), path)
-                .header("Authorization", "Bearer " + jwtUtil.generateToken("caller@test.local", 1, roleId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json))
-                .andReturn().getResponse();
+        return call(1, roleId, method, path, json);
     }
 }
