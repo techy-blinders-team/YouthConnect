@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, interval, of, Subscription, switchMap } from 'rxjs';
 import { EventService, EventResponse, EventRequest, AttendanceResponse } from '@core/services/event.service';
 import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
-import { AuthService } from '@core/services/auth.service';
+import { SessionService } from '@core/services/session.service';
 
 export interface AttendeeRecord {
   attendanceId: number;
@@ -30,7 +30,7 @@ export interface AttendeeRecord {
 export class EventDetailsPage implements OnInit, OnDestroy {
   private eventService = inject(EventService);
   private youthMemberService = inject(YouthMemberManagementService);
-  private authService = inject(AuthService);
+  private session = inject(SessionService);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -104,7 +104,7 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initEditForm();
-    this.loadCurrentAdmin();
+    this.currentAdminId = this.session.skOfficial.adminId;
     // Capture returnTo before history.state is cleared by subsequent navigations
     this.returnTo = history.state?.returnTo || 'events';
     this.route.paramMap.subscribe(() => {
@@ -201,16 +201,6 @@ export class EventDetailsPage implements OnInit, OnDestroy {
       location: ['', [Validators.required, Validators.maxLength(50)]],
       attendeeLimit: [null, [Validators.required, Validators.min(1), Validators.max(1000)]]
     });
-  }
-
-  private loadCurrentAdmin(): void {
-    const user = this.authService.getCurrentUser() as any;
-    if (user?.adminId) {
-      this.currentAdminId = user.adminId;
-    } else {
-      const stored = localStorage.getItem('sk_official_id') || localStorage.getItem('adminId');
-      this.currentAdminId = stored ? Number(stored) : 0;
-    }
   }
 
   goBack(): void {

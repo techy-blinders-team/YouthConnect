@@ -4,16 +4,13 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Concerns } from './concerns';
-import { AuthService } from '@core/services/auth.service';
 import { AdminConcernService } from '../services/admin-concern.service';
-import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { environment } from '@env/environment';
 
 describe('Concerns', () => {
   let component: Concerns;
   let fixture: ComponentFixture<Concerns>;
   let httpMock: HttpTestingController;
-  let authService: jasmine.SpyObj<AuthService>;
   let router: jasmine.SpyObj<Router>;
 
   const mockConcerns = [
@@ -40,13 +37,6 @@ describe('Concerns', () => {
   ];
 
   beforeEach(async () => {
-    const authServiceSpy = jasmine.createSpyObj('AuthService', ['getCurrentUser']);
-    authServiceSpy.getCurrentUser.and.returnValue({
-      adminId: 1,
-      email: 'johndoe@gmail.com',
-      role: 'sk-official'
-    });
-
     const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     await TestBed.configureTestingModule({
@@ -55,13 +45,10 @@ describe('Concerns', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         AdminConcernService,
-        SkOfficialManagementService,
-        { provide: AuthService, useValue: authServiceSpy },
         { provide: Router, useValue: routerSpy }
       ]
     }).compileComponents();
 
-    authService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
     router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
     httpMock = TestBed.inject(HttpTestingController);
 
@@ -83,22 +70,7 @@ describe('Concerns', () => {
   });
 
   it('should load concerns on init', () => {
-    const mockSkOfficials = [
-      {
-        adminId: 1,
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'johndoe@gmail.com',
-        isActive: true
-      }
-    ];
-
     component.ngOnInit();
-    
-    // Mock the SK Officials request
-    const skOfficialsReq = httpMock.expectOne(`${environment.apiUrl}/api/administrator/sk-officials`);
-    expect(skOfficialsReq.request.method).toBe('GET');
-    skOfficialsReq.flush(mockSkOfficials);
 
     // Mock the concerns request
     const concernsReq = httpMock.expectOne(`${environment.apiUrl}/api/admin/concerns`);

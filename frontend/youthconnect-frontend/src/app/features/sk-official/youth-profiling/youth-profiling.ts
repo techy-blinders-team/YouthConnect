@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { YouthMemberManagementService, YouthMemberListItem } from '@core/services/youth-member-management.service';
-import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { SessionService } from '@core/services/session.service';
 import { CivilStatus, Gender } from '@core/models/enums';
 import { forkJoin, Observable } from 'rxjs';
 import jsPDF from 'jspdf';
@@ -48,10 +48,6 @@ export class YouthProfiling implements OnInit {
   rejectionReason: string = '';
   isRejectModalOpen: boolean = false;
   isDetailsModalOpen: boolean = false;
-  skOfficialName = 'SK Official';
-  skOfficialEmail = '';
-  skOfficialPosition = 'SK Official';
-  skOfficialInitials = 'SK';
 
   // Notification system
   notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
@@ -72,14 +68,13 @@ export class YouthProfiling implements OnInit {
 
   constructor(
     private youthMemberManagementService: YouthMemberManagementService,
-    private skOfficialService: SkOfficialManagementService,
+    private session: SessionService,
     private fb: FormBuilder
   ) {
     this.initForms();
   }
 
   ngOnInit(): void {
-    this.loadSkOfficialProfile();
     this.loadYouthProfiles();
   }
 
@@ -118,47 +113,6 @@ export class YouthProfiling implements OnInit {
         resizeObserver.observe(element);
       });
     }, 100);
-  }
-
-  loadSkOfficialProfile(): void {
-    const fallbackName = localStorage.getItem('sk_official_name') || 'SK Official';
-    const fallbackEmail = localStorage.getItem('sk_official_email') || '';
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
-
-    this.skOfficialName = fallbackName;
-    this.skOfficialEmail = fallbackEmail;
-    this.skOfficialInitials = this.getInitials(fallbackName);
-
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        const matched = officials.find((official) => official.adminId === currentAdminId)
-          || officials.find((official) => official.email === fallbackEmail);
-
-        if (!matched) {
-          return;
-        }
-
-        this.skOfficialName = `${matched.firstName} ${matched.lastName}`.trim();
-        this.skOfficialEmail = matched.email;
-        this.skOfficialInitials = this.getInitials(this.skOfficialName);
-        localStorage.setItem('sk_official_name', this.skOfficialName);
-        localStorage.setItem('sk_official_email', matched.email);
-      },
-      error: (error) => {
-        console.error('Error loading SK Official profile:', error);
-      }
-    });
-  }
-
-  getInitials(name: string): string {
-    const parts = name.split(' ').filter(Boolean);
-    if (parts.length === 0) {
-      return 'SK';
-    }
-    if (parts.length === 1) {
-      return parts[0].substring(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
 
   initForms(): void {
@@ -577,7 +531,7 @@ export class YouthProfiling implements OnInit {
     this.approvalMessage = '';
 
     // Get the current SK official's admin ID
-    const adminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
+    const adminId = this.session.skOfficial.adminId;
 
     const approvalRequest$: Observable<{ userId: number; email: string; roleId: number; active?: boolean; isActive?: boolean; status: 'pending' | 'approved' | 'rejected'; }> = approve
       ? this.youthMemberManagementService.approveUser(profile.userId, adminId)
@@ -1211,7 +1165,7 @@ export class YouthProfiling implements OnInit {
       this.approvalError = '';
       this.approvalMessage = '';
 
-      const adminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
+      const adminId = this.session.skOfficial.adminId;
 
       this.youthMemberManagementService.approveUser(this.selectedProfile.userId, adminId).subscribe({
         next: (updatedUser) => {

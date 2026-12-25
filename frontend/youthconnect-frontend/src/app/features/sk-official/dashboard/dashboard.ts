@@ -5,7 +5,7 @@ import { EventService, EventResponse } from '@core/services/event.service';
 import { TaskTrackerService } from '../services/task-tracker.service';
 import { ConcernService, ConcernResponse } from '@core/services/concern.service';
 import { YouthMemberManagementService } from '@core/services/youth-member-management.service';
-import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { SkOfficialProfileService } from '../services/sk-official-profile.service';
 import { TaskResponse } from '@core/models/task.model';
 
 @Component({
@@ -19,13 +19,14 @@ export class Dashboard implements OnInit, OnDestroy {
   private taskService = inject(TaskTrackerService);
   private concernService = inject(ConcernService);
   private youthService = inject(YouthMemberManagementService);
-  private skOfficialService = inject(SkOfficialManagementService);
+  private profileService = inject(SkOfficialProfileService);
   private router = inject(Router);
 
   // SK Official Profile
   skOfficialName = '';
   skOfficialEmail = '';
-  skOfficialPosition = '';
+  skOfficialPosition = 'SK Official';
+  private currentAdminId = 0;
   skOfficialInitials = 'SK';
   todayLabel = '';
   currentTime = '';
@@ -80,38 +81,14 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   loadSkOfficialProfile(): void {
-    const fallbackName = localStorage.getItem('sk_official_name') || 'SK Official';
-    const fallbackEmail = localStorage.getItem('sk_official_email') || 'Not available';
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
+    this.profileService.getProfile().subscribe(profile => {
+      this.currentAdminId = profile.adminId;
+      this.skOfficialName = profile.name;
+      this.skOfficialEmail = profile.email || 'Not available';
+      this.skOfficialInitials = this.getInitials(profile.name);
 
-    this.skOfficialName = fallbackName;
-    this.skOfficialEmail = fallbackEmail;
-    this.skOfficialInitials = this.getInitials(fallbackName);
-    this.skOfficialPosition = 'SK Official';
-
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        const matched = officials.find((official) => official.adminId === currentAdminId)
-          || officials.find((official) => official.email === fallbackEmail);
-
-        if (!matched) {
-          return;
-        }
-
-        this.skOfficialName = `${matched.firstName} ${matched.lastName}`.trim();
-        this.skOfficialEmail = matched.email;
-        this.skOfficialInitials = this.getInitials(this.skOfficialName);
-        localStorage.setItem('adminId', matched.adminId.toString());
-        localStorage.setItem('sk_official_id', matched.adminId.toString());
-        localStorage.setItem('sk_official_name', this.skOfficialName);
-        localStorage.setItem('sk_official_email', matched.email);
-
-        // Re-filter tasks now that we have the resolved name (catches skIncharge matches)
-        this.applyTaskFilter();
-      },
-      error: (err) => {
-        console.error('Error loading SK Official profile:', err);
-      }
+      // Tasks also match on the name, which may have changed since login
+      this.applyTaskFilter();
     });
   }
 
@@ -192,9 +169,8 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   applyTaskFilter(): void {
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
     this.tasks = this.allTasks.filter(task =>
-      task.adminId === currentAdminId ||
+      task.adminId === this.currentAdminId ||
       task.skIncharge === this.skOfficialName
     );
     this.tasksCount = this.tasks.length;

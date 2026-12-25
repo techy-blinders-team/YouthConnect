@@ -4,8 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EventService, EventResponse } from '@core/services/event.service';
-import { AuthService } from '@core/services/auth.service';
-import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { SessionService } from '@core/services/session.service';
 import { interval, Subscription, switchMap } from 'rxjs';
 
 @Component({
@@ -39,10 +38,6 @@ export class EventsComponent implements OnInit, OnDestroy {
     { value: 'Ongoing',   label: 'Ongoing' },
     { value: 'Completed', label: 'Completed' },
   ];
-  skOfficialName = 'SK Official';
-  skOfficialEmail = '';
-  skOfficialPosition = 'SK Official';
-  skOfficialInitials = 'SK';
   notifications: { id: number; message: string; type: 'success' | 'error' }[] = [];
   private notificationCounter = 0;
   isDeleteConfirmationModalOpen = false;
@@ -57,8 +52,7 @@ export class EventsComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private eventService: EventService,
-    private authService: AuthService,
-    private skOfficialService: SkOfficialManagementService,
+    private session: SessionService,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -66,8 +60,7 @@ export class EventsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.getCurrentUser();
-    this.loadSkOfficialProfile();
+    this.currentAdminId = this.session.skOfficial.adminId;
 
     // Apply pre-filter from dashboard navigation state BEFORE loading events
     // so applyFilters() inside loadEvents() picks it up correctly
@@ -225,61 +218,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       location:      ['', [Validators.required, Validators.maxLength(50)]],
       attendeeLimit: [null, [Validators.required, Validators.min(1), Validators.max(1000)]]
     });
-  }
-
-  getCurrentUser() {
-    const user = this.authService.getCurrentUser() as any;
-    if (user && user.adminId) {
-      this.currentAdminId = user.adminId;
-      localStorage.setItem('adminId', user.adminId.toString());
-    }
-
-    if (!this.currentAdminId) {
-      const storedAdminId = localStorage.getItem('sk_official_id') || localStorage.getItem('adminId');
-      this.currentAdminId = storedAdminId ? Number(storedAdminId) : 0;
-    }
-  }
-
-  loadSkOfficialProfile() {
-    const fallbackName = localStorage.getItem('sk_official_name') || 'SK Official';
-    const fallbackEmail = localStorage.getItem('sk_official_email') || '';
-    const fallbackInitials = this.getInitials(fallbackName);
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
-
-    this.skOfficialName = fallbackName;
-    this.skOfficialEmail = fallbackEmail;
-    this.skOfficialInitials = fallbackInitials;
-
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        const matched = officials.find((official) => official.adminId === currentAdminId)
-          || officials.find((official) => official.email === fallbackEmail);
-
-        if (!matched) {
-          return;
-        }
-
-        this.skOfficialName = `${matched.firstName} ${matched.lastName}`.trim();
-        this.skOfficialEmail = matched.email;
-        this.skOfficialInitials = this.getInitials(this.skOfficialName);
-        localStorage.setItem('sk_official_name', this.skOfficialName);
-        localStorage.setItem('sk_official_email', matched.email);
-      },
-      error: (error) => {
-        console.error('Error loading SK Official profile:', error);
-      }
-    });
-  }
-
-  getInitials(name: string): string {
-    const parts = name.split(' ').filter(Boolean);
-    if (parts.length === 0) {
-      return 'SK';
-    }
-    if (parts.length === 1) {
-      return parts[0].substring(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
 
   loadEvents() {

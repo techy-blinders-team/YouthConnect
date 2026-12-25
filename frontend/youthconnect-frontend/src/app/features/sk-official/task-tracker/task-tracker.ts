@@ -6,6 +6,7 @@ import { TaskTrackerService } from '../services/task-tracker.service';
 import { TaskResponse, TaskRequest, TaskEditRequest } from '@core/models/task.model';
 import { Tasking, TaskStatus } from '@core/models/enums';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
+import { SkOfficialProfileService } from '../services/sk-official-profile.service';
 
 @Component({
   selector: 'app-task-tracker',
@@ -16,6 +17,7 @@ import { SkOfficialManagementService } from '@core/services/sk-official-manageme
 export class TaskTracker implements OnInit {
   private taskService = inject(TaskTrackerService);
   private skOfficialService = inject(SkOfficialManagementService);
+  private profileService = inject(SkOfficialProfileService);
   private fb = inject(FormBuilder);
 
   // State
@@ -66,12 +68,8 @@ export class TaskTracker implements OnInit {
   // Form
   taskForm!: FormGroup;
 
-  // Admin info - get from localStorage or use default
-  currentAdminId: number;
+  currentAdminId = 0;
   skOfficialName = 'SK Official';
-  skOfficialEmail = '';
-  skOfficialPosition = 'SK Official';
-  skOfficialInitials = 'SK';
 
   // Enums for template
   TaskStatus = TaskStatus;
@@ -89,8 +87,6 @@ export class TaskTracker implements OnInit {
   pendingDeleteTaskTitle: string = '';
 
   constructor() {
-    const storedAdminId = localStorage.getItem('sk_official_id') || localStorage.getItem('adminId');
-    this.currentAdminId = storedAdminId ? parseInt(storedAdminId, 10) : 0;
     this.initForm();
   }
 
@@ -180,35 +176,9 @@ export class TaskTracker implements OnInit {
   }
 
   loadSkOfficialProfile() {
-    const fallbackName = localStorage.getItem('sk_official_name') || 'SK Official';
-    const fallbackEmail = localStorage.getItem('sk_official_email') || '';
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
-
-    this.skOfficialName = fallbackName;
-    this.skOfficialEmail = fallbackEmail;
-    this.skOfficialInitials = this.getInitials(fallbackName);
-
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        const matched = officials.find((official) => official.adminId === currentAdminId)
-          || officials.find((official) => official.email === fallbackEmail);
-
-        if (!matched) {
-          return;
-        }
-
-        this.currentAdminId = matched.adminId;
-        this.skOfficialName = `${matched.firstName} ${matched.lastName}`.trim();
-        this.skOfficialEmail = matched.email;
-        this.skOfficialInitials = this.getInitials(this.skOfficialName);
-        localStorage.setItem('adminId', matched.adminId.toString());
-        localStorage.setItem('sk_official_id', matched.adminId.toString());
-        localStorage.setItem('sk_official_name', this.skOfficialName);
-        localStorage.setItem('sk_official_email', matched.email);
-      },
-      error: (error) => {
-        console.error('Error loading SK Official profile:', error);
-      }
+    this.profileService.getProfile().subscribe(profile => {
+      this.currentAdminId = profile.adminId;
+      this.skOfficialName = profile.name;
     });
   }
 
@@ -656,17 +626,6 @@ export class TaskTracker implements OnInit {
       return this.skOfficialName;
     }
     return `SK Official #${adminId}`;
-  }
-
-  getInitials(name: string): string {
-    const parts = name.split(' ').filter(Boolean);
-    if (parts.length === 0) {
-      return 'SK';
-    }
-    if (parts.length === 1) {
-      return parts[0].substring(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
 
   formatDate(dateString?: string): string {

@@ -2,9 +2,8 @@ import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild }
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { AuthService } from '@core/services/auth.service';
+import { SessionService } from '@core/services/session.service';
 import { AdminConcernService, Concern, ConcernUpdate, AdminConcernUpdateRequest } from '../../services/admin-concern.service';
-import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
 import { ToastService } from '@core/services/toast.service';
 
 @Component({
@@ -26,10 +25,6 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
   currentAdminId: number = 0;
   concernId: number = 0;
   statusOptions: { value: Concern['status']; label: string }[] = [];
-  skOfficialName = 'SK Official';
-  skOfficialEmail = '';
-  skOfficialPosition = 'SK Official';
-  skOfficialInitials = 'SK';
   toasts: Array<{ message: string; type: string; id: number }> = [];
   private pendingScrollToBottom = false;
   private pendingScrollSmooth = false;
@@ -43,8 +38,7 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
   constructor(
     private adminConcernService: AdminConcernService,
     private fb: FormBuilder,
-    private authService: AuthService,
-    private skOfficialService: SkOfficialManagementService,
+    private session: SessionService,
     private router: Router,
     private route: ActivatedRoute,
     private toastService: ToastService
@@ -53,8 +47,7 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   ngOnInit() {
-    this.getCurrentUser();
-    this.loadSkOfficialProfile();
+    this.currentAdminId = this.session.skOfficial.adminId;
     
     // Get concern ID from route
     this.route.params.subscribe(params => {
@@ -92,60 +85,6 @@ export class UpdateConcern implements OnInit, AfterViewChecked, OnDestroy {
       response: ['', [Validators.required, Validators.maxLength(150)]],
       status: ['OPEN', Validators.required]
     });
-  }
-
-  getCurrentUser() {
-    const user = this.authService.getCurrentUser() as any;
-    if (user && user.adminId) {
-      this.currentAdminId = user.adminId;
-      localStorage.setItem('adminId', user.adminId.toString());
-    }
-
-    if (!this.currentAdminId) {
-      const storedAdminId = localStorage.getItem('sk_official_id') || localStorage.getItem('adminId');
-      this.currentAdminId = storedAdminId ? Number(storedAdminId) : 0;
-    }
-  }
-
-  loadSkOfficialProfile() {
-    const fallbackName = localStorage.getItem('sk_official_name') || 'SK Official';
-    const fallbackEmail = localStorage.getItem('sk_official_email') || '';
-    const currentAdminId = Number(localStorage.getItem('sk_official_id') || localStorage.getItem('adminId'));
-
-    this.skOfficialName = fallbackName;
-    this.skOfficialEmail = fallbackEmail;
-    this.skOfficialInitials = this.getInitials(fallbackName);
-
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        const matched = officials.find((official) => official.adminId === currentAdminId)
-          || officials.find((official) => official.email === fallbackEmail);
-
-        if (!matched) {
-          return;
-        }
-
-        this.skOfficialName = `${matched.firstName} ${matched.lastName}`.trim();
-        this.skOfficialEmail = matched.email;
-        this.skOfficialInitials = this.getInitials(this.skOfficialName);
-        localStorage.setItem('sk_official_name', this.skOfficialName);
-        localStorage.setItem('sk_official_email', matched.email);
-      },
-      error: (error) => {
-        console.error('Error loading SK Official profile:', error);
-      }
-    });
-  }
-
-  getInitials(name: string): string {
-    const parts = name.split(' ').filter(Boolean);
-    if (parts.length === 0) {
-      return 'SK';
-    }
-    if (parts.length === 1) {
-      return parts[0].substring(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
   }
 
   loadConcern() {
