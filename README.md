@@ -100,16 +100,14 @@ cd YouthConnect
 CREATE DATABASE youthconnectdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Run migration script:
-```bash
-# Execute the user approval fields migration
-mysql -u root -p youthconnectdb < backend/youthconnect_id/src/main/resources/db/migration/add_user_approval_fields.sql
-```
+The backend creates and updates the tables when it starts.
 
 ### 3. Configure Backend
 Create `.env` file in `backend/youthconnect_id/`:
 ```properties
-DB_URL=jdbc:mysql://localhost:3306/youthconnectdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=youthconnectdb
 DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 
@@ -165,14 +163,15 @@ The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/
 ### Authentication
 - `POST /api/auth/register` - Register youth user
 - `POST /api/auth/login` - Youth login
-- `POST /api/admin/auth/login` - SK Official/Admin login
+- `POST /api/admin/auth/sk-official/login` - SK Official login
+- `POST /api/admin/auth/administrator/login` - Administrator login
 - `POST /api/password-reset/forgot-password` - Request password reset
 - `POST /api/password-reset/reset-password` - Reset password
 
 ### User Approval
-- `GET /api/user-approval/pending` - Get pending users (SK Official/Admin)
-- `POST /api/user-approval/{userId}/approve` - Approve user
-- `POST /api/user-approval/{userId}/reject` - Reject user with reason
+- `GET /api/admin/users/pending` - Get pending users (SK Official/Admin)
+- `POST /api/admin/users/{userId}/approve` - Approve user
+- `POST /api/admin/users/{userId}/reject` - Reject user with reason
 
 ### Events
 - `GET /api/sk/events` - Get all events
@@ -181,9 +180,11 @@ The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/
 - `DELETE /api/sk/events/{id}` - Delete event
 
 ### Concerns
-- `GET /api/concerns` - Get concerns
+- `GET /api/concerns/youth/{youthId}` - Get a youth's own concerns
+- `GET /api/admin/concerns` - Get all concerns (SK Official/Admin)
 - `POST /api/concerns` - Submit concern
-- `PUT /api/concerns/{id}` - Update concern status
+- `PUT /api/concerns/{id}` - Edit an open concern
+- `PATCH /api/admin/concerns/{id}/status` - Update concern status (SK Official/Admin)
 
 ### User Management
 - `GET /api/administrator/users` - Get all users (Admin)
@@ -198,12 +199,24 @@ The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/
 YouthConnect/
 ├── backend/youthconnect_id/
 │   ├── src/main/java/.../
-│   │   ├── config/          # Security, CORS
-│   │   ├── controllers/     # REST endpoints
-│   │   ├── models/          # Entities
-│   │   ├── repositories/    # Data access
-│   │   ├── services/        # Business logic
-│   │   └── security/        # JWT, filters
+│   │   ├── config/          # Security, CORS, rate limit setup
+│   │   ├── security/        # JWT, filters
+│   │   ├── ratelimit/       # Rate limiting
+│   │   ├── common/          # Types shared by several features
+│   │   ├── auth/            # Login, registration, password reset
+│   │   ├── user/            # User accounts, approval, roles
+│   │   ├── youth/           # Youth profiles
+│   │   ├── skofficial/      # SK Official accounts
+│   │   ├── administrator/   # Administrator accounts
+│   │   ├── event/           # Events, RSVPs, attendance
+│   │   ├── concern/         # Youth concerns
+│   │   ├── task/            # SK Official tasks
+│   │   ├── notification/    # In-app notifications
+│   │   ├── email/           # Email sending
+│   │   └── system/          # Database backup, system status
+│   ├── src/main/resources/
+│   │   └── templates/email/ # Email HTML
+│   ├── src/test/            # Tests (in-memory database)
 │   ├── .env                 # Environment variables
 │   └── pom.xml              # Dependencies
 │
@@ -223,6 +236,18 @@ YouthConnect/
 └── README.md
 ```
 
+Each backend feature folder uses the same layout, leaving out what it does not need:
+
+```
+event/
+├── controller/    # REST endpoints
+├── dto/           # Request and response bodies
+├── enums/         # Fixed values
+├── model/         # Database entities
+├── repository/    # Data access
+└── service/       # Business logic (implementations in impl/)
+```
+
 ---
 
 ## 🔒 Security Features
@@ -235,6 +260,16 @@ YouthConnect/
 - CORS configuration
 - SQL injection prevention with JPA
 - Session management with Redis
+
+---
+
+## 🧪 Backend Tests
+
+```bash
+cd backend/youthconnect_id
+./mvnw test
+```
+The tests use an in-memory database, so they need neither MySQL nor a `.env` file.
 
 ---
 

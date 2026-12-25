@@ -1,0 +1,32 @@
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background-color: #f44336; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
+            .content { background-color: #f9f9f9; padding: 30px; border-radius: 0 0 5px 5px; }
+            .reason-box { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; }
+            .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Account Application Update</h1>
+            </div>
+            <div class="content">
+                <p>Hi <strong>{{firstName}}</strong>,</p>
+                <p>Thank you for your interest in YouthConnect. Unfortunately, your account application was not approved at this time.</p>
+                <div class="reason-box">
+                    <strong>Reason:</strong> {{reason}}
+                </div>
+                <p>If you believe this is a mistake or have questions about this decision, please contact the SK officials at Barangay 183.</p>
+                <p>You may also visit the Barangay 183 office during office hours for assistance.</p>
+            </div>
+            <div class="footer">
+                <p>YouthConnect - Sangguniang Kabataan, Barangay 183</p>
+            </div>
+        </div>
+    </body>
+    </html>
