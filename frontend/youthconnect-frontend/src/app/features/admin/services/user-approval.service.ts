@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '@env/environment';
 
 export interface PendingUser {
     userId: number;
@@ -23,7 +24,7 @@ export interface ApprovalResponse {
 })
 export class UserApprovalService {
     private http = inject(HttpClient);
-    private readonly apiUrl = '/api/admin/users';
+    private readonly apiUrl = `${environment.apiUrl}/api/admin/users`;
 
     getPendingUsers(): Observable<PendingUser[]> {
         return this.http.get<PendingUser[]>(`${this.apiUrl}/pending`);

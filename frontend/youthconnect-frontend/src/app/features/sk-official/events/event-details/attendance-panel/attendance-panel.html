@@ -1,0 +1,162 @@
+<div class="approval-panel-backdrop" *ngIf="isOpen()" (click)="close()"></div>
+
+<aside
+  class="approval-panel attendance-panel"
+  [class.open]="isOpen()"
+  [attr.aria-hidden]="!isOpen()"
+>
+  <div class="approval-panel-header">
+    <div>
+      <h2>Post-Event Attendance</h2>
+      <p>Mark which approved attendees actually showed up</p>
+    </div>
+    <button class="close-btn" type="button" (click)="close()" aria-label="Close">&times;</button>
+  </div>
+
+  <!-- Attendance Summary Bar -->
+  <div class="attendance-summary-bar">
+    <div
+      class="att-stat att-stat--clickable"
+      [class.att-stat--active]="group() === 'present'"
+      (click)="toggleGroup('present')"
+    >
+      <span class="att-stat-count attended-color">{{ counts().attended }}</span>
+      <span class="att-stat-label">Attended</span>
+    </div>
+    <div class="att-stat-divider"></div>
+    <div
+      class="att-stat att-stat--clickable"
+      [class.att-stat--active]="group() === 'absent'"
+      (click)="toggleGroup('absent')"
+    >
+      <span class="att-stat-count absent-color">{{ counts().absent }}</span>
+      <span class="att-stat-label">Not Attended</span>
+    </div>
+    <div class="att-stat-divider"></div>
+    <div
+      class="att-stat att-stat--clickable"
+      [class.att-stat--active]="group() === 'approved'"
+      (click)="toggleGroup('approved')"
+    >
+      <span class="att-stat-count total-color">{{ counts().approved }}</span>
+      <span class="att-stat-label">Approved</span>
+    </div>
+  </div>
+
+  <!-- Compact list when a stat is selected -->
+  <div class="att-compact-section" *ngIf="group() !== null">
+    <div class="att-compact-header">
+      <button class="att-compact-back" type="button" (click)="group.set(null)" aria-label="Back">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <span class="att-compact-title">
+        <ng-container *ngIf="group() === 'present'">Present ({{ counts().attended }})</ng-container>
+        <ng-container *ngIf="group() === 'absent'">Absent ({{ counts().absent }})</ng-container>
+        <ng-container *ngIf="group() === 'approved'"
+          >Approved ({{ counts().approved }})</ng-container
+        >
+      </span>
+    </div>
+    <div class="att-compact-list" *ngIf="shownAttendees().length > 0; else emptyCompact">
+      <div
+        class="attendee-item clickable"
+        *ngFor="let attendee of shownAttendees(); let i = index"
+        (click)="viewDetails.emit({ attendee, statusLabel: group()! })"
+      >
+        <span class="attendee-index">{{ i + 1 }}.</span>
+        <span class="attendee-name">{{ attendee.name }}</span>
+        <span
+          class="att-compact-badge"
+          [class.present]="attendee.isAttended"
+          [class.absent]="!attendee.isAttended"
+        >
+          {{ attendee.isAttended ? '✓' : '—' }}
+        </span>
+      </div>
+    </div>
+    <ng-template #emptyCompact>
+      <div class="approval-empty-state">
+        <p>No attendees in this group.</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Search (hidden when a stat filter is active) -->
+  <div class="approval-search-section" *ngIf="group() === null">
+    <input
+      type="text"
+      class="approval-search-input"
+      placeholder="Search by name, email, or contact"
+      [ngModel]="search()"
+      (ngModelChange)="setSearch($event)"
+    />
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="error()" class="approval-alert approval-alert-error">{{ error() }}</div>
+  <div *ngIf="message()" class="approval-alert approval-alert-success">{{ message() }}</div>
+
+  <!-- Attendee Cards (hidden when a stat filter is active) -->
+  <ng-container *ngIf="group() === null">
+    <div class="approval-list" *ngIf="visibleAttendees().length > 0; else noAttendanceRows">
+      <article
+        class="approval-card attendance-card"
+        [class.is-present]="attendee.isAttended"
+        [class.is-absent]="!attendee.isAttended"
+        *ngFor="let attendee of visibleAttendees()"
+      >
+        <div class="approval-card-head">
+          <h3>{{ attendee.name }}</h3>
+          <span
+            class="attendance-status-badge"
+            [class.present]="attendee.isAttended"
+            [class.absent]="!attendee.isAttended"
+          >
+            {{ attendee.isAttended ? 'Present' : 'Absent' }}
+          </span>
+        </div>
+        <p class="approval-meta attended-at-text" *ngIf="attendee.isAttended">
+          Marked present: {{ formatAttendedAt(attendee.attendedAt) }}
+        </p>
+
+        <div class="approval-actions">
+          <button type="button" class="btn-see-details" (click)="viewDetails.emit({ attendee })">
+            See Details
+          </button>
+          <div class="action-buttons-right">
+            <button
+              type="button"
+              class="btn-mark-present"
+              *ngIf="!attendee.isAttended"
+              [disabled]="markingId() !== null"
+              (click)="markPresent(attendee)"
+            >
+              {{ markingId() === attendee.attendanceId ? 'Marking...' : 'Mark Present' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- See More Button -->
+    <div class="see-more-wrapper" *ngIf="visibleCount() < shownAttendees().length">
+      <button class="see-more-btn" type="button" (click)="showMore()">See More</button>
+    </div>
+
+    <ng-template #noAttendanceRows>
+      <div class="approval-empty-state">
+        <p>No approved attendees found.</p>
+      </div>
+    </ng-template>
+  </ng-container>
+</aside>

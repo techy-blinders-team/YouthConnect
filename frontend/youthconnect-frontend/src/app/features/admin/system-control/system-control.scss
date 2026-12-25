@@ -1,7 +1,9 @@
+@use 'colors';
+
 .system-control-page {
 	height: 100%;
 	overflow-y: auto;
-	background: #e0e0e0;
+	background: colors.$gray-275;
 	padding: 0.9rem 1rem;
 	font-family: 'Inter', Arial, sans-serif;
 	color: #121212;
@@ -31,7 +33,7 @@
 	margin: 0;
 	font-size: 1.05rem;
 	font-weight: 700;
-	color: #1f1f1f;
+	color: colors.$gray-850;
 }
 
 .status-grid {
@@ -51,7 +53,7 @@
 	margin: 0 0 0.28rem;
 	font-size: 0.85rem;
 	font-weight: 700;
-	color: #1f1f1f;
+	color: colors.$gray-850;
 }
 
 .status-pill,

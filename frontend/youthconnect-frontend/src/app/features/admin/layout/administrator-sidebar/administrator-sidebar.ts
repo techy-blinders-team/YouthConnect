@@ -1,12 +1,11 @@
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
 import { AuthService } from '@core/services/auth.service';
-import { AdminInfoService } from '@core/services/admin-auth.service';
+import { SessionService } from '@core/services/session.service';
 
 @Component({
   selector: 'app-administrator-sidebar',
-  imports: [RouterLink, AsyncPipe],
+  imports: [RouterLink],
   templateUrl: './administrator-sidebar.html',
   styleUrl: './administrator-sidebar.scss',
 })
@@ -15,9 +14,7 @@ export class AdministratorSidebar {
 
   router = inject(Router);
   authService = inject(AuthService);
-  adminInfoService = inject(AdminInfoService);
-  
-  adminInfo$ = this.adminInfoService.adminInfo$;
+  readonly adminEmail = inject(SessionService).adminEmail;
 
   isRouteActive(path: string): boolean {
     return this.router.url === path;
@@ -28,7 +25,6 @@ export class AdministratorSidebar {
   }
 
   logout(): void {
-    this.adminInfoService.clearAdminInfo();
     this.authService.logout();
   }
 }

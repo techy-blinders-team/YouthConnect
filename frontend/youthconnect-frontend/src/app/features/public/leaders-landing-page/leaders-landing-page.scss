@@ -1,3 +1,5 @@
+@use 'colors';
+
 .leaders-section {
     min-height: auto;
     background: url('/assets/about_background.png') no-repeat center center;
@@ -30,7 +32,7 @@
     .leaders-title {
         font-size: 3rem;
         font-weight: 800;
-        color: #FFFFFF;
+        color: colors.$white;
         margin: 0 0 3rem 0;
         letter-spacing: -1px;
         text-align: center;
@@ -44,7 +46,7 @@
             transform: translateX(-50%);
             width: 100px;
             height: 4px;
-            background: linear-gradient(90deg, transparent, #FFFFFF, transparent);
+            background: linear-gradient(90deg, transparent, colors.$white, transparent);
             border-radius: 2px;
         }
     }
@@ -100,7 +102,7 @@
             margin-bottom: 1.5rem;
             min-height: 300px;
             transition: transform 0.3s ease;
-            background-color: #E0E0E0;
+            background-color: colors.$gray-275;
         }
 
         h3 {
@@ -129,7 +131,7 @@
             }
 
             h3 {
-                color: #452F5D;
+                color: colors.$purple-dark;
             }
         }
 
@@ -312,7 +314,7 @@
             max-height: 280px !important;
             padding: 0 !important;
             border-radius: 20px;
-            background: #E8E8E8;
+            background: colors.$gray-225;
             box-shadow: none;
             transition: none;
             overflow: hidden;

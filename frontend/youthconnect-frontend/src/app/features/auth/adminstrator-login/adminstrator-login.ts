@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AdminAuthService, AdminInfoService } from '@core/services/admin-auth.service';
-import { AuthService } from '@core/services/auth.service';
+import { SessionService } from '@core/services/session.service';
+import { AdminAuthService } from '../services/admin-auth.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -15,8 +15,7 @@ import { RouterModule } from '@angular/router';
 export class AdminstratorLogin {
   formBuilder = inject(FormBuilder);
   adminAuthService = inject(AdminAuthService);
-  adminInfoService = inject(AdminInfoService);
-  authService = inject(AuthService);
+  private session = inject(SessionService);
   router = inject(Router);
 
   loginForm: FormGroup;
@@ -64,26 +63,13 @@ export class AdminstratorLogin {
     const email = this.emailControl?.value;
     const password = this.passwordControl?.value;
 
-    this.adminAuthService.login(email, password).subscribe({
-      next: (response: any) => {
+    this.adminAuthService.login({ email, password }).subscribe({
+      next: (response) => {
         this.isLoading = false;
         
         if (response.success) {
-          const resolvedEmail = response.email ?? email;
+          this.session.startAdmin({ ...response, email: response.email ?? email });
 
-          this.adminInfoService.setAdminInfo({
-            token: response.token,
-            administratorId: response.administratorId,
-            email: resolvedEmail,
-            username: response.username
-          });
-          
-          // Store token and role in localStorage for authentication
-          if (response.token) localStorage.setItem('auth_token', response.token);
-          localStorage.setItem('auth_role', 'admin');
-          localStorage.setItem('auth_name', response.username || '');
-          if (response.administratorId) localStorage.setItem('admin_id', response.administratorId.toString());
-          
           // Redirect to admin dashboard
           this.router.navigate(['/admin/dashboard']);
         } else {

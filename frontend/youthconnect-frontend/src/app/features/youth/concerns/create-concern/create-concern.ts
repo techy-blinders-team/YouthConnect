@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -6,14 +6,17 @@ import { ConcernService, ConcernResponse, ConcernUpdate } from '@core/services/c
 import { NotificationService } from '@core/services/notification.service';
 import { AuthService } from '@core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
+import { Pagination } from '@shared/pagination/pagination';
+import { pageItems } from '@shared/pagination/paging';
+import { ScrollShadows } from '@shared/scroll-shadows/scroll-shadows';
 
 @Component({
   selector: 'app-create-concern',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, Pagination, ScrollShadows],
   templateUrl: './create-concern.html',
   styleUrl: './create-concern.scss',
 })
-export class CreateConcern implements OnInit, AfterViewInit {
+export class CreateConcern implements OnInit {
   private fb = inject(FormBuilder);
   private concernService = inject(ConcernService);
   private notificationService = inject(NotificationService);
@@ -102,7 +105,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
               if (found) {
                 // Immediately open the details modal for this concern
                 this.openConcernDetails(found);
-                console.log(`Auto-opened concern with ID ${cId}`);
                 return true;
               }
             }
@@ -113,8 +115,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
           const attemptOpen = (retries = 0) => {
             if (!autoOpenConcern() && retries < 15) {
               setTimeout(() => attemptOpen(retries + 1), 100);
-            } else if (retries >= 15) {
-              console.warn(`Could not find concern with ID ${cId} to auto-open`);
             }
           };
           attemptOpen();
@@ -123,43 +123,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
     } else {
       this.errorMessage = 'Unable to load user information';
     }
-  }
-
-  ngAfterViewInit(): void {
-    this.setupScrollIndicators();
-  }
-
-  setupScrollIndicators(): void {
-    setTimeout(() => {
-      const modalBodyWrappers = document.querySelectorAll('.modal-body-wrapper');
-
-      modalBodyWrappers.forEach((wrapper) => {
-        const element = wrapper as HTMLElement;
-
-        const updateScrollIndicators = () => {
-          const canScrollUp = element.scrollTop > 10;
-          const canScrollDown = element.scrollTop < element.scrollHeight - element.clientHeight - 10;
-
-          if (canScrollUp) {
-            element.classList.add('can-scroll-up');
-          } else {
-            element.classList.remove('can-scroll-up');
-          }
-
-          if (canScrollDown) {
-            element.classList.add('can-scroll-down');
-          } else {
-            element.classList.remove('can-scroll-down');
-          }
-        };
-
-        element.addEventListener('scroll', updateScrollIndicators);
-        updateScrollIndicators();
-
-        const resizeObserver = new ResizeObserver(updateScrollIndicators);
-        resizeObserver.observe(element);
-      });
-    }, 100);
   }
 
   loadConcerns(): void {
@@ -206,68 +169,7 @@ export class CreateConcern implements OnInit, AfterViewInit {
   }
 
   get paginatedConcerns(): ConcernResponse[] {
-    const startIndex = (this.eventsCurrentPage - 1) * this.eventsItemsPerPage;
-    const endIndex = startIndex + this.eventsItemsPerPage;
-    return this.filteredConcerns.slice(startIndex, endIndex);
-  }
-
-  get eventsTotalPages(): number {
-    return Math.ceil(this.filteredConcerns.length / this.eventsItemsPerPage);
-  }
-
-  get eventsVisiblePages(): number[] {
-    const totalPages = this.eventsTotalPages;
-    const currentPage = this.eventsCurrentPage;
-
-    if (totalPages <= 0) {
-      return [];
-    }
-
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
-    }
-
-    if (currentPage <= 2) {
-      return [1, 2, 3];
-    }
-
-    if (currentPage >= totalPages - 1) {
-      return [totalPages - 2, totalPages - 1, totalPages];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-  }
-
-  get showEventsLeftEllipsis(): boolean {
-    const pages = this.eventsVisiblePages;
-    return this.eventsTotalPages > 3 && pages.length > 0 && pages[0] > 1;
-  }
-
-  get showEventsRightEllipsis(): boolean {
-    const pages = this.eventsVisiblePages;
-    return this.eventsTotalPages > 3 && pages.length > 0 && pages[pages.length - 1] < this.eventsTotalPages;
-  }
-
-  get showEventsPagination(): boolean {
-    return this.filteredConcerns.length > this.eventsItemsPerPage;
-  }
-
-  goToEventsPage(page: number): void {
-    if (page >= 1 && page <= this.eventsTotalPages) {
-      this.eventsCurrentPage = page;
-    }
-  }
-
-  nextEventsPage(): void {
-    if (this.eventsCurrentPage < this.eventsTotalPages) {
-      this.eventsCurrentPage++;
-    }
-  }
-
-  previousEventsPage(): void {
-    if (this.eventsCurrentPage > 1) {
-      this.eventsCurrentPage--;
-    }
+    return pageItems(this.filteredConcerns, this.eventsCurrentPage, this.eventsItemsPerPage);
   }
 
   onSearchChange(event: Event): void {
@@ -302,7 +204,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
     this.editingConcernId = null;
     this.concernForm.reset();
     this.errorMessage = '';
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   openConcernDetails(concern: ConcernResponse): void {
@@ -310,7 +211,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
     this.showDetailsModal = true;
     this.updateLoadError = '';
     this.loadConcernUpdates(concern.concernId);
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   closeModal() {
@@ -412,8 +312,7 @@ export class CreateConcern implements OnInit, AfterViewInit {
         };
 
         this.concernService.editConcern(this.editingConcernId, updateRequest).subscribe({
-          next: (response) => {
-            console.log('Concern updated:', response);
+          next: () => {
             this.loadConcerns();
             this.closeModal();
             this.showSuccessToast('Concern updated successfully!');
@@ -435,8 +334,7 @@ export class CreateConcern implements OnInit, AfterViewInit {
         };
 
         this.concernService.submitConcern(createRequest).subscribe({
-          next: (response) => {
-            console.log('Concern created:', response);
+          next: () => {
             this.loadConcerns();
             this.closeModal();
             this.showSuccessToast('Concern created successfully!');
@@ -463,8 +361,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
     });
     this.showModal = true;
     this.errorMessage = '';
-    console.log('Editing concern:', concern);
-    setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
   deleteConcern(concern: ConcernResponse) {
@@ -477,7 +373,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
       this.isLoading = true;
       this.concernService.deleteConcern(this.concernToDelete.concernId).subscribe({
         next: () => {
-          console.log('Concern deleted:', this.concernToDelete);
           this.loadConcerns();
           this.notificationService.refreshUnreadCount();
           this.cancelDelete();

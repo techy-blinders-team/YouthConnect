@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SkOfficialAuthService } from '../services/sk-official-auth.service';
-import { AuthService } from '@core/services/auth.service';
+import { SessionService } from '@core/services/session.service';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -16,7 +16,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class SkOfficialLogin {
   private formBuilder = inject(FormBuilder);
   private skOfficialAuthService = inject(SkOfficialAuthService);
-  private authService = inject(AuthService);
+  private session = inject(SessionService);
   private router = inject(Router);
 
   loginForm: FormGroup;
@@ -73,31 +73,14 @@ export class SkOfficialLogin {
     const minDisplayTime = new Promise(resolve => setTimeout(resolve, 1000));
 
     this.skOfficialAuthService.login(skOfficialData).subscribe({
-      next: (response: any) => {
+      next: (response) => {
         minDisplayTime.then(() => {
           this.isLoading = false;
 
           if (response.success) {
-            console.log('SK Official login successful');
             this.loginForm.reset();
 
-            if (response.token) {
-              localStorage.setItem('auth_token', response.token);
-            }
-            localStorage.setItem('auth_role', 'sk-official');
-            const adminId = response.adminId ?? response.skOfficialId;
-            if (adminId) {
-              localStorage.setItem('sk_official_id', adminId.toString());
-              localStorage.setItem('adminId', adminId.toString());
-            }
-            if (response.email) {
-              localStorage.setItem('sk_official_email', response.email);
-            }
-            if (response.firstName || response.lastName) {
-              const fullName = `${response.firstName ?? ''} ${response.lastName ?? ''}`.trim();
-              localStorage.setItem('sk_official_name', fullName || 'SK Official');
-            }
-
+            this.session.startSkOfficial(response);
             this.router.navigate(['/sk-official/dashboard']);
           } else {
             this.errorMessage = response.message ?? 'Login failed. Please try again.';

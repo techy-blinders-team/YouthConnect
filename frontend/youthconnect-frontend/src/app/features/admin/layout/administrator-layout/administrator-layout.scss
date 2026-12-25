@@ -1,3 +1,5 @@
+@use 'colors';
+
 :host {
     display: block;
     height: 100dvh;
@@ -28,7 +30,7 @@
     padding: 0;
     margin: 0;
     border: none;
-    background: #fff;
+    background: colors.$white;
     height: 100%;
     overflow: hidden;
 }
@@ -82,7 +84,7 @@
         height: 46px;
         border: 1px solid #082f7d;
         border-radius: 12px;
-        background: #0a42aa;
+        background: colors.$blue-admin-dark;
         align-items: center;
         justify-content: center;
         gap: 5px;
@@ -97,7 +99,7 @@
         display: block;
         width: 20px;
         height: 2px;
-        background: #ffffff;
+        background: colors.$white;
         border-radius: 2px;
         transition: transform 0.2s ease, opacity 0.2s ease;
     }
@@ -115,7 +117,7 @@
     }
 
     .mobile-menu-toggle:focus-visible {
-        outline: 2px solid #ffffff;
+        outline: 2px solid colors.$white;
         outline-offset: 2px;
     }
 

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '@env/environment';
 
 export interface ConcernRequest {
     youthId: number;
@@ -68,11 +68,11 @@ export class ConcernService {
         return this.http.put<ConcernResponse>(`${this.apiUrl}/${concernId}`, request);
     }
 
-    deleteConcern(concernId: number): Observable<any> {
+    deleteConcern(concernId: number): Observable<string> {
         return this.http.delete(`${this.apiUrl}/${concernId}`, { responseType: 'text' });
     }
 
-    cancelConcern(concernId: number): Observable<any> {
+    cancelConcern(concernId: number): Observable<string> {
         return this.http.patch(`${this.apiUrl}/${concernId}/cancel`, {}, { responseType: 'text' });
     }
 

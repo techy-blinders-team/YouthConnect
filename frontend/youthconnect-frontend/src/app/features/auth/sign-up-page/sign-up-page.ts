@@ -175,13 +175,6 @@ export class SignUpPage {
     });
 
     if (hasInvalidField) {
-      console.log('Step', this.currentStep, 'has invalid fields');
-      fields.forEach(field => {
-        const control = this.registrationForm.get(field);
-        if (control?.invalid) {
-          console.log(`  - ${field} is invalid:`, control.errors);
-        }
-      });
       return;
     }
 
@@ -318,7 +311,6 @@ export class SignUpPage {
         this.successModalOpen.set(false);
 
         if (res.success) {
-          console.log('Registration successful:', res);
           this.registrationForm.reset();
           this.showPassword = false;
           this.showConfirmPassword = false;

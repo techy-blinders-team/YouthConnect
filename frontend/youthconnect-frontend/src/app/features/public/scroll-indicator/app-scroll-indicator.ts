@@ -19,10 +19,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 })
 export class ScrollIndicatorComponent implements OnInit, OnDestroy {
   hasScrolled = false;
-  private scrollListener: any;
+  private scrollListener = (): void => this.onScroll();
 
   ngOnInit(): void {
-    this.scrollListener = this.onScroll.bind(this);
     window.addEventListener('scroll', this.scrollListener);
   }
 

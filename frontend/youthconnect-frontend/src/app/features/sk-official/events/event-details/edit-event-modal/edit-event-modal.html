@@ -1,0 +1,190 @@
+<div class="modal-overlay">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Edit Event</h2>
+        <p class="modal-subtitle">Update event details</p>
+      </div>
+      <button class="close-btn" (click)="closed.emit()">✕</button>
+    </div>
+
+    <div class="modal-body-wrapper">
+      <div *ngIf="errorMessage" class="modal-alert alert-error">{{ errorMessage }}</div>
+      <form [formGroup]="form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Event Title <span class="required">*</span></label>
+            <input
+              type="text"
+              class="form-input"
+              placeholder="Enter event title"
+              formControlName="eventTitle"
+              maxlength="50"
+            />
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('eventTitle')?.invalid && form.get('eventTitle')?.touched"
+              >
+                <span *ngIf="form.get('eventTitle')?.hasError('required')"
+                  >Event title is required</span
+                >
+                <span *ngIf="form.get('eventTitle')?.hasError('maxlength')"
+                  >Title cannot exceed 50 characters</span
+                >
+              </div>
+              <span
+                class="char-counter"
+                [class.char-limit]="(form.get('eventTitle')?.value?.length || 0) >= 50"
+                >{{ form.get('eventTitle')?.value?.length || 0 }}/50</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Event Description <span class="required">*</span></label>
+            <textarea
+              class="form-textarea"
+              placeholder="Enter event description"
+              rows="4"
+              formControlName="description"
+              maxlength="750"
+            ></textarea>
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('description')?.invalid && form.get('description')?.touched"
+              >
+                <span *ngIf="form.get('description')?.hasError('required')"
+                  >Description is required</span
+                >
+                <span *ngIf="form.get('description')?.hasError('maxlength')"
+                  >Description cannot exceed 750 characters</span
+                >
+              </div>
+              <span
+                class="char-counter"
+                [class.char-limit]="(form.get('description')?.value?.length || 0) >= 750"
+                >{{ form.get('description')?.value?.length || 0 }}/750</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Event Date & Time <span class="required">*</span></label>
+            <input type="datetime-local" class="form-input" formControlName="dateTime" />
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('dateTime')?.invalid && form.get('dateTime')?.touched"
+              >
+                <span>Date and time are required</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Event Location <span class="required">*</span></label>
+            <input
+              type="text"
+              class="form-input"
+              placeholder="Enter event location"
+              formControlName="location"
+              maxlength="50"
+            />
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('location')?.invalid && form.get('location')?.touched"
+              >
+                <span *ngIf="form.get('location')?.hasError('required')">Location is required</span>
+                <span *ngIf="form.get('location')?.hasError('maxlength')"
+                  >Location cannot exceed 50 characters</span
+                >
+              </div>
+              <span
+                class="char-counter"
+                [class.char-limit]="(form.get('location')?.value?.length || 0) >= 50"
+                >{{ form.get('location')?.value?.length || 0 }}/50</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Number of Attendees <span class="required">*</span></label>
+            <input
+              type="number"
+              class="form-input"
+              placeholder="e.g. 50"
+              formControlName="attendeeLimit"
+              min="1"
+              max="1000"
+            />
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('attendeeLimit')?.invalid && form.get('attendeeLimit')?.touched"
+              >
+                <span *ngIf="form.get('attendeeLimit')?.hasError('required')"
+                  >Number of attendees is required</span
+                >
+                <span *ngIf="form.get('attendeeLimit')?.hasError('min')"
+                  >Must be at least 1 (cannot be zero)</span
+                >
+                <span *ngIf="form.get('attendeeLimit')?.hasError('max')"
+                  >Cannot exceed 1,000 attendees</span
+                >
+              </div>
+              <span class="char-counter">max 1,000</span>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" (click)="closed.emit()" [disabled]="isSaving">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn-confirm-edit"
+        (click)="askToConfirm()"
+        [disabled]="form.invalid || isSaving || !hasChanges"
+      >
+        {{ isSaving ? 'Updating...' : 'Update Event' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="pendingRequest">
+  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Confirm Update</h2>
+      </div>
+      <button class="close-btn" (click)="pendingRequest = null">✕</button>
+    </div>
+    <div class="modal-body-wrapper">
+      <div class="modal-body">
+        <p class="confirmation-text">
+          Are you sure you want to update <strong>{{ form.get('eventTitle')?.value }}</strong>?
+        </p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="pendingRequest = null"
+        [disabled]="isSaving"
+      >
+        Cancel
+      </button>
+      <button type="button" class="btn-confirm-edit" (click)="save()" [disabled]="isSaving">
+        {{ isSaving ? 'Updating...' : 'Update' }}
+      </button>
+    </div>
+  </div>
+</div>

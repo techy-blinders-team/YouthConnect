@@ -345,7 +345,7 @@ export class ManageSkOfficials implements OnInit {
     this.skOfficialManagementService.activateSkOfficial(adminId).subscribe({
       next: (updatedOfficial) => {
         this.skOfficials = this.skOfficials.map((item) =>
-          item.adminId === adminId ? { ...item, isActive: updatedOfficial.isActive, active: updatedOfficial.isActive } : item
+          item.adminId === adminId ? { ...item, active: updatedOfficial.active } : item
         );
 
         this.showActivateModal = false;
@@ -396,7 +396,7 @@ export class ManageSkOfficials implements OnInit {
     this.skOfficialManagementService.deactivateSkOfficial(adminId).subscribe({
       next: (updatedOfficial) => {
         this.skOfficials = this.skOfficials.map((item) =>
-          item.adminId === adminId ? { ...item, isActive: updatedOfficial.isActive, active: updatedOfficial.isActive } : item
+          item.adminId === adminId ? { ...item, active: updatedOfficial.active } : item
         );
 
         this.showDeactivateModal = false;

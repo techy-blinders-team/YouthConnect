@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@use 'colors';
 
 :host {
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   display: block;
-  background-color: #f2f2f2;
+  background-color: colors.$gray-125;
   min-height: 100vh;
 }
 
@@ -16,7 +16,7 @@
 
 .update-concern-root {
   min-height: 100vh;
-  background-color: #f2f2f2;
+  background-color: colors.$gray-125;
   padding: 16px 24px 24px;
   overflow-x: hidden;
 }
@@ -40,7 +40,7 @@
   transition: opacity 0.2s ease;
 
   svg {
-    color: #1a1a1a;
+    color: colors.$gray-900;
   }
 
   &:hover {
@@ -52,10 +52,10 @@
 .loading-indicator {
   text-align: center;
   padding: 14px 16px;
-  color: #666;
+  color: colors.$gray-700;
   font-size: 14px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
+  background: colors.$white;
+  border: 1px solid colors.$gray-225;
   border-radius: 10px;
   margin-bottom: 18px;
 }
@@ -141,9 +141,9 @@
   }
 
   &.toast-error {
-    background: #f8d7da;
-    color: #842029;
-    border-left: 4px solid #842029;
+    background: colors.$red-150;
+    color: colors.$red-wine;
+    border-left: 4px solid colors.$red-wine;
   }
 
   &.toast-info {
@@ -153,7 +153,7 @@
   }
 
   &.toast-warning {
-    background: #fff3cd;
+    background: colors.$yellow-100;
     color: #664d03;
     border-left: 4px solid #664d03;
   }
@@ -219,9 +219,9 @@
 
 // LEFT SIDE: Concern Card
 .concern-card {
-  background: #fff;
+  background: colors.$white;
   border-radius: 14px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid colors.$gray-225;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   padding: 22px 24px;
   display: flex;
@@ -235,7 +235,7 @@
   .concern-title {
     font-size: 24px;
     font-weight: 700;
-    color: #1a1a1a;
+    color: colors.$gray-900;
     line-height: 1.2;
     margin-bottom: 18px;
     max-width: 100%;
@@ -274,13 +274,13 @@
       .info-label {
         font-size: 14px;
         font-weight: 600;
-        color: #666;
+        color: colors.$gray-700;
       }
 
       .info-value {
         font-size: 14px;
         font-weight: 500;
-        color: #1a1a1a;
+        color: colors.$gray-900;
         max-width: 100%;
         overflow-wrap: anywhere;
         word-break: break-word;
@@ -290,7 +290,7 @@
 
   .divider {
     height: 1px;
-    background: #e8e8e8;
+    background: colors.$gray-225;
     margin: 30px 0;
   }
 
@@ -302,13 +302,13 @@
     .description-label {
       font-size: 14px;
       font-weight: 600;
-      color: #1a1a1a;
+      color: colors.$gray-900;
       margin-bottom: 10px;
     }
 
     .description-text {
       font-size: 14px;
-      color: #666;
+      color: colors.$gray-700;
       line-height: 1.6;
       max-width: 100%;
       overflow-wrap: anywhere;
@@ -325,9 +325,9 @@
 }
 
 .right-card {
-  background: #fff;
+  background: colors.$white;
   border-radius: 14px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid colors.$gray-225;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   padding: 18px 24px 22px;
   display: flex;
@@ -354,7 +354,7 @@
     .section-title {
       font-size: 20px;
       font-weight: 600;
-      color: #1a1a1a;
+      color: colors.$gray-900;
       line-height: 1.2;
       margin: 0;
     }
@@ -370,30 +370,30 @@
       text-transform: uppercase;
 
       &.status-open {
-        background: #f4be67;
-        color: #1f1f1f;
+        background: colors.$amber;
+        color: colors.$gray-850;
       }
 
       &.status-in-progress {
-        background: #9bc6ff;
-        color: #0f2f67;
+        background: colors.$blue-pale;
+        color: colors.$navy-dark;
       }
 
       &.status-resolved {
-        background: #bfe4c4;
-        color: #1b4f26;
+        background: colors.$green-200;
+        color: colors.$green-deep;
       }
 
       &.status-closed {
-        background: #e2e3e5;
-        color: #41464b;
+        background: colors.$muted-100;
+        color: colors.$muted-600;
       }
     }
   }
 
   .history-divider {
     height: 1px;
-    background: #e0e0e0;
+    background: colors.$gray-275;
     margin-bottom: 20px;
   }
 
@@ -413,7 +413,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #d0d0d0;
+      background: colors.$gray-325;
       border-radius: 10px;
 
       &:hover {
@@ -426,12 +426,12 @@
     .history-empty {
       text-align: center;
       padding: 40px 20px;
-      color: #999;
+      color: colors.$gray-500;
       font-size: 14px;
     }
 
     .history-error {
-      color: #d32f2f;
+      color: colors.$red;
     }
 
     .update-item {
@@ -447,14 +447,14 @@
         margin-left: auto;
         background: #e8f4ff;
         border: 1px solid #cfe5ff;
-        color: #0f2f67;
+        color: colors.$navy-dark;
       }
 
       &.admin-message {
         margin-right: auto;
-        background: #f5f5f5;
-        border: 1px solid #e8e8e8;
-        color: #1a1a1a;
+        background: colors.$gray-100;
+        border: 1px solid colors.$gray-225;
+        color: colors.$gray-900;
       }
 
       &:last-child {
@@ -481,17 +481,17 @@
           letter-spacing: 0.5px;
 
           &.sender-youth {
-            color: #666;
+            color: colors.$gray-700;
           }
 
           &.sender-admin {
-            color: #666;
+            color: colors.$gray-700;
           }
         }
 
         .update-date {
           font-size: 10px;
-          color: #666;
+          color: colors.$gray-700;
           font-weight: 500;
           white-space: nowrap;
           margin-left: 8px;
@@ -518,7 +518,7 @@
 .form-section {
   .form-divider {
     height: 1px;
-    background: #e0e0e0;
+    background: colors.$gray-275;
     margin-bottom: 20px;
   }
 
@@ -537,7 +537,7 @@
       .form-input {
         flex: 1;
         padding: 10px 14px;
-        border: 1px solid #d0d0d0;
+        border: 1px solid colors.$gray-325;
         border-radius: 6px 0 0 6px;
         border-right: none;
         font-size: 14px;
@@ -546,16 +546,16 @@
         transition: border-color 0.2s ease;
 
         &::placeholder {
-          color: #aaa;
+          color: colors.$gray-450;
         }
 
         &:focus {
           outline: none;
-          border-color: #4a90e2;
+          border-color: colors.$blue-light;
         }
 
         &:disabled {
-          background: #f5f5f5;
+          background: colors.$gray-100;
           cursor: not-allowed;
           opacity: 0.6;
         }
@@ -568,7 +568,7 @@
         font-weight: 600;
         cursor: pointer;
         border: none;
-        background: #4caf50;
+        background: colors.$green-material;
         color: white;
         transition: all 0.2s ease;
         font-family: 'Poppins', sans-serif;
@@ -587,7 +587,7 @@
     }
 
     .error-message {
-      color: #d32f2f;
+      color: colors.$red;
       font-size: 12px;
       margin-top: 6px;
     }

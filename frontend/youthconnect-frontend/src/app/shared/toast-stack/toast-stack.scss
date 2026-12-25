@@ -1,0 +1,45 @@
+@use 'colors';
+
+:host {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 14px;
+  border: 1px solid colors.$green-225;
+  border-radius: 10px;
+  background-color: colors.$green-75;
+  color: colors.$green-moss;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: var(--toast-weight, 600);
+  word-break: break-word;
+  animation: toastSlideIn 0.25s ease-out;
+
+  &.error {
+    border-color: colors.$red-200;
+    background-color: colors.$red-75;
+    color: colors.$red-deep;
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}

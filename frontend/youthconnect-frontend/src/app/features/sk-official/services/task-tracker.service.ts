@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TaskRequest, TaskEditRequest, TaskResponse, TaskHyperlinkRequest } from '@core/models/task.model';
 import { TaskStatus } from '@core/models/enums';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '@env/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +28,7 @@ export class TaskTrackerService {
   }
 
   // Delete a task
-  deleteTask(taskId: number): Observable<any> {
+  deleteTask(taskId: number): Observable<string> {
     return this.http.delete(`${this.apiUrl}/${taskId}`, { responseType: 'text' });
   }
 

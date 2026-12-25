@@ -1,5 +1,7 @@
+@use 'colors';
+
 .backup-restore-page {
-	font-family: 'Poppins', 'Trebuchet MS', sans-serif;
+	font-family: 'Trebuchet MS', sans-serif;
 	padding: 10px 14px 24px;
 	background: #ececec;
 	min-height: 100%;
@@ -46,8 +48,8 @@
 }
 
 .action-card, .left-action-card {
-	background: #ffffff;
-	border: 1px solid #cfcfcf;
+	background: colors.$white;
+	border: 1px solid colors.$gray-350;
 	border-radius: 14px;
 	box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
 	overflow: hidden;
@@ -58,16 +60,16 @@
 }
 
 .card-header {
-	background: #0a42aa;
-	color: #ffffff;
+	background: colors.$blue-admin-dark;
+	color: colors.$white;
 	font-size: 30px;
 	font-weight: 600;
 	padding: 6.5px 16px;
 }
 
 .left-card-header {
-	background: #0a42aa;
-	color: #ffffff;
+	background: colors.$blue-admin-dark;
+	color: colors.$white;
 	font-size: 30px;
 	font-weight: 600;
 	padding: 1px 16px;
@@ -130,8 +132,8 @@
 	width: 100%;
 	border: 0;
 	border-radius: 6px;
-	background: #0a42aa;
-	color: #ffffff;
+	background: colors.$blue-admin-dark;
+	color: colors.$white;
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1;
@@ -158,8 +160,8 @@
 	width: 100%;
 	border: 0;
 	border-radius: 6px;
-	background: #0a42aa;
-	color: #ffffff;
+	background: colors.$blue-admin-dark;
+	color: colors.$white;
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 1;
@@ -223,10 +225,10 @@
 
 .confirm-modal {
 	width: min(520px, 100%);
-	background: #ffffff;
+	background: colors.$white;
 	border-radius: 12px;
 	padding: 20px;
-	font-family: 'Poppins', 'Trebuchet MS', sans-serif;
+	font-family: 'Trebuchet MS', sans-serif;
 	box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
 }
 
@@ -262,15 +264,15 @@
 }
 
 .btn-yes {
-	background: #0a42aa;
-	color: #ffffff;
+	background: colors.$blue-admin-dark;
+	color: colors.$white;
     width: 60px;
     height: 25px;
 }
 
 .btn-cancel {
 	background: #d91f26;
-	color: #ffffff;
+	color: colors.$white;
     width: 60px;
     height: 25px;
 }

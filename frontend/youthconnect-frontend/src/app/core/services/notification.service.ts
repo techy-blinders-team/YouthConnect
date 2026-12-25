@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, Subscription, interval, map } from 'rxjs';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '@env/environment';
 import { AuthService } from './auth.service';
 
 export interface NotificationResponse {
@@ -100,14 +100,14 @@ export class NotificationService {
     /**
      * Mark a notification as read
      */
-    markNotificationAsRead(notificationId: number): Observable<any> {
+    markNotificationAsRead(notificationId: number): Observable<unknown> {
         return this.http.put(`${this.apiUrl}/${notificationId}/read`, {});
     }
 
     /**
      * Mark all notifications as read for a user
      */
-    markAllAsRead(userId: number): Observable<any> {
+    markAllAsRead(userId: number): Observable<unknown> {
         return this.http.put(`${this.apiUrl}/user/${userId}/mark-all-read`, {});
     }
 

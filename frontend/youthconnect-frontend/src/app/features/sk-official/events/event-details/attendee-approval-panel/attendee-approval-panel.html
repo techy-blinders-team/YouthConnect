@@ -1,0 +1,194 @@
+<div class="approval-panel-backdrop" *ngIf="isOpen()" (click)="close()"></div>
+
+<aside class="approval-panel" [class.open]="isOpen()" [attr.aria-hidden]="!isOpen()">
+  <div class="approval-panel-header">
+    <div>
+      <h2>Attendee Approval</h2>
+      <p>Review and manage event attendance requests</p>
+    </div>
+    <button class="close-btn" type="button" (click)="close()" aria-label="Close">&times;</button>
+  </div>
+
+  <!-- Filter Chips -->
+  <div class="approval-filter-group">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'pending'"
+      (click)="setFilter('pending')"
+    >
+      Pending
+      <span class="filter-count">{{ counts().pending }}</span>
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'approved'"
+      (click)="setFilter('approved')"
+    >
+      Approved
+      <span class="filter-count">{{ counts().approved }}</span>
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'rejected'"
+      (click)="setFilter('rejected')"
+    >
+      Rejected
+      <span class="filter-count">{{ counts().rejected }}</span>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="approval-search-section">
+    <input
+      type="text"
+      class="approval-search-input"
+      placeholder="Search by name, email, or contact"
+      [ngModel]="search()"
+      (ngModelChange)="setSearch($event)"
+    />
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="error()" class="approval-alert approval-alert-error">{{ error() }}</div>
+  <div *ngIf="message()" class="approval-alert approval-alert-success">{{ message() }}</div>
+
+  <!-- Attendee Cards -->
+  <div class="approval-list" *ngIf="pageAttendees().length > 0; else noApprovalRows">
+    <article class="approval-card" *ngFor="let attendee of pageAttendees()">
+      <div class="approval-card-head">
+        <h3>{{ attendee.name }}</h3>
+        <span class="approval-status" [class]="attendee.approvalStatus"
+          >{{ attendee.approvalStatus | titlecase }}
+        </span>
+      </div>
+
+      <p class="approval-meta">Email: {{ attendee.email }}</p>
+      <p class="approval-meta">Contact: {{ attendee.contactNumber }}</p>
+
+      <div class="approval-actions">
+        <button type="button" class="btn-see-details" (click)="viewDetails.emit(attendee)">
+          See Details
+        </button>
+        <div class="action-buttons-right">
+          <!-- Pending: Approve & Reject -->
+          <ng-container *ngIf="attendee.approvalStatus === 'pending'">
+            <button
+              type="button"
+              class="btn-approve"
+              [disabled]="updating() !== null || locked()"
+              (click)="approve(attendee)"
+            >
+              {{ isApproving(attendee) ? 'Approving...' : 'Approve' }}
+            </button>
+            <button
+              type="button"
+              class="btn-reject"
+              [disabled]="updating() !== null || locked()"
+              (click)="startRejecting(attendee)"
+            >
+              Reject
+            </button>
+          </ng-container>
+          <!-- Approved: can reject -->
+          <ng-container *ngIf="attendee.approvalStatus === 'approved'">
+            <button
+              type="button"
+              class="btn-reject"
+              [disabled]="updating() !== null || locked()"
+              (click)="startRejecting(attendee)"
+            >
+              Reject
+            </button>
+          </ng-container>
+          <!-- Rejected: can approve -->
+          <ng-container *ngIf="attendee.approvalStatus === 'rejected'">
+            <button
+              type="button"
+              class="btn-approve"
+              [disabled]="updating() !== null || locked()"
+              (click)="approve(attendee)"
+            >
+              {{ isApproving(attendee) ? 'Approving...' : 'Approve' }}
+            </button>
+          </ng-container>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Sticky Pagination Footer -->
+  <div class="approval-pagination-footer" *ngIf="shownAttendees().length > pageSize">
+    <app-pagination
+      variant="panel"
+      itemName="attendee request"
+      [totalItems]="shownAttendees().length"
+      [pageSize]="pageSize"
+      [(page)]="page"
+    />
+  </div>
+
+  <ng-template #noApprovalRows>
+    <div class="approval-empty-state">
+      <p>No attendees found for this filter.</p>
+    </div>
+  </ng-template>
+</aside>
+
+<div
+  class="modal-overlay"
+  *ngIf="rejectingAttendee() as attendee"
+  (click)="rejectingAttendee.set(null)"
+>
+  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Reject Attendee</h2>
+        <p class="modal-subtitle">Provide a reason for rejection</p>
+      </div>
+      <button class="close-btn" (click)="rejectingAttendee.set(null)">✕</button>
+    </div>
+
+    <div class="modal-body-wrapper">
+      <div *ngIf="rejectionError()" class="modal-alert alert-error">{{ rejectionError() }}</div>
+
+      <div class="modal-body">
+        <p class="reject-attendee-name"><strong>Attendee:</strong> {{ attendee.name }}</p>
+
+        <div class="form-group">
+          <label class="form-label">Reason for Rejection <span class="required">*</span></label>
+          <textarea
+            class="form-textarea"
+            placeholder="Please provide a clear reason for rejecting this attendee..."
+            rows="4"
+            [(ngModel)]="rejectionReason"
+            maxlength="500"
+            [disabled]="updating() !== null"
+          ></textarea>
+          <div class="char-count">{{ rejectionReason().length }}/500</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="rejectingAttendee.set(null)"
+        [disabled]="updating() !== null"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn-reject-confirm"
+        (click)="confirmRejection(attendee)"
+        [disabled]="!rejectionReason().trim() || updating() !== null"
+      >
+        {{ updating() !== null ? 'Rejecting...' : 'Confirm Rejection' }}
+      </button>
+    </div>
+  </div>
+</div>

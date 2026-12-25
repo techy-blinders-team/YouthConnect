@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, HostListener, inject } from '@angular/core';
+import { environment } from '@env/environment';
 
 interface SystemControlStatusResponse {
   databaseConnected: boolean;
@@ -65,7 +66,7 @@ export class SystemControl {
       return;
     }
 
-    this.http.get<SystemControlStatusResponse>('/api/administrator/system-control/status').subscribe({
+    this.http.get<SystemControlStatusResponse>(`${environment.apiUrl}/api/administrator/system-control/status`).subscribe({
       next: (response) => {
         this.databaseConnected = !!response.databaseConnected;
         this.apiServerRunning = !!response.apiServerRunning;

@@ -1,0 +1,202 @@
+<div class="approval-panel-backdrop" *ngIf="open()" (click)="close()"></div>
+
+<aside class="approval-panel" [class.open]="open()" [attr.aria-hidden]="!open()">
+  <div class="approval-panel-header">
+    <div>
+      <h2>Registration Approval</h2>
+      <p>Review pending registrations and allow login access</p>
+    </div>
+    <button class="close-btn" type="button" (click)="close()" aria-label="Close approval panel">
+      &times;
+    </button>
+  </div>
+
+  <div class="approval-filter-group">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'pending'"
+      (click)="setFilter('pending')"
+    >
+      Pending
+      <span class="filter-count">{{ countOf('pending') }}</span>
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'rejected'"
+      (click)="setFilter('rejected')"
+    >
+      Rejected
+      <span class="filter-count">{{ countOf('rejected') }}</span>
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="filter() === 'deactivated'"
+      (click)="setFilter('deactivated')"
+    >
+      Deactivated
+      <span class="filter-count">{{ countOf('deactivated') }}</span>
+    </button>
+  </div>
+
+  <!-- Search Bar for Approval Panel -->
+  <div class="approval-search-section">
+    <input
+      type="text"
+      class="approval-search-input"
+      placeholder="Search by name, email, or contact"
+      [ngModel]="search()"
+      (ngModelChange)="setSearch($event)"
+    />
+  </div>
+
+  <div *ngIf="error()" class="approval-alert approval-alert-error">
+    {{ error() }}
+  </div>
+
+  <div *ngIf="message()" class="approval-alert approval-alert-success">
+    {{ message() }}
+  </div>
+
+  <div class="approval-list" *ngIf="pageProfiles().length > 0; else noApprovalRows">
+    @for (profile of pageProfiles(); track profile.youthId) {
+      <article class="approval-card">
+        <div class="approval-card-head">
+          <h3>{{ profile.firstName }} {{ profile.lastName }}</h3>
+          <span class="approval-status" [class]="accountState(profile)">
+            {{ accountState(profile) | titlecase }}
+          </span>
+        </div>
+
+        <p class="approval-meta">Email: {{ profile.email || 'No email available' }}</p>
+        <p class="approval-meta">Contact: {{ profile.contactNumber }}</p>
+
+        <div class="approval-actions">
+          <button
+            type="button"
+            class="btn-see-details panel-btn"
+            (click)="detailsProfile.set(profile)"
+          >
+            See Details
+          </button>
+          <div class="action-buttons-right">
+            <!-- Pending: Show Approve & Reject -->
+            <button
+              *ngIf="accountState(profile) === 'pending'"
+              type="button"
+              class="btn-approve panel-btn"
+              [disabled]="updating() !== null"
+              (click)="approve(profile)"
+            >
+              {{ isUpdating(profile, 'approve') ? 'Approving...' : 'Approve' }}
+            </button>
+            <button
+              *ngIf="accountState(profile) === 'pending'"
+              type="button"
+              class="btn-reject panel-btn"
+              [disabled]="updating() !== null"
+              (click)="startRejecting(profile)"
+            >
+              {{ isUpdating(profile, 'reject') ? 'Rejecting...' : 'Reject' }}
+            </button>
+
+            <!-- Deactivated: Show Reactivate -->
+            <button
+              *ngIf="accountState(profile) === 'deactivated'"
+              type="button"
+              class="btn-reactivate-panel panel-btn"
+              [disabled]="updating() !== null"
+              (click)="reactivate(profile)"
+            >
+              {{ isUpdating(profile, 'reactivate') ? 'Reactivating...' : 'Reactivate' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+
+  <ng-template #noApprovalRows>
+    <div class="approval-empty-state">
+      <p>No records found for this filter.</p>
+    </div>
+  </ng-template>
+
+  <!-- Sticky Pagination Footer -->
+  <div class="approval-pagination-footer" *ngIf="shownProfiles().length > pageSize">
+    <app-pagination
+      variant="panel"
+      itemName="youth registration"
+      [totalItems]="shownProfiles().length"
+      [pageSize]="pageSize"
+      [(page)]="page"
+    />
+  </div>
+</aside>
+
+<div class="modal-overlay" *ngIf="rejectingProfile() as profile">
+  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Reject Registration</h2>
+        <p class="modal-subtitle">
+          Provide a reason for rejecting {{ profile.firstName }} {{ profile.lastName }}'s
+          application
+        </p>
+      </div>
+      <button class="close-btn" (click)="rejectingProfile.set(null)">✕</button>
+    </div>
+
+    <div class="modal-body-wrapper">
+      <div *ngIf="error()" class="modal-alert alert-error">
+        {{ error() }}
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="rejectionReason">Rejection Reason <span class="required">*</span></label>
+          <textarea
+            id="rejectionReason"
+            [(ngModel)]="rejectionReason"
+            rows="5"
+            placeholder="Please provide a clear and specific reason for rejection..."
+            class="form-control"
+            [disabled]="updating() !== null"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="rejectingProfile.set(null)"
+        [disabled]="updating() !== null"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="btn-reject"
+        (click)="confirmRejection(profile)"
+        [disabled]="updating() !== null || !rejectionReason().trim()"
+      >
+        {{ updating() !== null ? 'Rejecting...' : 'Confirm Rejection' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if (detailsProfile(); as profile) {
+  <app-profile-details-modal
+    [profile]="profile"
+    [accountActions]="true"
+    [busy]="updating()?.action ?? null"
+    (approve)="approve(profile)"
+    (reject)="rejectFromDetails(profile)"
+    (closed)="detailsProfile.set(null)"
+  />
+}

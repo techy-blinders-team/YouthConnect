@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '@env/environment';
 
 interface CountResponse {
   count: number;
@@ -20,6 +21,7 @@ export interface DashboardStatSummary {
   providedIn: 'root'
 })
 export class AdministratorDashboardService {
+  private readonly apiUrl = `${environment.apiUrl}/api/administrator`;
   constructor(private http: HttpClient) { }
 
   private countByStatus(items: StatusItem[], completedStatuses: string[]): DashboardStatSummary {
@@ -38,19 +40,19 @@ export class AdministratorDashboardService {
 
   getAdministratorCount(): Observable<number> {
     return this.http
-      .get<CountResponse>('/api/administrator/administrators/count')
+      .get<CountResponse>(`${this.apiUrl}/administrators/count`)
       .pipe(map((response) => Number(response?.count ?? 0)));
   }
 
   getSkOfficialCount(): Observable<number> {
     return this.http
-      .get<unknown[]>('/api/administrator/sk-officials')
+      .get<unknown[]>(`${this.apiUrl}/sk-officials`)
       .pipe(map((items) => (Array.isArray(items) ? items.length : 0)));
   }
 
   getYouthMemberCount(): Observable<number> {
     return this.http
-      .get<Array<{ roleId?: number }>>('/api/administrator/users')
+      .get<Array<{ roleId?: number }>>(`${this.apiUrl}/users`)
       .pipe(
         map((items) => {
           if (!Array.isArray(items)) {
@@ -66,19 +68,19 @@ export class AdministratorDashboardService {
 
   getEventStatistics(): Observable<DashboardStatSummary> {
     return this.http
-      .get<StatusItem[]>('/api/administrator/events')
+      .get<StatusItem[]>(`${this.apiUrl}/events`)
       .pipe(map((items) => this.countByStatus(items, ['Completed'])));
   }
 
   getConcernStatistics(): Observable<DashboardStatSummary> {
     return this.http
-      .get<StatusItem[]>('/api/administrator/concerns')
+      .get<StatusItem[]>(`${this.apiUrl}/concerns`)
       .pipe(map((items) => this.countByStatus(items, ['RESOLVED'])));
   }
 
   getTaskStatistics(): Observable<DashboardStatSummary> {
     return this.http
-      .get<StatusItem[]>('/api/administrator/tasks')
+      .get<StatusItem[]>(`${this.apiUrl}/tasks`)
       .pipe(map((items) => this.countByStatus(items, ['COMPLETED'])));
   }
 }

@@ -1,0 +1,45 @@
+@if (totalPages() > 1) {
+<div class="pagination-count">
+  <p>Showing {{ shownItems() }} of {{ totalItems() }} {{ itemName() }}s</p>
+</div>
+
+<div class="pagination">
+  <button type="button" class="pagination-btn" (click)="goTo(1)" [disabled]="currentPage() === 1" title="First Page">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+      <path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6 1.41-1.41zM6 6h2v12H6V6z" />
+    </svg>
+  </button>
+  <button type="button" class="pagination-btn" (click)="goTo(currentPage() - 1)" [disabled]="currentPage() === 1" title="Previous Page">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+      <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+    </svg>
+  </button>
+
+  @if (hasPagesBefore()) {
+  <span class="pagination-ellipsis">...</span>
+  }
+
+  <div class="pagination-numbers">
+    @for (number of pages(); track number) {
+    <button type="button" class="pagination-number" [class.active]="number === currentPage()" (click)="goTo(number)">
+      {{ number }}
+    </button>
+    }
+  </div>
+
+  @if (hasPagesAfter()) {
+  <span class="pagination-ellipsis">...</span>
+  }
+
+  <button type="button" class="pagination-btn" (click)="goTo(currentPage() + 1)" [disabled]="currentPage() === totalPages()" title="Next Page">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+      <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+    </svg>
+  </button>
+  <button type="button" class="pagination-btn" (click)="goTo(totalPages())" [disabled]="currentPage() === totalPages()" title="Last Page">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+      <path d="M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6-1.41 1.41zM18 6h-2v12h2V6z" />
+    </svg>
+  </button>
+</div>
+}

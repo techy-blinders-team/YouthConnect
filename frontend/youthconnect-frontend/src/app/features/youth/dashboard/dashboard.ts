@@ -23,7 +23,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private readonly refreshIntervalMs = 30000;
-  private clockInterval: any;
+  private clockInterval?: ReturnType<typeof setInterval>;
 
   userName = 'John Doe';
   userEmail = 'johndoe@gmail.com';
@@ -218,11 +218,11 @@ export class Dashboard implements OnInit, OnDestroy {
     this.navigateForNotification(notification);
   }
 
-  trackByEventId(index: number, event: EventResponse): any {
+  trackByEventId(index: number, event: EventResponse): number {
     return event.eventId ?? index;
   }
 
-  trackByNotificationId(index: number, notification: NotificationResponse): any {
+  trackByNotificationId(index: number, notification: NotificationResponse): number | undefined {
     return notification.notificationId ?? index;
   }
 

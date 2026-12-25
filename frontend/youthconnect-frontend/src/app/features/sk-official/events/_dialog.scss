@@ -1,0 +1,511 @@
+@use 'colors';
+
+/* Events Pagination Footer */
+
+.description {
+  font-size: 0.95rem;
+  color: #1d1d1d;
+  margin: 0 0 16px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%);
+  mask-image: linear-gradient(to right, black 70%, transparent 100%);
+}
+
+.card-footer {
+  padding: 12px 10px 14px;
+  display: flex;
+  gap: 0;
+}
+
+.status-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: colors.$white;
+  line-height: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.status-btn.ongoing-action {
+  background: linear-gradient(135deg, colors.$blue-admin-hover 0%, #1557cc 100%);
+  box-shadow: 0 4px 12px rgba(13, 67, 170, 0.3);
+}
+
+.status-btn.completed-action {
+  background: linear-gradient(135deg, colors.$green-pine 0%, #0e8a47 100%);
+  box-shadow: 0 4px 12px rgba(11, 109, 56, 0.3);
+}
+
+.status-btn.disabled-completed {
+  background: #d2d2d2cc;
+  color: #585858;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.status-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.status-btn:active:not(:disabled) {
+  transform: translateY(0);
+  transition: all 0.1s ease;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+  overflow: hidden;
+  margin: auto;
+
+  &.modal-small {
+    max-width: 450px;
+    max-height: auto;
+    border-radius: 12px;
+    width: auto;
+    height: auto;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 15px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-content {
+    max-width: 95vw;
+    max-height: 92vh;
+    margin: 0 auto;
+  }
+
+  .modal-content.modal-small {
+    max-width: 90vw;
+    max-height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .modal-content {
+    width: calc(100% - 20px);
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    border-radius: 12px;
+    margin: auto;
+    overflow: visible;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95vw;
+    max-height: auto;
+    border-radius: 12px;
+    width: auto;
+    height: auto;
+  }
+}
+
+.modal-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid colors.$gray-225;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+  background: linear-gradient(to bottom, colors.$white 0%, colors.$gray-50 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: colors.$gray-900;
+  letter-spacing: -0.4px;
+}
+
+.close-btn {
+  background: colors.$gray-100;
+  border: none;
+  font-size: 22px;
+  color: colors.$gray-700;
+  cursor: pointer;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.close-btn:hover {
+  background: colors.$gray-225;
+  color: colors.$gray-800;
+  transform: rotate(90deg);
+}
+
+.modal-body-wrapper {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: colors.$gray-100;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray-400;
+    border-radius: 4px;
+
+    &:hover {
+      background: colors.$gray-475;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-body-wrapper {
+    flex: 0 1 auto;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+}
+
+.modal-body {
+  padding: 20px 28px;
+}
+
+.modal-footer {
+  padding: 18px 28px;
+  border-top: 1px solid colors.$gray-225;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  background: colors.$gray-50;
+  border-radius: 0 0 12px 12px;
+}
+
+.btn-cancel {
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-cancel {
+  background: white;
+  color: colors.$gray-800;
+  border: 1px solid colors.$gray-300;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.btn-cancel:hover {
+  background-color: colors.$gray-100;
+  border-color: colors.$gray-425;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.confirmation-text {
+  font-size: 16px;
+  color: colors.$gray-800;
+  margin: 0 0 12px 0;
+  line-height: 1.6;
+}
+
+/* Alert Styles */
+.alert {
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 400;
+  animation: slideIn 0.3s ease-out;
+}
+
+.alert-error {
+  background-color: colors.$red-150;
+  color: colors.$red-text;
+  border: 1px solid #f5c6cb;
+}
+
+.modal-alert {
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  font-weight: 400;
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Status button variations */
+.status-btn.upcoming {
+  color: #ffa500;
+  border-color: #ffa500;
+}
+
+.status-btn.upcoming:hover {
+  background-color: rgba(255, 165, 0, 0.1);
+}
+
+.status-btn.ongoing {
+  color: colors.$blue;
+  border-color: colors.$blue;
+}
+
+.status-btn.ongoing:hover {
+  background-color: rgba(0, 82, 204, 0.1);
+}
+
+/* RSVP Donut Chart Styles */
+
+/* Ensure attendee details modal appears above event details modal */
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  .card-footer {
+    padding: 10px 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .description {
+    font-size: 0.85rem;
+  }
+
+  .status-btn {
+    font-size: 0.85rem;
+    padding: 9px 10px;
+  }
+
+  .modal-overlay {
+    padding: 8px;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .modal-content {
+    width: calc(100% - 16px);
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    margin: auto;
+    overflow: visible;
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .close-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .modal-body {
+    padding: 14px 18px;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+  }
+
+  .modal-body-wrapper {
+    flex: 0 1 auto;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+
+  .btn-cancel {
+    padding: 10px 20px;
+    font-size: 12px;
+  }
+
+  .confirmation-text {
+    font-size: 15px;
+  }
+
+  .modal-content {
+    max-width: 98%;
+    max-height: 75vh;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}
+
+@media (max-width: 320px) {
+  .description {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .status-btn {
+    font-size: 0.8rem;
+    padding: 8px 10px;
+  }
+
+  .modal-overlay {
+    padding: 6px;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .modal-content {
+    width: calc(100% - 12px);
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+    margin: auto;
+    overflow: visible;
+  }
+
+  .modal-body-wrapper {
+    flex: 0 1 auto;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .close-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .modal-body {
+    padding: 14px 18px;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+  }
+
+  .btn-cancel {
+    padding: 10px 22px;
+    font-size: 12px;
+  }
+
+  .confirmation-text {
+    font-size: 14px;
+  }
+
+  .modal-content {
+    max-width: 98%;
+    max-height: 70vh;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}

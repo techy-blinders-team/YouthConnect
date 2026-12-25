@@ -1,327 +1,177 @@
 <div class="events-root">
-    <div class="notification-stack">
-        <div
-            *ngFor="let notification of notifications"
-            class="toast-notification"
-            [ngClass]="notification.type === 'success' ? 'toast-success' : 'toast-error'">
-            {{ notification.message }}
-        </div>
+  <app-toast-stack />
+
+  <div class="events-container">
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="header-content">
+        <h1>EVENTS</h1>
+      </div>
     </div>
 
-    <div class="events-container">
-        <!-- Header Section -->
-        <div class="header-section">
-            <div class="header-content">
-                <h1>EVENTS</h1>
-            </div>  
-        </div>
-
-        <!-- Success/Error Messages -->
-        <div *ngIf="errorMessage && !isModalOpen" class="alert alert-error">
-            {{ errorMessage }}
-        </div>
-
-        <!-- Search Bar and Add Event Button -->
-        <div class="action-bar">
-            <div class="search-group">
-                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.35-4.35"></path>
-                </svg>
-                <input
-                    type="text"
-                    placeholder="Search event by title, description, or location"
-                    class="search-input"
-                    [(ngModel)]="searchTerm"
-                    (input)="onSearchChange(searchTerm)">
-            </div>
-            <div class="filter-group">
-                <select class="filter-select" [(ngModel)]="selectedStatusFilter"
-                    (ngModelChange)="onStatusFilterChange($event)">
-                    <option *ngFor="let filter of statusFilters" [value]="filter.value">{{ filter.label }}</option>
-                </select>
-            </div>
-            <button class="add-event-btn" (click)="openModal()">+ Add Event</button>
-        </div>
-
-        <!-- Events List -->
-        <div class="events-list">
-            <div *ngIf="isLoading" class="loading-indicator">
-                <p>Loading events...</p>
-            </div>
-            <div *ngIf="!isLoading && filteredEvents.length === 0" class="empty-state">
-                <p>{{ searchTerm || selectedStatusFilter !== 'ALL' ? 'No events match your filters.' : 'No events found.' }}</p>
-            </div>
-            
-            <div *ngFor="let event of paginatedEvents; trackBy: trackByEventId" class="event-card" (click)="viewEvent(event)">
-                <div class="card-header">
-                    <h3 class="event-title-fade">{{ event.title }}</h3>
-                </div>
-                <div class="card-body">
-                    <p class="description">{{ event.description }}</p>
-                    <div class="event-meta">
-                        <div class="meta-item">
-                            <span class="icon"><img src="../../assets/sk-official-events-icons/location.svg" alt="Location" width="16" height="16"></span>
-                            <span class="meta-fade">{{ event.location }}</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="icon"><img src="../../assets/sk-official-events-icons/time.svg" alt="Time" width="16" height="16"></span>
-                            <span>{{ formatDate(event.eventDate) }}</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="icon"><img src="../../assets/sk-official-events-icons/calendar.svg" alt="Joined" width="16" height="16"></span>
-                            <span>{{ event.rsvpCount || 0 }} Joined</span>
-                        </div>
-                        <div class="meta-item status-meta">
-                            <span class="status-label">STATUS:</span>
-                            <span class="status-pill" [ngClass]="(event.status || 'upcoming').toLowerCase()">
-                                {{ event.status || 'Upcoming' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                <!-- <div class="card-footer">
-                    <button
-                        class="status-btn"
-                        [ngClass]="getStatusActionClass(event.status)"
-                        [disabled]="isStatusActionDisabled(event.status)"
-                        (click)="updateEventStatus(event); $event.stopPropagation()">
-                        {{ getStatusActionLabel(event.status) }}
-                    </button>
-                </div> -->
-            </div>
-        </div>
-
-        <!-- Sticky Pagination Footer -->
-        <div class="events-pagination-footer" *ngIf="showEventsPagination">
-            <!-- Event Count Display -->
-            <div class="events-data-count">
-                <p>Showing {{ paginatedEvents.length }} of {{ filteredEvents.length }} 
-                    {{ filteredEvents.length === 1 ? 'event' : 'events' }}</p>
-            </div>
-
-            <!-- Pagination Controls -->
-            <div class="events-pagination">
-                <button class="pagination-btn" (click)="goToEventsPage(1)" [disabled]="eventsCurrentPage === 1" title="First Page">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6 1.41-1.41zM6 6h2v12H6V6z" />
-                    </svg>
-                </button>
-
-                <button class="pagination-btn" (click)="previousEventsPage()" [disabled]="eventsCurrentPage === 1" title="Previous Page">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
-                    </svg>
-                </button>
-
-                <span *ngIf="showEventsLeftEllipsis" class="pagination-ellipsis">...</span>
-
-                <div class="pagination-numbers">
-                    <button *ngFor="let page of eventsVisiblePages"
-                        class="pagination-number"
-                        [class.active]="page === eventsCurrentPage"
-                        (click)="goToEventsPage(page)">
-                        {{ page }}
-                    </button>
-                </div>
-
-                <span *ngIf="showEventsRightEllipsis" class="pagination-ellipsis">...</span>
-
-                <button class="pagination-btn" (click)="nextEventsPage()"
-                    [disabled]="eventsCurrentPage === eventsTotalPages" title="Next Page">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
-                    </svg>
-                </button>
-
-                <button class="pagination-btn" (click)="goToEventsPage(eventsTotalPages)" [disabled]="eventsCurrentPage === eventsTotalPages" title="Last Page">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6-1.41 1.41zM18 6h-2v12h2V6z" />
-                    </svg>
-                </button>
-            </div>
-        </div>
+    <!-- Success/Error Messages -->
+    <div *ngIf="errorMessage && !formTarget()" class="alert alert-error">
+      {{ errorMessage }}
     </div>
 
-    <!-- Create Event Modal -->
-    <div class="modal-overlay" *ngIf="isModalOpen">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">{{ editingEventId ? 'Edit Event' : 'Create New Event' }}</h2>
-                    <p class="modal-subtitle">{{ editingEventId ? 'Update event details' : 'Set up and publish a new event for participants to join' }}</p>
-                </div>
-                <button class="close-btn" (click)="closeModal()">✕</button>
-            </div>
-
-            <div class="modal-body-wrapper">
-                <div class="scroll-indicator scroll-indicator-top"></div>
-                
-                <!-- Modal Error Message -->
-                <div *ngIf="errorMessage" class="modal-alert alert-error">
-                    {{ errorMessage }}
-                </div>
-
-                <form [formGroup]="eventForm">
-                    <div class="modal-body">
-                        <div class="form-group">
-                            <label for="eventTitle" class="form-label">Event Title<span class="required">*</span></label>
-                            <input 
-                                type="text" 
-                                id="eventTitle" 
-                                class="form-input" 
-                                placeholder="Enter event title"
-                                formControlName="eventTitle"
-                                maxlength="50">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="eventForm.get('eventTitle')?.invalid && eventForm.get('eventTitle')?.touched">
-                                    <span *ngIf="eventForm.get('eventTitle')?.hasError('required')">Event title is required</span>
-                                    <span *ngIf="eventForm.get('eventTitle')?.hasError('maxlength')">Title cannot exceed 50 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(eventForm.get('eventTitle')?.value?.length || 0) >= 50">{{ eventForm.get('eventTitle')?.value?.length || 0 }}/50</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="description" class="form-label">Event Description<span class="required">*</span></label>
-                            <textarea 
-                                id="description" 
-                                class="form-textarea" 
-                                placeholder="Enter event description" 
-                                rows="4"
-                                formControlName="description"
-                                maxlength="750"></textarea>
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="eventForm.get('description')?.invalid && eventForm.get('description')?.touched">
-                                    <span *ngIf="eventForm.get('description')?.hasError('required')">Description is required</span>
-                                    <span *ngIf="eventForm.get('description')?.hasError('maxlength')">Description cannot exceed 750 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(eventForm.get('description')?.value?.length || 0) >= 750">{{ eventForm.get('description')?.value?.length || 0 }}/750</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="dateTime" class="form-label">Event Date & Time<span class="required">*</span></label>
-                            <input 
-                                type="datetime-local" 
-                                id="dateTime" 
-                                class="form-input"
-                                formControlName="dateTime">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="eventForm.get('dateTime')?.invalid && eventForm.get('dateTime')?.touched">
-                                    <span>Date and time are required</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="location" class="form-label">Event Location<span class="required">*</span></label>
-                            <input 
-                                type="text" 
-                                id="location" 
-                                class="form-input" 
-                                placeholder="Enter event location"
-                                formControlName="location"
-                                maxlength="50">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="eventForm.get('location')?.invalid && eventForm.get('location')?.touched">
-                                    <span *ngIf="eventForm.get('location')?.hasError('required')">Location is required</span>
-                                    <span *ngIf="eventForm.get('location')?.hasError('maxlength')">Location cannot exceed 50 characters</span>
-                                </div>
-                                <span class="char-counter" [class.char-limit]="(eventForm.get('location')?.value?.length || 0) >= 50">{{ eventForm.get('location')?.value?.length || 0 }}/50</span>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="attendeeLimit" class="form-label">Number of Attendees<span class="required">*</span></label>
-                            <input 
-                                type="number" 
-                                id="attendeeLimit" 
-                                class="form-input no-spinner" 
-                                placeholder="e.g. 50"
-                                formControlName="attendeeLimit"
-                                min="1"
-                                max="1000">
-                            <div class="field-meta">
-                                <div class="form-error" *ngIf="eventForm.get('attendeeLimit')?.invalid && eventForm.get('attendeeLimit')?.touched">
-                                    <span *ngIf="eventForm.get('attendeeLimit')?.hasError('required')">Number of Attendees is required</span>
-                                    <span *ngIf="eventForm.get('attendeeLimit')?.hasError('min')">Must be at least 1 (cannot be zero)</span>
-                                    <span *ngIf="eventForm.get('attendeeLimit')?.hasError('max')">Cannot exceed 1,000 attendees</span>
-                                </div>
-                                <span class="char-counter">max 1,000</span>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="scroll-indicator scroll-indicator-bottom"></div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeModal()" [disabled]="isLoading">Cancel</button>
-                <button type="button" class="btn-create" (click)="submitEvent()" [disabled]="eventForm.invalid || isLoading">
-                    {{ isLoading ? (editingEventId ? 'Updating...' : 'Creating...') : (editingEventId ? 'Update Event' : 'Create Event') }}
-                </button>
-            </div>
-        </div>
+    <!-- Search Bar and Add Event Button -->
+    <div class="action-bar">
+      <div class="search-group">
+        <svg
+          class="search-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input
+          type="text"
+          placeholder="Search event by title, description, or location"
+          class="search-input"
+          [ngModel]="search()"
+          (ngModelChange)="setSearch($event)"
+        />
+      </div>
+      <div class="filter-group">
+        <select
+          class="filter-select"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="setStatusFilter($event)"
+        >
+          <option *ngFor="let filter of statusFilters" [value]="filter.value">
+            {{ filter.label }}
+          </option>
+        </select>
+      </div>
+      <button class="add-event-btn" (click)="formTarget.set('new')">+ Add Event</button>
     </div>
 
-    <!-- Delete Event Confirmation Modal -->
-    <div class="modal-overlay" *ngIf="isDeleteConfirmationModalOpen">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Confirm Delete</h2>
-                </div>
-                <button class="close-btn" (click)="closeDeleteConfirmationModal()">✕</button>
-            </div>
+    <!-- Events List -->
+    <div class="events-list">
+      <div *ngIf="isLoading" class="loading-indicator">
+        <p>Loading events...</p>
+      </div>
+      <div *ngIf="!isLoading && shownEvents().length === 0" class="empty-state">
+        <p>
+          {{
+            search() || statusFilter() !== 'ALL'
+              ? 'No events match your filters.'
+              : 'No events found.'
+          }}
+        </p>
+      </div>
 
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <p class="confirmation-text">
-                        Are you sure you want to permanently delete <strong>{{ pendingDeleteEvent?.title }}</strong>?
-                    </p>
-                </div>
+      @for (event of pageEvents(); track event.eventId) {
+        <div class="event-card" (click)="viewEvent(event)">
+          <div class="card-header">
+            <h3 class="event-title-fade">{{ event.title }}</h3>
+          </div>
+          <div class="card-body">
+            <p class="description">{{ event.description }}</p>
+            <div class="event-meta">
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/sk-official-events-icons/location.svg"
+                    alt="Location"
+                    width="16"
+                    height="16"
+                /></span>
+                <span class="meta-fade">{{ event.location }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/sk-official-events-icons/time.svg"
+                    alt="Time"
+                    width="16"
+                    height="16"
+                /></span>
+                <span>{{ formatDateTime(event.eventDate) }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/sk-official-events-icons/calendar.svg"
+                    alt="Joined"
+                    width="16"
+                    height="16"
+                /></span>
+                <span>{{ event.rsvpCount || 0 }} Joined</span>
+              </div>
+              <div class="meta-item status-meta">
+                <span class="status-label">STATUS:</span>
+                <span class="status-pill" [ngClass]="(event.status || 'upcoming').toLowerCase()">
+                  {{ event.status || 'Upcoming' }}
+                </span>
+              </div>
             </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeDeleteConfirmationModal()" [disabled]="isLoading">
-                    Cancel
-                </button>
-                <button type="button" class="btn-delete" (click)="confirmDeleteSubmission()" [disabled]="isLoading">
-                    {{ isLoading ? 'Deleting...' : 'Delete' }}
-                </button>
-            </div>
+          </div>
         </div>
+      }
     </div>
 
-    <!-- Edit Event Confirmation Modal -->
-    <div class="modal-overlay" *ngIf="isEditConfirmationModalOpen">
-        <div class="modal-content modal-small" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-                <div>
-                    <h2 class="modal-title">Confirm Update</h2>
-                </div>
-                <button class="close-btn" (click)="closeEditConfirmationModal()">✕</button>
-            </div>
-
-            <div class="modal-body-wrapper">
-                <div class="modal-body">
-                    <p class="confirmation-text">
-                        Are you sure you want to update <strong>{{ eventForm.get('eventTitle')?.value }}</strong>?
-                    </p>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-cancel" (click)="closeEditConfirmationModal()" [disabled]="isLoading">
-                    Cancel
-                </button>
-                <button type="button" class="btn-confirm-edit" (click)="confirmEditSubmission()" [disabled]="isLoading">
-                    {{ isLoading ? 'Updating...' : 'Update' }}
-                </button>
-            </div>
-        </div>
+    <!-- Sticky Pagination Footer -->
+    <div class="events-pagination-footer" *ngIf="shownEvents().length > pageSize">
+      <app-pagination
+        itemName="event"
+        [totalItems]="shownEvents().length"
+        [pageSize]="pageSize"
+        [(page)]="page"
+      />
     </div>
+  </div>
 
+  <!-- Delete Event Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="deletingEvent() as event">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Confirm Delete</h2>
+        </div>
+        <button class="close-btn" (click)="deletingEvent.set(null)">✕</button>
+      </div>
+
+      <div class="modal-body-wrapper">
+        <div class="modal-body">
+          <p class="confirmation-text">
+            Are you sure you want to permanently delete <strong>{{ event.title }}</strong>?
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="deletingEvent.set(null)"
+          [disabled]="isDeleting"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-delete"
+          (click)="deleteEvent(event)"
+          [disabled]="isDeleting"
+        >
+          {{ isDeleting ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (formTarget(); as target) {
+    <app-event-form-modal
+      [event]="target === 'new' ? null : target"
+      (saved)="loadEvents()"
+      (closed)="formTarget.set(null)"
+    />
+  }
 </div>

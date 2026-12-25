@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { CivilStatus, Gender, Suffix } from '@core/models/enums';
+import { environment } from '@env/environment';
 
 export type UserApprovalStatus = 'pending' | 'approved' | 'rejected';
 
@@ -104,22 +105,26 @@ export interface UpdateYouthProfilePayload {
   providedIn: 'root'
 })
 export class YouthMemberManagementService {
+  private readonly usersUrl = `${environment.apiUrl}/api/administrator/users`;
+  private readonly profilesUrl = `${environment.apiUrl}/api/administrator/youth-profiles`;
+  private readonly approvalsUrl = `${environment.apiUrl}/api/admin/users`;
+
   constructor(private http: HttpClient) { }
 
   getUsers(): Observable<YouthUserAccount[]> {
-    return this.http.get<YouthUserAccount[]>('/api/administrator/users');
+    return this.http.get<YouthUserAccount[]>(this.usersUrl);
   }
 
   getYouthProfiles(): Observable<YouthProfileAccount[]> {
-    return this.http.get<YouthProfileAccount[]>('/api/administrator/youth-profiles');
+    return this.http.get<YouthProfileAccount[]>(this.profilesUrl);
   }
 
   getYouthProfileById(youthId: number): Observable<YouthProfileAccount> {
-    return this.http.get<YouthProfileAccount>(`/api/youth/profile/${youthId}`);
+    return this.http.get<YouthProfileAccount>(`${environment.apiUrl}/api/youth/profile/${youthId}`);
   }
 
   updateUser(userId: number, payload: UpdateYouthUserPayload): Observable<YouthUserAccount> {
-    return this.http.put<YouthUserAccount>(`/api/administrator/users/${userId}`, {
+    return this.http.put<YouthUserAccount>(`${this.usersUrl}/${userId}`, {
       email: payload.email,
       roleId: payload.roleId,
       active: payload.active,
@@ -129,34 +134,34 @@ export class YouthMemberManagementService {
 
   approveUser(userId: number, adminId?: number): Observable<YouthUserAccount> {
     const body = adminId ? { adminId } : {};
-    return this.http.post<YouthUserAccount>(`/api/admin/users/${userId}/approve`, body);
+    return this.http.post<YouthUserAccount>(`${this.approvalsUrl}/${userId}/approve`, body);
   }
 
   deactivateUser(userId: number): Observable<YouthUserAccount> {
-    return this.http.put<YouthUserAccount>(`/api/administrator/users/${userId}/deactivate`, {});
+    return this.http.put<YouthUserAccount>(`${this.usersUrl}/${userId}/deactivate`, {});
   }
 
   reactivateUser(userId: number): Observable<YouthUserAccount> {
-    return this.http.put<YouthUserAccount>(`/api/administrator/users/${userId}/reactivate`, {});
+    return this.http.put<YouthUserAccount>(`${this.usersUrl}/${userId}/reactivate`, {});
   }
 
   rejectUser(userId: number, reason: string): Observable<YouthUserAccount> {
-    return this.http.post<YouthUserAccount>(`/api/admin/users/${userId}/reject`, { reason });
+    return this.http.post<YouthUserAccount>(`${this.approvalsUrl}/${userId}/reject`, { reason });
   }
 
   deleteUser(userId: number): Observable<{ message: string } | string> {
-    return this.http.delete<{ message: string } | string>(`/api/administrator/users/${userId}`);
+    return this.http.delete<{ message: string } | string>(`${this.usersUrl}/${userId}`);
   }
 
   updateYouthProfile(youthId: number, payload: UpdateYouthProfilePayload): Observable<YouthProfileAccount> {
-    return this.http.put<YouthProfileAccount>(`/api/administrator/youth-profiles/${youthId}`, payload);
+    return this.http.put<YouthProfileAccount>(`${this.profilesUrl}/${youthId}`, payload);
   }
 
   deactivateYouthProfile(youthId: number): Observable<YouthUserAccount> {
-    return this.http.put<YouthUserAccount>(`/api/administrator/youth-profiles/${youthId}/deactivate`, {});
+    return this.http.put<YouthUserAccount>(`${this.profilesUrl}/${youthId}/deactivate`, {});
   }
 
-  deleteYouthProfile(youthId: number): Observable<{ message: string } | string> {
-    return this.http.delete<{ message: string } | string>(`/api/administrator/youth-profiles/${youthId}`);
+  deleteYouthProfile(youthId: number): Observable<string> {
+    return this.http.delete(`${this.profilesUrl}/${youthId}`, { responseType: 'text' });
   }
 }

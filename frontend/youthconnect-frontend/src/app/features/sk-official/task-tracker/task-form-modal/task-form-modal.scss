@@ -1,0 +1,256 @@
+@use 'colors';
+@use '../dialog';
+
+:host {
+  display: contents;
+}
+
+/* Modal Styles */
+
+.modal-body-wrapper:not(:hover) .scroll-indicator {
+  opacity: 0 !important;
+}
+
+.modal-body-wrapper.can-scroll-up .scroll-indicator-top,
+.modal-body-wrapper.can-scroll-down .scroll-indicator-bottom {
+  opacity: 1;
+}
+
+.modal-subtitle {
+  font-size: 13px;
+  color: colors.$gray-700;
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: colors.$gray-800;
+  margin-bottom: 8px;
+}
+
+.form-input,
+.form-textarea,
+select.form-input {
+  padding: 12px 14px;
+  border: 1px solid colors.$gray-300;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  background: white;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: colors.$gray-800;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: colors.$gray-450;
+}
+
+.select-placeholder {
+  color: colors.$gray-450;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+select.form-input:focus {
+  outline: none;
+  border-color: colors.$blue;
+  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+select.form-input {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23333' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+
+  option {
+    color: colors.$gray-800;
+  }
+
+  option:disabled {
+    color: colors.$gray-450;
+  }
+}
+
+.btn-create,
+.btn-confirm-edit {
+  padding: 11px 28px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-create {
+  background-color: colors.$green;
+  color: white;
+}
+
+.btn-create:hover {
+  background-color: colors.$green-dark;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 166, 81, 0.3);
+}
+
+.btn-confirm-edit {
+  background-color: colors.$blue;
+  color: white;
+}
+
+.btn-confirm-edit:hover {
+  background-color: colors.$blue-active;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 82, 204, 0.3);
+}
+
+.btn-create:disabled,
+.btn-confirm-edit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-create:disabled:hover {
+  background-color: colors.$green;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-confirm-edit:disabled:hover {
+  background-color: colors.$blue;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Error Styles */
+.form-error {
+  color: colors.$red;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* field-meta: error left, counter absolutely pinned right */
+.field-meta {
+  position: relative;
+  min-height: 18px;
+  margin-top: 4px;
+
+  .form-error {
+    margin-top: 0;
+    padding-right: 52px;
+  }
+}
+
+.char-counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 11px;
+  color: colors.$gray-500;
+  font-weight: 400;
+  white-space: nowrap;
+  line-height: 1.4;
+  margin-right: 10px;
+
+  &.char-limit {
+    color: colors.$red;
+    font-weight: 600;
+  }
+}
+
+.form-input.ng-invalid.ng-touched,
+.form-textarea.ng-invalid.ng-touched,
+select.form-input.ng-invalid.ng-touched {
+  border-color: colors.$red;
+  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.1);
+}
+
+/* Mobile Responsive Styles */
+
+@media (max-width: 480px) {
+  // Mobile table responsive fixes for smaller screens
+
+  .modal-subtitle {
+    font-size: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    font-size: 13px;
+  }
+
+  .form-input,
+  .form-textarea,
+  select.form-input {
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+
+  .btn-create,
+  .btn-confirm-edit {
+    padding: 10px 24px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 320px) {
+  // Mobile table responsive fixes for very small screens
+
+  .modal-subtitle {
+    font-size: 11px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    font-size: 12px;
+  }
+
+  .form-input,
+  .form-textarea,
+  select.form-input {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .form-textarea {
+    min-height: 100px;
+  }
+
+  .btn-create,
+  .btn-confirm-edit {
+    padding: 9px 20px;
+    font-size: 12px;
+  }
+}
+
+/* Responsive pagination */

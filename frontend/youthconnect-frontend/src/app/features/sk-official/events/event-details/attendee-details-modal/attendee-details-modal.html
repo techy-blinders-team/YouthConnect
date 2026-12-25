@@ -1,0 +1,69 @@
+<div class="modal-overlay">
+  <div class="modal-content modal-attendee-details" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Attendee Details</h2>
+        <p class="modal-subtitle">Complete attendee information overview</p>
+      </div>
+      <div class="modal-header-actions">
+        <span class="approval-status modal-status-badge" [class]="statusLabel()">{{
+          statusLabel() | uppercase
+        }}</span>
+        <button class="close-btn" (click)="closed.emit()">✕</button>
+      </div>
+    </div>
+
+    <div class="modal-body-wrapper">
+      <div class="modal-body">
+        <div class="details-section">
+          <h3 class="section-title">Personal Information</h3>
+          <div class="details-grid">
+            <div class="detail-item full-width">
+              <span class="detail-label">Full Name:</span>
+              <span class="detail-value detail-value-bold">
+                {{ profile().firstName }}
+                {{ profile().middleName || '' }}
+                {{ profile().lastName }}
+                {{ profile().suffix || '' }}
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Gender:</span>
+              <span class="detail-value">{{ profile().gender }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Birthday:</span>
+              <span class="detail-value">{{ formatLongDate(profile().birthday) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Age:</span>
+              <span class="detail-value">{{ ageOf(profile().birthday) }} years old</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Civil Status:</span>
+              <span class="detail-value">{{ profile().civilStatus }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-section">
+          <h3 class="section-title">Contact Information</h3>
+          <div class="details-grid">
+            <div class="detail-item">
+              <span class="detail-label">Email:</span>
+              <span class="detail-value">{{ profile().email || 'N/A' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Contact Number:</span>
+              <span class="detail-value">{{ profile().contactNumber }}</span>
+            </div>
+            <div class="detail-item full-width">
+              <span class="detail-label">Complete Address:</span>
+              <span class="detail-value">{{ profile().completeAddress || 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
