@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, signal, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { AuthService } from './core/services/auth.service';
-import { NotificationService } from './core/services/notification.service';
+import { NotificationService } from '@core/services/notification.service';
+import { SessionService } from '@core/services/session.service';
 
 @Component({
   selector: 'app-root',
@@ -13,12 +13,12 @@ import { NotificationService } from './core/services/notification.service';
 })
 export class App implements OnInit, OnDestroy {
   title = signal('youthconnect-frontend');
-  private authService = inject(AuthService);
+  private session = inject(SessionService);
   private notificationService = inject(NotificationService);
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.authService.getCurrentUser$()
+    this.session.youth$
       .pipe(takeUntil(this.destroy$))
       .subscribe(user => {
         if (user?.userId) {
