@@ -1,11 +1,15 @@
 package com.youthconnect.youthconnect_id.security;
 
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.crypto.Mac;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -19,6 +23,7 @@ import jakarta.annotation.PostConstruct;
 public class JwtUtil {
 
     private static final int MIN_SECRET_BYTES = 32;
+    private static final String PASSWORD_MARK = "passwordMark";
 
     @Value("${jwt.secret}")
     private String secret;
@@ -37,10 +42,11 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String email, int userId, int roleId) {
+    public String generateToken(String email, int userId, int roleId, String passwordHash) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
         claims.put("roleId", roleId);
+        claims.put(PASSWORD_MARK, passwordMark(passwordHash));
         
         return Jwts.builder()
                 .claims(claims)
@@ -71,6 +77,23 @@ public class JwtUtil {
     public Integer extractRoleId(String token) {
         Object roleId = extractClaims(token).get("roleId");
         return roleId != null ? ((Number) roleId).intValue() : null;
+    }
+
+    /** False when the password was changed after this token was made. */
+    public boolean matchesPassword(String token, String passwordHash) {
+        return passwordMark(passwordHash).equals(extractClaims(token).get(PASSWORD_MARK));
+    }
+
+    /** Anyone can read a token, so it holds this one-way mark and never the password hash itself. */
+    private String passwordMark(String passwordHash) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] mark = mac.doFinal((PASSWORD_MARK + ":" + passwordHash).getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(mark);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Could not create a login token", e);
+        }
     }
 
     public boolean isTokenExpired(String token) {

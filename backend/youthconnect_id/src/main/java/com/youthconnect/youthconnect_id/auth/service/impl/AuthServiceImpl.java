@@ -170,7 +170,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // Generate JWT token
-        String token = jwtUtil.generateToken(user.getEmail(), user.getUserId(), user.getRoleId());
+        String token = jwtUtil.generateToken(user.getEmail(), user.getUserId(), user.getRoleId(),
+                user.getPasswordHash());
 
         // Build response
         LoginResponse response = new LoginResponse(true, "Login successful");

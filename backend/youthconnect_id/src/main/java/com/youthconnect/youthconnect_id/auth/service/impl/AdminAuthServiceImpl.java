@@ -53,7 +53,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         String token = jwtUtil.generateToken(
             official.getEmail(),
             official.getAdminId(),
-            official.getRole().getRoleId()
+            official.getRole().getRoleId(),
+            official.getPasswordHash()
         );
 
         SkOfficialLoginResponse response = new SkOfficialLoginResponse(true, "Login successful");
@@ -88,7 +89,8 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         String token = jwtUtil.generateToken(
             admin.getEmail(),
             admin.getAdministratorId(),
-            3 
+            3,
+            admin.getPasswordHash()
         );
 
         AdminLoginResponse response = new AdminLoginResponse(true, "Login successful");
