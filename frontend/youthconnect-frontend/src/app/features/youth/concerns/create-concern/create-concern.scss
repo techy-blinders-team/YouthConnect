@@ -1,7 +1,5 @@
 @use 'colors';
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-
 html,
 body,
 :host,
@@ -103,7 +101,7 @@ body,
       font-size: 13px;
       color: colors.$gray-600;
       margin: 5px 0 0 0;
-      font-weight: 500;
+      font-weight: 400;
     }
   }
 }
@@ -197,7 +195,7 @@ body,
   border-radius: 999px;
   font-size: 14px;
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
-  font-weight: 500;
+  font-weight: 400;
   background-color: colors.$white;
   color: colors.$gray-800;
   cursor: pointer;
@@ -461,7 +459,7 @@ body,
   gap: 8px;
   font-size: 0.85rem;
   color: colors.$gray-950;
-  font-weight: 500;
+  font-weight: 400;
 
   &.status-meta {
     margin-top: 4px;
@@ -568,7 +566,7 @@ body,
     margin: 0;
     font-size: 14px;
     color: colors.$slate-500;
-    font-weight: 500;
+    font-weight: 400;
   }
 }
 
@@ -627,7 +625,7 @@ body,
   cursor: pointer;
   transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: colors.$slate-600;
   will-change: transform, box-shadow;
 
@@ -932,7 +930,7 @@ body,
 .char-counter {
   font-size: 11px;
   color: colors.$gray-500;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   flex-shrink: 0;
   margin-left: auto;
@@ -947,7 +945,7 @@ body,
 .form-error {
   color: colors.$red;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -961,7 +959,7 @@ body,
   border-radius: 4px;
   margin: 0 28px 15px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   animation: slideIn 0.3s ease-out;
 }
 

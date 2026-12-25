@@ -1,7 +1,5 @@
 @use 'colors';
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-
 // ─── Host element participates in the flex layout ────────────────────────────
 :host {
     display: block;
@@ -183,7 +181,7 @@
     color: colors.$white;
     text-decoration: none;
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 400;
     padding: 0 40px;
     width: 100%;
     border: none;

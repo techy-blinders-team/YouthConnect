@@ -1,7 +1,5 @@
 @use 'colors';
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-
 html,
 body,
 :host,
@@ -92,7 +90,7 @@ body,
       font-size: 13px;
       color: colors.$gray-600;
       margin: 5px 0 0 0;
-      font-weight: 500;
+      font-weight: 400;
     }
   }
 }

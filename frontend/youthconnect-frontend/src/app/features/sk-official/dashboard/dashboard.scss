@@ -1,7 +1,5 @@
 @use 'colors';
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-
 html, body, :host, .dashboard-container {
   font-family: 'Poppins', Arial, Helvetica, sans-serif !important;
 }
@@ -294,8 +292,6 @@ html, body, :host, .dashboard-container {
   flex-direction: column;
   justify-content: center;
 }
-
-
 
 .item-card:hover {
   background: colors.$gray-75;

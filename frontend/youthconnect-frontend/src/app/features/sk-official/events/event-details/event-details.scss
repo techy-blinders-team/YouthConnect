@@ -1,7 +1,5 @@
 @use 'colors';
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
-
 :host {
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   display: block;
@@ -358,7 +356,7 @@
 
 .chart-center-text .label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   color: colors.$gray-700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -446,7 +444,7 @@
 
 .legend-label {
   color: colors.$gray-700;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .attendees-section {
@@ -727,7 +725,7 @@
 .detail-value {
   font-size: 14px;
   color: colors.$gray-900;
-  font-weight: 500;
+  font-weight: 400;
   word-break: break-word;
 }
 
@@ -859,7 +857,7 @@
 
   .chip-label {
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   &.approved-chip {
@@ -1057,7 +1055,7 @@
     margin: 0;
     font-size: 13px;
     color: colors.$slate-500;
-    font-weight: 500;
+    font-weight: 400;
   }
 }
 
@@ -1282,7 +1280,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   color: colors.$slate-600;
 
@@ -1441,14 +1439,14 @@
   right: 0;
   font-size: 11px;
   color: colors.$gray-500;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   line-height: 1.4;
   margin-right: 10px;
 
   &.char-limit {
     color: colors.$gray-500;
-    font-weight: 500;
+    font-weight: 400;
   }
 }
 
@@ -1982,7 +1980,6 @@
     color: colors.$red-strong;
   }
 }
-
 
 // ─── Rejection Modal Styles ───────────────────────────────────────────────
 
