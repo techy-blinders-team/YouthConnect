@@ -102,7 +102,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
               if (found) {
                 // Immediately open the details modal for this concern
                 this.openConcernDetails(found);
-                console.log(`Auto-opened concern with ID ${cId}`);
                 return true;
               }
             }
@@ -113,8 +112,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
           const attemptOpen = (retries = 0) => {
             if (!autoOpenConcern() && retries < 15) {
               setTimeout(() => attemptOpen(retries + 1), 100);
-            } else if (retries >= 15) {
-              console.warn(`Could not find concern with ID ${cId} to auto-open`);
             }
           };
           attemptOpen();
@@ -412,8 +409,7 @@ export class CreateConcern implements OnInit, AfterViewInit {
         };
 
         this.concernService.editConcern(this.editingConcernId, updateRequest).subscribe({
-          next: (response) => {
-            console.log('Concern updated:', response);
+          next: () => {
             this.loadConcerns();
             this.closeModal();
             this.showSuccessToast('Concern updated successfully!');
@@ -435,8 +431,7 @@ export class CreateConcern implements OnInit, AfterViewInit {
         };
 
         this.concernService.submitConcern(createRequest).subscribe({
-          next: (response) => {
-            console.log('Concern created:', response);
+          next: () => {
             this.loadConcerns();
             this.closeModal();
             this.showSuccessToast('Concern created successfully!');
@@ -463,7 +458,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
     });
     this.showModal = true;
     this.errorMessage = '';
-    console.log('Editing concern:', concern);
     setTimeout(() => this.setupScrollIndicators(), 100);
   }
 
@@ -477,7 +471,6 @@ export class CreateConcern implements OnInit, AfterViewInit {
       this.isLoading = true;
       this.concernService.deleteConcern(this.concernToDelete.concernId).subscribe({
         next: () => {
-          console.log('Concern deleted:', this.concernToDelete);
           this.loadConcerns();
           this.notificationService.refreshUnreadCount();
           this.cancelDelete();

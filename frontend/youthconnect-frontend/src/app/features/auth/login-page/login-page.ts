@@ -71,7 +71,6 @@ export class LoginPage {
         this.isLoading.set(false);
 
         if (res.success) {
-          console.log('Login successful');
           this.successModalOpen.set(true);
           this.loginForm.reset();
 

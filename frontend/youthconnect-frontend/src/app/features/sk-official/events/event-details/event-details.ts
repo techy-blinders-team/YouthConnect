@@ -1019,7 +1019,6 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
     // Prevent double submission
     if (this.updatingAttendanceId !== null) {
-      console.log('Already processing a request, ignoring duplicate click');
       return;
     }
 
@@ -1074,7 +1073,6 @@ export class EventDetailsPage implements OnInit, OnDestroy {
 
     // Prevent double submission
     if (this.updatingAttendanceId !== null) {
-      console.log('Already processing a request, ignoring duplicate click');
       return;
     }
 

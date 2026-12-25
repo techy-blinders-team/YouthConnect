@@ -447,7 +447,6 @@ export class EventsComponent implements OnInit, OnDestroy {
         attendeeLimit: formValue.attendeeLimit ? Number(formValue.attendeeLimit) : null
       };
 
-      console.log('Prepared edit payload:', this.pendingEditPayload);
 
       this.isEditConfirmationModalOpen = true;
     } else {
@@ -496,7 +495,6 @@ export class EventsComponent implements OnInit, OnDestroy {
       status: this.editingEvent?.status || 'Upcoming'
     };
 
-    console.log('Saving edited event:', { eventId: this.editingEventId, request });
 
     this.isLoading = true;
     this.eventService.editEvent(this.editingEventId, request).subscribe({
@@ -660,10 +658,6 @@ export class EventsComponent implements OnInit, OnDestroy {
 
     this.isLoading = true;
 
-    console.log('Sending edit request:', {
-      eventId: this.editingEventId,
-      payload: this.pendingEditPayload
-    });
 
     this.eventService.editEvent(this.editingEventId, this.pendingEditPayload).subscribe({
       next: () => {
