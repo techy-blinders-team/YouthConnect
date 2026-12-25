@@ -1,7 +1,10 @@
 package com.youthconnect.youthconnect_id.system.service.impl;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
@@ -14,9 +17,6 @@ import java.util.Optional;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.support.EncodedResource;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +26,8 @@ import com.youthconnect.youthconnect_id.system.service.DatabaseBackupService;
 
 @Service
 public class DatabaseBackupServiceImpl implements DatabaseBackupService {
+
+    private static final int ROWS_PER_INSERT = 100;
 
     @Value("${spring.datasource.url}")
     private String datasourceUrl;
@@ -44,7 +46,7 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
 
     @Override
     public byte[] generateBackup() throws Exception {
-        String dbName = datasourceUrl.substring(datasourceUrl.lastIndexOf("/") + 1).split("\\?")[0];
+        String dbName = getDatabaseName();
         StringBuilder dump = new StringBuilder(1024 * 128);
 
         dump.append("-- YouthConnect SQL Backup\n");
@@ -79,20 +81,47 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
     }
 
     @Override
-    public void restoreBackup(byte[] sqlBackupData) throws Exception {
-        if (sqlBackupData == null || sqlBackupData.length == 0) {
-            throw new IllegalArgumentException("Backup file is empty.");
-        }
-
-        String dbName = datasourceUrl.substring(datasourceUrl.lastIndexOf("/") + 1).split("\\?")[0];
-
+    public synchronized void restoreBackup(byte[] sqlBackupData) throws Exception {
+        BackupScript backup = BackupScript.parse(sqlBackupData);
         try (Connection connection = dataSource.getConnection()) {
-            clearExistingTables(connection, dbName);
-            EncodedResource sqlResource = new EncodedResource(new ByteArrayResource(sqlBackupData), StandardCharsets.UTF_8);
-            ScriptUtils.executeSqlScript(connection, sqlResource);
-        } catch (Exception ex) {
-            throw new RuntimeException("Database restore failed: " + ex.getMessage(), ex);
+            backup.requireTables(getTableNames(connection, getDatabaseName()));
         }
+
+        // Kept on disk as well, in case the app stops halfway
+        byte[] currentData = generateBackup();
+        Path safetyCopy = Files.createTempFile("youthconnectdb_before_restore_", ".sql");
+        Files.write(safetyCopy, currentData);
+
+        try {
+            replaceDatabase(backup);
+        } catch (Exception restoreError) {
+            try {
+                replaceDatabase(BackupScript.parse(currentData));
+            } catch (Exception undoError) {
+                undoError.addSuppressed(restoreError);
+                throw new IllegalStateException("The restore failed and the old data could not be put back. "
+                        + "A copy of it is on the server: " + safetyCopy, undoError);
+            }
+            Files.delete(safetyCopy);
+            throw new IllegalStateException("Nothing was changed. " + restoreError.getMessage(), restoreError);
+        }
+        Files.delete(safetyCopy);
+    }
+
+    private void replaceDatabase(BackupScript backup) throws Exception {
+        // Not from the pool, because a backup changes the settings of its connection
+        try (Connection connection = DriverManager.getConnection(datasourceUrl, dbUsername, dbPassword)) {
+            clearExistingTables(connection, getDatabaseName());
+            try (Statement statement = connection.createStatement()) {
+                for (String sql : backup.statements()) {
+                    statement.execute(sql);
+                }
+            }
+        }
+    }
+
+    private String getDatabaseName() {
+        return datasourceUrl.substring(datasourceUrl.lastIndexOf("/") + 1).split("\\?")[0];
     }
 
     @Override
@@ -157,16 +186,20 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
         try (ResultSet resultSet = statement.executeQuery("SELECT * FROM `" + tableName + "`")) {
             ResultSetMetaData metadata = resultSet.getMetaData();
             int columnCount = metadata.getColumnCount();
-            boolean hasRows = false;
+            int rowCount = 0;
 
             while (resultSet.next()) {
-                if (!hasRows) {
+                if (rowCount == 0) {
                     dump.append("-- Dumping data for table `").append(tableName).append("`\n");
+                }
+                // Short statements, because the database refuses very long ones
+                if (rowCount % ROWS_PER_INSERT == 0) {
+                    dump.append(rowCount == 0 ? "" : ";\n");
                     dump.append("INSERT INTO `").append(tableName).append("` VALUES\n");
-                    hasRows = true;
                 } else {
                     dump.append(",\n");
                 }
+                rowCount++;
 
                 dump.append("(");
                 for (int columnIndex = 1; columnIndex <= columnCount; columnIndex++) {
@@ -179,7 +212,7 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
                 dump.append(")");
             }
 
-            if (hasRows) {
+            if (rowCount > 0) {
                 dump.append(";\n");
             }
         }
