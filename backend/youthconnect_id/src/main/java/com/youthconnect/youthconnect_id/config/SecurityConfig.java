@@ -69,11 +69,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/events/**").authenticated()
                 .requestMatchers("/api/notifications/**").authenticated()
                 
-                // Test endpoints - REMOVE IN PRODUCTION
-                .requestMatchers("/api/test/**").permitAll()
-                .requestMatchers("/api/email-test/**").permitAll()
-                .requestMatchers("/api/debug/**").permitAll()
-                
                 // All other requests
                 .anyRequest().authenticated()
             )
