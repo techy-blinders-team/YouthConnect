@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { environment } from '@env/environment';
 
 export interface AdminLoginRequest {
   email: string;
@@ -35,7 +36,7 @@ export class AdminAuthService {
       email: email,
       password: password
     };
-    return this.http.post<AdminLoginResponse>('/api/admin/auth/administrator/login', request);
+    return this.http.post<AdminLoginResponse>(`${environment.apiUrl}/api/admin/auth/administrator/login`, request);
   }
 }
 

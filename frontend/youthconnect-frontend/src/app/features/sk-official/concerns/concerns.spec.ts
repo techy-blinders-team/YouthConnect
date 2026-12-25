@@ -95,8 +95,8 @@ describe('Concerns', () => {
 
     component.ngOnInit();
     
-    // Mock the SK Officials request (uses relative URL)
-    const skOfficialsReq = httpMock.expectOne('/api/administrator/sk-officials');
+    // Mock the SK Officials request
+    const skOfficialsReq = httpMock.expectOne(`${environment.apiUrl}/api/administrator/sk-officials`);
     expect(skOfficialsReq.request.method).toBe('GET');
     skOfficialsReq.flush(mockSkOfficials);
 

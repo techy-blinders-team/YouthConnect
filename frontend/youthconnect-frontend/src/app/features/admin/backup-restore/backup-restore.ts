@@ -1,5 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { environment } from '@env/environment';
 
 @Component({
   selector: 'app-backup-restore',
@@ -8,6 +9,7 @@ import { Component, ElementRef, ViewChild, inject } from '@angular/core';
   styleUrl: './backup-restore.scss',
 })
 export class BackupRestore {
+  private readonly apiUrl = `${environment.apiUrl}/api/administrator/backup`;
   private http = inject(HttpClient);
 
   @ViewChild('restoreFileInput') restoreFileInput?: ElementRef<HTMLInputElement>;
@@ -27,7 +29,7 @@ export class BackupRestore {
     this.clearMessages();
 
     this.http
-      .get('/api/administrator/backup', { observe: 'response', responseType: 'blob' })
+      .get(this.apiUrl, { observe: 'response', responseType: 'blob' })
       .subscribe({
         next: (response) => {
           const filename = this.extractFilename(response) || 'youthconnect_backup.sql';
@@ -85,7 +87,7 @@ export class BackupRestore {
     const formData = new FormData();
     formData.append('file', selectedFile);
 
-    this.http.post('/api/administrator/backup/restore', formData, { responseType: 'text' }).subscribe({
+    this.http.post(`${this.apiUrl}/restore`, formData, { responseType: 'text' }).subscribe({
       next: (message) => {
         this.successMessage = message || 'Database restored successfully.';
         this.isRestoring = false;
