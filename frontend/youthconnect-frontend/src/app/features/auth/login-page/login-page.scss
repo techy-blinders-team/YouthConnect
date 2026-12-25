@@ -122,18 +122,7 @@ html, body {
 }
 
 .login-form {
-  animation: fadeIn 0.3s ease-in;
-
-  .error-message {
-    background-color: colors.$red-50;
-    color: colors.$red;
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 13px;
-    border-left: 4px solid colors.$red;
-    font-family: 'Poppins', sans-serif;
-  }
+  animation: fadeIn 0.3s ease-in
 }
 
 @keyframes fadeIn {
@@ -361,15 +350,6 @@ html, body {
     font-size: 16px;
   }
 
-  .tab-buttons {
-    margin-bottom: 25px;
-
-    .tab-btn {
-      padding: 10px 16px;
-      font-size: 13px;
-    }
-  }
-
   .form-group {
     margin-bottom: 18px;
 
@@ -388,78 +368,6 @@ html, body {
     padding: 12px 15px;
     font-size: 14px;
   }
-}
-
-.error-message {
-    margin-top: $spacing-md;
-    margin-bottom: $spacing-sm;
-    padding: $spacing-md;
-    font-family: $font-primary;
-    border-radius: 8px;
-    font-size: 12px;
-    text-align: center;
-    min-height: 20px;
-    position: static;
-    background-color: colors.$red-50;
-    border-left: 4px solid $color-error;
-    animation: slideDown $transition-normal ease-out;
-
-    span {
-        font-size: 12px;
-        margin: 0;
-        line-height: 1.5;
-        color: colors.$red-dark;
-        font-weight: $font-weight-medium;
-        display: block;
-    }
-}
-
-.success-message {
-    margin-top: $spacing-md;
-    margin-bottom: $spacing-sm;
-    padding: $spacing-md;
-    font-family: $font-primary;
-    border-radius: 8px;
-    font-size: 12px;
-    text-align: center;
-    min-height: 20px;
-    position: static;
-    background-color: colors.$green-50;
-    border-left: 4px solid colors.$green-material;
-    animation: slideDown $transition-normal ease-out;
-
-    span {
-        font-size: 12px;
-        margin: 0;
-        line-height: 1.5;
-        color: colors.$green-material;
-        font-weight: $font-weight-medium;
-        display: block;
-    }
-}
-
-.loading-message {
-    margin-top: $spacing-md;
-    margin-bottom: $spacing-sm;
-    padding: $spacing-md;
-    font-family: $font-primary;
-    border-radius: 8px;
-    font-size: 12px;
-    text-align: center;
-    min-height: 20px;
-    position: static;
-    background-color: colors.$gray-100;
-    border-left: 4px solid #2196f3;
-    animation: slideDown $transition-normal ease-out;
-
-    span {
-        font-size: 12px;
-        margin: 0;
-        line-height: 1.5;
-        color: $color-dark;
-        font-weight: $font-weight-medium;
-        display: block;
-    }
 }
 
 .modal-overlay {
@@ -669,17 +577,6 @@ html, body {
     }
 }
 
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 @keyframes popupIn {
     from {
         opacity: 0;
@@ -721,16 +618,5 @@ html, body {
     .popup button {
         width: 100%;
         padding: $spacing-md $spacing-lg;
-    }
-
-    .error-message,
-    .success-message,
-    .loading-message {
-        font-size: 11px;
-        padding: $spacing-sm;
-
-        span {
-            font-size: 11px;
-        }
     }
 }

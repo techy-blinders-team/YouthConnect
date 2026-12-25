@@ -21,87 +21,31 @@
     right: 0;
     bottom: 0;
   }
-
-  .carousel-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    color: white;
-
-    h1 {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-    }
-
-    p {
-      font-size: 1.2rem;
-    }
-  }
 }
 
 @media (max-width: 768px) {
     .carousel-container {
         padding: 40px 24px;
-        background-attachment: scroll;
-
-        .carousel-content {
-            h1 {
-                font-size: 2rem;
-            }
-
-            p {
-                font-size: 1rem;
-            }
-        }
+        background-attachment: scroll
     }
 }
 
 @media (max-width: 480px) {
     .carousel-container {
-        padding: 30px 16px;
-
-        .carousel-content {
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            p {
-                font-size: 0.9rem;
-            }
-        }
+        padding: 30px 16px
     }
 }
 
 @media (max-width: 768px) {
     .carousel-container {
         padding: 40px 24px;
-        background-attachment: scroll;
-
-        .carousel-content {
-            h1 {
-                font-size: 2rem;
-            }
-
-            p {
-                font-size: 1rem;
-            }
-        }
+        background-attachment: scroll
     }
 }
 
 @media (max-width: 480px) {
     .carousel-container {
-        padding: 30px 16px;
-
-        .carousel-content {
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            p {
-                font-size: 0.9rem;
-            }
-        }
+        padding: 30px 16px
     }
 }
 

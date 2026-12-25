@@ -106,29 +106,13 @@ body {
 }
 
 .registration-header {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  margin-bottom: 20px;
-  align-items: center;
 
   .logo {
-    height: 80px;
-    width: 80px;
-    display: block;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 
     @media (max-width: 600px) {
       height: 60px;
       width: 60px;
     }
-  }
-
-  .sk-logo {
-    background-color: rgb(255, 255, 255);
-    border-radius: 50%;
-    padding: 8px;
-    box-sizing: border-box;
   }
 }
 
@@ -207,28 +191,6 @@ body {
   @media (max-width: 600px) {
     padding-left: 20px;
     padding-right: 20px;
-  }
-
-  .error-message {
-    background-color: colors.$red-50;
-    color: colors.$red;
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 13px;
-    border-left: 4px solid colors.$red;
-    font-family: 'Poppins', sans-serif;
-  }
-
-  .success-message {
-    background-color: colors.$green-50;
-    color: colors.$green-strong;
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 13px;
-    border-left: 4px solid colors.$green-strong;
-    font-family: 'Poppins', sans-serif;
   }
 }
 
@@ -678,14 +640,6 @@ body {
 }
 
 @media (max-width: 768px) {
-  .registration-header {
-    gap: 20px;
-
-    .logo {
-      height: 50px;
-      width: 50px;
-    }
-  }
 
   .registration-title {
     font-size: 20px;
@@ -748,10 +702,6 @@ body {
     padding: 20px 15px;
   }
 
-  .registration-header {
-    margin-bottom: 15px;
-  }
-
   .registration-title {
     font-size: 18px;
     margin-bottom: 15px;
@@ -762,15 +712,7 @@ body {
   }
 
   .form-group {
-    margin-bottom: 14px;
-
-    .radio-group {
-      gap: 10px;
-
-      .radio-label {
-        font-size: 13px;
-      }
-    }
+    margin-bottom: 14px
   }
 
   .form-buttons {
@@ -779,78 +721,6 @@ body {
     button {
       width: 100%;
     }
-  }
-}
-
-.error-message {
-  margin-top: $spacing-md;
-  margin-bottom: $spacing-sm;
-  padding: $spacing-md;
-  font-family: $font-primary;
-  border-radius: 8px;
-  font-size: 12px;
-  text-align: center;
-  min-height: 20px;
-  position: static;
-  background-color: colors.$red-50;
-  border-left: 4px solid $color-error;
-  animation: slideDown $transition-normal ease-out;
-
-  span {
-    font-size: 12px;
-    margin: 0;
-    line-height: 1.5;
-    color: colors.$red-dark;
-    font-weight: $font-weight-medium;
-    display: block;
-  }
-}
-
-.success-message {
-  margin-top: $spacing-md;
-  margin-bottom: $spacing-sm;
-  padding: $spacing-md;
-  font-family: $font-primary;
-  border-radius: 8px;
-  font-size: 12px;
-  text-align: center;
-  min-height: 20px;
-  position: static;
-  background-color: colors.$green-50;
-  border-left: 4px solid colors.$green-material;
-  animation: slideDown $transition-normal ease-out;
-
-  span {
-    font-size: 12px;
-    margin: 0;
-    line-height: 1.5;
-    color: colors.$green-material;
-    font-weight: $font-weight-medium;
-    display: block;
-  }
-}
-
-.loading-message {
-  margin-top: $spacing-md;
-  margin-bottom: $spacing-sm;
-  padding: $spacing-md;
-  font-family: $font-primary;
-  border-radius: 8px;
-  font-size: 12px;
-  text-align: center;
-  min-height: 20px;
-  position: static;
-  background-color: colors.$gray-100;
-  border-left: 4px solid #2196f3;
-  animation: slideDown $transition-normal ease-out;
-
-  span {
-    font-size: 12px;
-    margin: 0;
-    line-height: 1.5;
-    color: $color-dark;
-    font-weight: $font-weight-medium;
-    display: block;
   }
 }
 
@@ -1026,31 +896,6 @@ body {
   }
 }
 
-.success-modal .close-btn {
-  padding: $spacing-md $spacing-lg;
-  border: none;
-  border-radius: 8px;
-  background: linear-gradient(135deg, colors.$gray-100 0%, colors.$gray-150 100%);
-  color: $color-dark;
-  font-weight: $font-weight-semibold;
-  cursor: pointer;
-  font-family: $font-primary;
-  font-size: 14px;
-  transition: all $transition-fast;
-  box-shadow: $shadow-md;
-
-  &:hover {
-    background: linear-gradient(135deg, colors.$gray-150 0%, colors.$gray-275 100%);
-    box-shadow: $shadow-lg;
-    transform: translateY(-2px);
-  }
-
-  &:active {
-    transform: translateY(0);
-    box-shadow: $shadow-sm;
-  }
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -1064,17 +909,6 @@ body {
   from {
     opacity: 0;
     transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
   }
   to {
     opacity: 1;
@@ -1123,17 +957,6 @@ body {
   .popup button {
     width: 100%;
     padding: $spacing-md $spacing-lg;
-  }
-
-  .error-message,
-  .success-message,
-  .loading-message {
-    font-size: 11px;
-    padding: $spacing-sm;
-
-    span {
-      font-size: 11px;
-    }
   }
 }
 
@@ -1224,17 +1047,5 @@ body {
       padding: 11px 28px;
       font-size: 13px;
     }
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }

@@ -58,52 +58,6 @@ body,
           font-weight: 400;
         }
       }
-
-      .user-profile {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-
-        .profile-badge {
-          width: 50px;
-          height: 50px;
-          background-color: colors.$blue;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 700;
-          color: white;
-          font-size: 18px;
-        }
-
-        .profile-info {
-          p {
-            margin: 0;
-            line-height: 1.3;
-          }
-
-          .name {
-            font-weight: 600;
-            color: colors.$gray-800;
-            font-size: 15px;
-            margin-bottom: 3px;
-          }
-
-          .email {
-            font-weight: 400;
-            color: colors.$gray-600;
-            font-size: 12px;
-            margin-bottom: 2px;
-          }
-
-          .position {
-            color: colors.$gray-500;
-            font-size: 11px;
-            font-weight: 400;
-          }
-        }
-      }
     }
   }
 }
@@ -293,12 +247,6 @@ body,
   font-weight: 400;
   color: colors.$slate-600;
   will-change: transform, box-shadow;
-
-  &:hover:not(.active):not(.ellipsis):not(:disabled) {
-    background: colors.$slate-50;
-    border-color: colors.$blue;
-    color: colors.$blue;
-  }
 
   &.active {
     background: colors.$blue;
@@ -525,317 +473,7 @@ body,
 .status-resolved    { background: colors.$green-125; color: colors.$green-emerald-dark; }
 .status-closed      { background: colors.$red-100; color: colors.$red-deepest; }
 
-.card-footer {
-  padding: 12px 10px 14px;
-  display: flex;
-  gap: 0;
-  border-top: 1px solid colors.$gray-200;
-}
-
-.action-btn {
-  flex: 1;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.2s ease;
-  color: colors.$white;
-  line-height: 1;
-  font-family: 'Poppins', Arial, Helvetica, sans-serif;
-}
-
-.response-btn {
-  background-color: colors.$green;
-  color: white;
-
-  &:hover { filter: brightness(0.9); }
-}
-
 /* Modal Styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-
-.modal-content {
-  background: white;
-  border-radius: 8px;
-  width: 100%;
-  max-width: 750px;
-  min-width: 500px;
-  max-height: 90vh;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-  animation: slideIn 0.3s ease-out;
-  display: flex;
-  flex-direction: column;
-
-  &.modal-small {
-    max-width: 400px;
-  }
-
-  form {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-  }
-}
-
-@media (max-width: 600px) {
-  .modal-overlay {
-    padding: 8px;
-  }
-
-  .modal-content {
-    width: calc(100vw - 16px);
-    max-width: 100%;
-    min-width: unset !important;
-    max-height: 95vh;
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.modal-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid colors.$gray-175;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-shrink: 0;
-}
-
-.modal-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  color: colors.$gray-800;
-}
-
-.modal-subtitle {
-  font-size: 14px;
-  color: colors.$gray-700;
-  margin: 0;
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 28px;
-  color: colors.$gray-700;
-  cursor: pointer;
-  padding: 0;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s;
-}
-
-.close-btn:hover {
-  color: colors.$gray-800;
-}
-
-.modal-body {
-  padding: 16px 20px;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-}
-
-.modal-alert {
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  border-radius: 4px;
-  font-size: 13px;
-  animation: slideDown 0.3s ease-out;
-}
-
-.updates-panel {
-  margin: 16px 0 20px;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #e0e4ea;
-  background: #f8f9fb;
-}
-
-.updates-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-
-  h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: colors.$gray-800;
-  }
-}
-
-.updates-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.updates-loading,
-.updates-error,
-.updates-empty {
-  font-size: 12px;
-  color: colors.$gray-700;
-  padding: 6px 2px;
-}
-
-.updates-error {
-  color: colors.$red-dark;
-}
-
-.update-item {
-  background: colors.$white;
-  border: 1px solid #ececec;
-  border-radius: 8px;
-  padding: 10px 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.update-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-  flex-wrap: wrap;
-}
-
-.update-time {
-  font-size: 11px;
-  color: colors.$gray-700;
-  font-weight: 400;
-}
-
-.update-text {
-  margin: 0;
-  font-size: 13px;
-  color: #222;
-  line-height: 1.4;
-}
-
-.concern-description {
-  font-size: 14px;
-  color: colors.$gray-700;
-  margin: 0 0 20px 0;
-  line-height: 1.6;
-}
-
-.form-group {
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column;
-}
-
-.form-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: colors.$gray-800;
-  margin-bottom: 8px;
-}
-
-.required {
-  color: colors.$red;
-  margin-left: 4px;
-}
-
-.form-textarea {
-  padding: 12px 14px;
-  border: 1px solid colors.$gray-300;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: 'Poppins', Arial, Helvetica, sans-serif;
-  background: white;
-  transition: border-color 0.2s;
-  resize: vertical;
-
-  &::placeholder {
-    color: colors.$gray-375;
-  }
-
-  &:focus {
-    outline: none;
-    border-color: colors.$blue;
-    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.1);
-  }
-}
-
-.modal-footer {
-  padding: 14px 20px;
-  border-top: 1px solid colors.$gray-175;
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-.btn-cancel,
-.btn-create {
-  padding: 10px 24px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid colors.$gray-375;
-  transition: all 0.2s;
-  font-family: 'Poppins', Arial, Helvetica, sans-serif;
-}
-
-.btn-cancel {
-  background: white;
-  color: colors.$gray-800;
-  border-color: colors.$gray-300;
-}
-
-.btn-cancel:hover {
-  background-color: colors.$gray-100;
-  border-color: colors.$gray-425;
-}
-
-.btn-create {
-  background-color: colors.$green;
-  color: white;
-  border-color: colors.$green;
-}
-
-.btn-create:hover {
-  background-color: colors.$green-dark;
-  border-color: colors.$green-dark;
-}
 
 /* Alerts */
 .alert {
@@ -872,18 +510,6 @@ body,
 }
 
 /* Status Badges */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 16px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
 .status-open {
   background-color: #fef3c7;
@@ -906,31 +532,6 @@ body,
 }
 
 /* Form Input Styles */
-.form-input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid colors.$gray-300;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: 'Poppins', Arial, Helvetica, sans-serif;
-  color: colors.$gray-800;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: colors.$green;
-  box-shadow: 0 0 0 2px rgba(0, 166, 81, 0.1);
-}
-
-.form-error {
-  color: colors.$red;
-  font-size: 12px;
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
 .loading-indicator,
 .empty-state {
@@ -955,39 +556,6 @@ body,
   font-weight: 600;
 }
 
-/* Concern Info Box */
-.concern-info {
-  background-color: colors.$gray-75;
-  padding: 12px 16px;
-  border-radius: 4px;
-  margin-bottom: 20px;
-  border-left: 3px solid colors.$green;
-
-  p {
-    margin: 8px 0;
-    font-size: 13px;
-    color: colors.$gray-750;
-
-    strong {
-      color: colors.$gray-800;
-    }
-
-    &:first-child {
-      margin-top: 0;
-    }
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .concern-description {
-    margin-top: 12px !important;
-    padding-top: 12px !important;
-    border-top: 1px solid colors.$gray-175;
-  }
-}
-
 /* Disabled State Styles */
 button:disabled,
 .form-input:disabled,
@@ -998,44 +566,9 @@ select:disabled {
   color: colors.$white !important;
 }
 
-.response-btn:disabled {
-  background-color: colors.$gray-375 !important;
-  filter: none;
-
-  &:hover {
-    filter: none;
-  }
-}
-
-.btn-create:disabled {
-  background-color: colors.$green !important;
-  border-color: colors.$green !important;
-  filter: none;
-
-  &:hover {
-    filter: none;
-  }
-}
-
 .form-input:disabled,
 select:disabled {
   border-color: colors.$gray-300;
-}
-
-/* Closed Concern Note */
-.form-note {
-  font-size: 12px;
-  margin-top: 6px;
-  display: block;
-}
-
-.closed-note {
-  color: colors.$red;
-  font-weight: 400;
-  background-color: colors.$red-50;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border-left: 3px solid colors.$red;
 }
 
 /* Mobile Responsive Styles */
@@ -1075,11 +608,6 @@ select:disabled {
 
   .concerns-root .concerns-container .header-section .header-content p {
     font-size: 12px;
-  }
-
-  .concerns-root .concerns-container .header-section .user-profile {
-    width: 100%;
-    justify-content: flex-start;
   }
 
   .action-bar {
@@ -1123,48 +651,6 @@ select:disabled {
   .card-body {
     padding: 16px 16px 10px;
   }
-
-  .card-footer {
-    padding: 10px 10px 12px;
-  }
-
-  .modal-overlay {
-    padding: 12px;
-  }
-
-  .modal-content {
-    width: calc(100vw - 24px);
-    max-width: 100%;
-    min-width: unset !important;
-    max-height: 80vh;
-    border-radius: 12px;
-  }
-
-  .modal-header {
-    padding: 16px 18px;
-  }
-
-  .modal-title {
-    font-size: 20px;
-  }
-
-  .modal-subtitle {
-    font-size: 12px;
-  }
-
-  .close-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 24px;
-  }
-
-  .modal-body {
-    padding: 0 18px 16px;
-  }
-
-  .modal-footer {
-    padding: 14px 18px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1185,18 +671,10 @@ select:disabled {
     font-size: 11px;
   }
 
-  .concerns-root .concerns-container .header-section .user-profile {
-    display: none;
-  }
-
   .search-input {
     padding: 10px 14px;
     font-size: 13px;
     border-radius: 999px;
-  }
-
-  .search-btn {
-    display: none;
   }
 
   .concerns-list {
@@ -1213,16 +691,6 @@ select:disabled {
 
   .header-content h3 {
     font-size: 1.1rem;
-  }
-
-  .concern-type {
-    font-size: 0.7rem;
-    padding: 3px 10px;
-  }
-
-  .status-badge {
-    font-size: 0.7rem;
-    padding: 3px 12px;
   }
 
   .card-body {
@@ -1243,109 +711,6 @@ select:disabled {
     .value {
       font-size: 0.8rem;
     }
-  }
-
-  .card-footer {
-    padding: 10px 10px 12px;
-  }
-
-  .action-btn {
-    font-size: 0.85rem;
-    padding: 9px 10px;
-  }
-
-  .modal-overlay {
-    padding: 8px;
-  }
-
-  .modal-content {
-    width: calc(100vw - 16px);
-    max-width: 100%;
-    min-width: unset !important;
-    max-height: 75vh;
-    border-radius: 12px;
-  }
-
-  .modal-header {
-    padding: 14px 16px;
-  }
-
-  .modal-title {
-    font-size: 18px;
-  }
-
-  .modal-subtitle {
-    font-size: 11px;
-  }
-
-  .close-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 22px;
-  }
-
-  .modal-body {
-    padding: 0 16px 14px;
-  }
-
-  .concern-info {
-    padding: 10px 14px;
-
-    p {
-      font-size: 12px;
-    }
-  }
-
-  .updates-panel {
-    padding: 10px;
-  }
-
-  .updates-header h3 {
-    font-size: 13px;
-  }
-
-  .updates-list {
-    max-height: 180px;
-  }
-
-  .update-item {
-    padding: 8px 10px;
-  }
-
-  .update-time {
-    font-size: 10px;
-  }
-
-  .update-text {
-    font-size: 12px;
-  }
-
-  .form-group {
-    margin-bottom: 18px;
-  }
-
-  .form-label {
-    font-size: 13px;
-  }
-
-  .form-input,
-  .form-textarea {
-    padding: 11px 13px;
-    font-size: 13px;
-  }
-
-  .form-textarea {
-    min-height: 100px;
-  }
-
-  .modal-footer {
-    padding: 12px 16px;
-  }
-
-  .btn-cancel,
-  .btn-create {
-    padding: 9px 20px;
-    font-size: 13px;
   }
 }
 
@@ -1392,16 +757,6 @@ select:disabled {
     font-size: 1rem;
   }
 
-  .concern-type {
-    font-size: 0.65rem;
-    padding: 3px 8px;
-  }
-
-  .status-badge {
-    font-size: 0.65rem;
-    padding: 3px 10px;
-  }
-
   .card-body {
     padding: 12px 12px 8px;
   }
@@ -1423,132 +778,9 @@ select:disabled {
     }
   }
 
-  .card-footer {
-    padding: 8px 8px 10px;
-  }
-
-  .action-btn {
-    font-size: 0.8rem;
-    padding: 8px 10px;
-  }
-
-  .modal-overlay {
-    padding: 8px;
-  }
-
-  .modal-content {
-    width: calc(100vw - 16px);
-    max-width: 100%;
-    min-width: unset !important;
-    max-height: 70vh;
-    border-radius: 12px;
-  }
-
-  .modal-header {
-    padding: 12px 14px;
-  }
-
-  .modal-title {
-    font-size: 16px;
-  }
-
-  .modal-subtitle {
-    font-size: 10px;
-  }
-
-  .close-btn {
-    width: 26px;
-    height: 26px;
-    font-size: 20px;
-  }
-
-  .modal-body {
-    padding: 0 14px 12px;
-  }
-
-  .concern-info {
-    padding: 8px 12px;
-
-    p {
-      font-size: 11px;
-      margin: 6px 0;
-    }
-  }
-
-  .updates-panel {
-    padding: 8px;
-    margin: 14px 0 18px;
-  }
-
-  .updates-header h3 {
-    font-size: 12px;
-  }
-
-  .updates-list {
-    max-height: 160px;
-    gap: 10px;
-  }
-
-  .update-item {
-    padding: 7px 9px;
-  }
-
-  .update-time {
-    font-size: 9px;
-  }
-
-  .update-text {
-    font-size: 11px;
-  }
-
-  .form-group {
-    margin-bottom: 16px;
-  }
-
-  .form-label {
-    font-size: 12px;
-  }
-
-  .form-input,
-  .form-textarea {
-    padding: 10px 12px;
-    font-size: 12px;
-  }
-
-  .form-textarea {
-    min-height: 90px;
-  }
-
-  .form-error {
-    font-size: 11px;
-  }
-
-  .form-note {
-    font-size: 11px;
-  }
-
-  .closed-note {
-    padding: 6px 10px;
-  }
-
-  .modal-footer {
-    padding: 10px 14px;
-  }
-
-  .btn-cancel,
-  .btn-create {
-    padding: 8px 18px;
-    font-size: 12px;
-  }
-
   .alert {
     padding: 10px 14px;
     font-size: 13px;
-  }
-
-  .modal-alert {
-    padding: 10px 14px;
-    font-size: 12px;
   }
 }
 

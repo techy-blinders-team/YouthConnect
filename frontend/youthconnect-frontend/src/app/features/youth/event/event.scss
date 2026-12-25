@@ -393,17 +393,6 @@ body,
   }
 }
 
-// ─── Card Actions (legacy) ────────────────────────────────────────────────────
-
-.card-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid colors.$gray-225;
-  flex-wrap: wrap;
-}
-
 // ─── Status Pills ─────────────────────────────────────────────────────────────
 
 .status-pill {
@@ -554,26 +543,6 @@ body,
   pointer-events: none;
 }
 
-.cancel-locked {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 400;
-  color: #8a6500;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
-  border-radius: 8px;
-  padding: 8px 12px;
-  width: 100%;
-  box-sizing: border-box;
-
-  svg {
-    flex-shrink: 0;
-    color: #8a6500;
-  }
-}
-
 // ─── Loading & Empty States ───────────────────────────────────────────────────
 
 .loading-indicator,
@@ -680,12 +649,6 @@ body,
   font-weight: 400;
   color: colors.$red-admin;
   will-change: transform, box-shadow;
-
-  &:hover:not(.active):not(.ellipsis):not(:disabled) {
-    background: colors.$slate-50;
-    border-color: colors.$red-admin;
-    color: colors.$red-admin;
-  }
 
   &.active {
     background: colors.$red-admin;
@@ -984,13 +947,6 @@ body,
   color: colors.$gray-800;
   margin: 0 0 12px 0;
   line-height: 1.6;
-}
-
-.confirmation-warning {
-  font-size: 14px;
-  color: colors.$red;
-  margin: 0;
-  line-height: 1.5;
 }
 
 // ─── Toast Animation ──────────────────────────────────────────────────────────
