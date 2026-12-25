@@ -1,3 +1,5 @@
+@use 'colors';
+
 .modal-backdrop {
 	position: fixed;
 	top: 0;
@@ -13,7 +15,7 @@
 }
 
 .modal {
-	background: #ffffff;
+	background: colors.$white;
 	border-radius: 8px;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 	width: 90%;
@@ -24,8 +26,8 @@
 }
 
 .modal-header {
-	background: #ffffff;
-	color: #161616;
+	background: colors.$white;
+	color: colors.$gray-925;
 	padding: 1.5rem;
 	border-bottom: none;
 
@@ -45,11 +47,11 @@
 
 .modal-error-message {
 	margin: 0 0 1rem 0;
-	color: #b02a37;
+	color: colors.$red-danger;
 	font-weight: 600;
 	font-size: 0.9rem;
 	padding: 0.75rem;
-	background: #f5d5d7;
+	background: colors.$red-175;
 	border-radius: 4px;
 }
 
@@ -57,11 +59,11 @@
 	margin: 0;
 	font-size: 0.98rem;
 	line-height: 1.6;
-	color: #333333;
+	color: colors.$gray-800;
 
 	strong {
 		font-weight: 700;
-		color: #161616;
+		color: colors.$gray-925;
 	}
 }
 
@@ -70,7 +72,7 @@
 	display: flex;
 	justify-content: flex-end;
 	gap: 0.5rem;
-	background: #ffffff;
+	background: colors.$white;
 	margin-top: 0;
 }
 
@@ -95,8 +97,8 @@
 .btn-yes {
 	width: 75px;
 	height: 30px;
-	background: #0038A7;
-	color: #ffffff;
+	background: colors.$blue-royal;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
 		background: #063186;
@@ -110,8 +112,8 @@
 .btn-no {
 	width: 75px;
 	height: 30px;
-	background: #CE1127;
-	color: #ffffff;
+	background: colors.$red-brand;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
 		background: #9d091a;

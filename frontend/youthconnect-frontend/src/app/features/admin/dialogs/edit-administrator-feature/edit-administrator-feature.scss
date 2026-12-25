@@ -1,3 +1,5 @@
+@use 'colors';
+
 .modal-backdrop {
 	position: fixed;
 	top: 0;
@@ -13,7 +15,7 @@
 }
 
 .modal {
-	background: #ffffff;
+	background: colors.$white;
 	border-radius: 8px;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 	width: 90%;
@@ -24,8 +26,8 @@
 }
 
 .modal-header {
-	background: #ffffff;
-	color: #161616;
+	background: colors.$white;
+	color: colors.$gray-925;
 	padding: 1.5rem;
 	border-bottom: none;
 
@@ -45,11 +47,11 @@
 
 .modal-error-message {
 	margin: 0 0 1rem 0;
-	color: #b02a37;
+	color: colors.$red-danger;
 	font-weight: 600;
 	font-size: 0.9rem;
 	padding: 0.75rem;
-	background: #f5d5d7;
+	background: colors.$red-175;
 	border-radius: 4px;
 }
 
@@ -64,7 +66,7 @@
 		display: block;
 		margin-bottom: 0.5rem;
 		font-weight: 500;
-		color: #161616;
+		color: colors.$gray-925;
 		font-size: 0.9rem;
 	}
 
@@ -75,19 +77,19 @@
 		border-radius: 4px;
 		font-size: 0.9rem;
 		font-family: 'Inter', Arial, sans-serif;
-		color: #161616;
-		background: #ffffff;
+		color: colors.$gray-925;
+		background: colors.$white;
 		transition: border-color 0.2s, box-shadow 0.2s;
 		box-sizing: border-box;
 
 		&:focus {
 			outline: none;
-			border-color: #0d47bf;
+			border-color: colors.$blue-admin;
 			box-shadow: 0 0 0 2px rgba(13, 71, 191, 0.1);
 		}
 
 		&::placeholder {
-			color: #999999;
+			color: colors.$gray-500;
 		}
 
 		&.password-match {
@@ -99,7 +101,7 @@
 	.validation-message {
 		margin: 0.5rem 0 0;
 		font-size: 0.8rem;
-		color: #b02a37;
+		color: colors.$red-danger;
 		line-height: 1.4;
 	}
 }
@@ -109,7 +111,7 @@
 	display: flex;
 	justify-content: flex-end;
 	gap: 0.5rem;
-	background: #ffffff;
+	background: colors.$white;
     margin-top: -20px;
 }
 
@@ -141,23 +143,23 @@
 .btn-save {
 	width: 75px;
 	height: 30px;
-	background: #0038A7;
-	color: #ffffff;
+	background: colors.$blue-royal;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
-		background: #0a3896;
+		background: colors.$blue-royal-dark;
 	}
 
 	&:active:not(:disabled) {
-		background: #082970;
+		background: colors.$navy;
 	}
 }
 
 .btn-cancel {
 	width: 75px;
 	height: 30px;
-	background: #CE1127;
-	color: #ffffff;
+	background: colors.$red-brand;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
 		background: #b81f2d;
@@ -179,33 +181,33 @@
 	p {
 		margin: 0;
 		font-size: 0.95rem;
-		color: #333333;
+		color: colors.$gray-800;
 		line-height: 1.6;
 	}
 }
 
 .btn-yes {
-	background: #0d47bf;
-	color: #ffffff;
+	background: colors.$blue-admin;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
-		background: #0a3896;
+		background: colors.$blue-royal-dark;
 	}
 
 	&:active:not(:disabled) {
-		background: #082970;
+		background: colors.$navy;
 	}
 }
 
 .btn-no {
-	background: #CE1127;
-	color: #ffffff;
+	background: colors.$red-brand;
+	color: colors.$white;
 
 	&:hover:not(:disabled) {
-		background: #ae1123;
+		background: colors.$red-brand-dark;
 	}
 
 	&:active:not(:disabled) {
-		background: #ae1123;
+		background: colors.$red-brand-dark;
 	}
 }

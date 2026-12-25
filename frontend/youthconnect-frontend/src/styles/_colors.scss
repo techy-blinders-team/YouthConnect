@@ -1,0 +1,117 @@
+// Colors shared by every page. Load them with: @use 'colors';
+
+// Neutrals, light to dark
+$white: #ffffff;
+$gray-50: #fafafa;
+$gray-75: #f9f9f9;
+$gray-100: #f5f5f5;
+$gray-125: #f2f2f2;
+$gray-150: #f0f0f0;
+$gray-175: #eeeeee;
+$gray-200: #ebebeb;
+$gray-225: #e8e8e8;
+$gray-250: #e7e7e7;
+$gray-275: #e0e0e0;
+$gray-300: #dddddd;
+$gray-325: #d0d0d0;
+$gray-350: #cfcfcf;
+$gray-375: #cccccc;
+$gray-400: #c0c0c0;
+$gray-425: #bbbbbb;
+$gray-450: #aaaaaa;
+$gray-475: #a0a0a0;
+$gray-500: #999999;
+$gray-600: #777777;
+$gray-700: #666666;
+$gray-750: #555555;
+$gray-800: #333333;
+$gray-850: #1f1f1f;
+$gray-900: #1a1a1a;
+$gray-925: #161616;
+$gray-950: #111111;
+
+// Blue-gray neutrals, light to dark
+$slate-50: #f7f9fc;
+$slate-75: #f3f4f6;
+$slate-100: #eef1f6;
+$slate-200: #d0d7e3;
+$slate-250: #d1d5db;
+$slate-400: #9ca3af;
+$slate-500: #667085;
+$slate-600: #385079;
+$slate-700: #374151;
+$slate-900: #1f2a44;
+
+// Blues
+$blue: #0052cc;
+$blue-light: #4a90e2;
+$blue-pale: #9bc6ff;
+$blue-hover: #0041a3;
+$blue-active: #003fa0;
+$blue-royal: #0038a7;
+$blue-royal-dark: #0a3896;
+$blue-admin: #0d47bf;
+$blue-admin-hover: #0d43aa;
+$blue-admin-dark: #0a42aa;
+$navy: #082970;
+$navy-dark: #0f2f67;
+
+// Reds
+$red: #d32f2f;
+$red-dark: #c62828;
+$red-bright: #dc2626;
+$red-crimson: #dc143c;
+$red-brand: #ce1127;
+$red-brand-dark: #ae1123;
+$red-brand-darker: #a30d1f;
+$red-admin: #a4151a;
+$red-strong: #b91c1c;
+$red-danger: #b02a37;
+$red-deep: #8f1d2c;
+$red-deepest: #7f1d1d;
+$red-wine: #842029;
+$red-text: #721c24;
+$red-50: #ffebee;
+$red-75: #fdecee;
+$red-100: #fee2e2;
+$red-150: #f8d7da;
+$red-175: #f5d5d7;
+$red-200: #f4c2c8;
+$red-300: #fca5a5;
+
+// Greens
+$green: #00a651;
+$green-hover: #008a44;
+$green-dark: #008844;
+$green-bright: #28a745;
+$green-material: #4caf50;
+$green-emerald: #059669;
+$green-emerald-dark: #065f46;
+$green-strong: #2e7d32;
+$green-moss: #1f6f3a;
+$green-pine: #0b6d38;
+$green-forest: #1b5e20;
+$green-deep: #1b4f26;
+$green-text: #155724;
+$green-50: #e8f5e9;
+$green-75: #e8f6ec;
+$green-100: #d4edda;
+$green-125: #d1fae5;
+$green-200: #bfe4c4;
+$green-225: #b8e2c4;
+$green-250: #b6e3cb;
+
+// Yellows
+$yellow: #f0cc24;
+$yellow-dark: #d4b320;
+$yellow-100: #fff3cd;
+$yellow-text: #856404;
+$amber: #f4be67;
+$amber-dark: #8a5a00;
+
+// Other status colors
+$info-text: #0c5460;
+$muted-100: #e2e3e5;
+$muted-600: #41464b;
+$muted-700: #383d41;
+$purple-dark: #452f5d;

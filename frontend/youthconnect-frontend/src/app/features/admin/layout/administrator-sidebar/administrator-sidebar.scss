@@ -1,12 +1,14 @@
+@use 'colors';
+
 .sidebar-container {
 	width: 270px;
 	height: 100vh;
-	background: #a4151a;
+	background: colors.$red-admin;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
 	align-items: stretch;
-	color: #fff;
+	color: colors.$white;
 	font-family: 'Inter', Arial, sans-serif;
 }
 
@@ -21,7 +23,7 @@
 	width: 90px;
 	height: 90px;
 	border-radius: 50%;
-	background: #fff;
+	background: colors.$white;
 	object-fit: contain;
 	margin-bottom: 16px;
 }
@@ -107,7 +109,7 @@
 .side-menu li:hover,
 .side-menu li.active {
 	background: #0d3692;
-	color: #fff;
+	color: colors.$white;
 }
 
 .side-footer {

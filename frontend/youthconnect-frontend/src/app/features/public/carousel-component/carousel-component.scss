@@ -1,3 +1,5 @@
+@use 'colors';
+
 .carousel-container {
     min-height: 100vh;        
     background-size: cover;
@@ -174,17 +176,17 @@
             }
 
             .btn-signup {
-                background-color: #452F5D;
+                background-color: colors.$purple-dark;
                 color: white;
             }
 
             .btn-login {
                 background-color: white;
-                color: #452F5D;
+                color: colors.$purple-dark;
                 border: 2px solid transparent;
 
                 &:hover {
-                    border-color: #452F5D;
+                    border-color: colors.$purple-dark;
                 }
             }
         }

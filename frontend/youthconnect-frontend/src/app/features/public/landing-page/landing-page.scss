@@ -1,3 +1,5 @@
+@use 'colors';
+
 .landing-container {
     width: 100%;
     margin: 0;
@@ -85,17 +87,17 @@
 //             }
 
 //             .btn-signup {
-//                 background-color: #452F5D;
+//                 background-color: colors.$purple-dark;
 //                 color: white;
 //             }
 
 //             .btn-login {
 //                 background-color: white;
-//                 color: #452F5D;
+//                 color: colors.$purple-dark;
 //                 border: 2px solid transparent;
 
 //                 &:hover {
-//                     border-color: #452F5D;
+//                     border-color: colors.$purple-dark;
 //                 }
 //             }
 //         }
@@ -217,7 +219,7 @@
     .projects-title {
         font-size: 3rem;
         font-weight: 800;
-        color: #FFFFFF;
+        color: colors.$white;
         margin: 0 0 3rem 0;
         letter-spacing: -1px;
         text-align: center;
@@ -637,7 +639,7 @@
 //     .leaders-title {
 //         font-size: 3rem;
 //         font-weight: 800;
-//         color: #FFFFFF;
+//         color: colors.$white;
 //         margin: 0 0 3rem 0;
 //         letter-spacing: -1px;
 //         text-align: center;
@@ -933,7 +935,7 @@ html {
         transform: translateX(-50%);
         width: 100px;
         height: 4px;
-        background: linear-gradient(90deg, transparent, #FFFFFF, transparent);
+        background: linear-gradient(90deg, transparent, colors.$white, transparent);
         border-radius: 2px;
     }
 }

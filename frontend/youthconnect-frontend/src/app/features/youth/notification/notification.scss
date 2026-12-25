@@ -1,3 +1,5 @@
+@use 'colors';
+
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
 html,
@@ -11,7 +13,7 @@ html,
 body,
 :host,
 .notification-container {
-  background-color: #f2f2f2 !important;
+  background-color: colors.$gray-125 !important;
   min-height: 100vh;
 }
 
@@ -50,16 +52,16 @@ body,
   }
 
   .toast-error {
-    background-color: #fdecee;
-    color: #8f1d2c;
-    border-color: #f4c2c8;
+    background-color: colors.$red-75;
+    color: colors.$red-deep;
+    border-color: colors.$red-200;
   }
 
   // ─── Main Container ───────────────────────────────────────────────────────
 
   .notification-container {
     padding: 30px;
-    background-color: #f2f2f2;
+    background-color: colors.$gray-125;
     width: 100%;
     height: 100%;
     overflow-y: auto;
@@ -82,13 +84,13 @@ body,
       font-size: 32px;
       font-weight: 700;
       margin: 0;
-      color: #333;
+      color: colors.$gray-800;
       letter-spacing: -0.5px;
     }
 
     p {
       font-size: 13px;
-      color: #777;
+      color: colors.$gray-600;
       margin: 5px 0 0 0;
       font-weight: 500;
     }
@@ -114,19 +116,19 @@ body,
   gap: 10px;
   width: 500px;
   flex-shrink: 0;
-  background: #fff;
-  border: 1.5px solid #e0e0e0;
+  background: colors.$white;
+  border: 1.5px solid colors.$gray-275;
   border-radius: 999px;
   padding: 10px 20px;
   transition: border-color 0.2s, box-shadow 0.2s;
 
   &:focus-within {
-    border-color: #bbb;
+    border-color: colors.$gray-425;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   }
 
   .search-icon {
-    color: #aaa;
+    color: colors.$gray-450;
     flex-shrink: 0;
   }
 }
@@ -138,10 +140,10 @@ body,
   background: transparent;
   font-size: 15px;
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
-  color: #333;
+  color: colors.$gray-800;
 
   &::placeholder {
-    color: #aaa;
+    color: colors.$gray-450;
   }
 }
 
@@ -159,26 +161,26 @@ body,
   align-items: center;
   gap: 6px;
   padding: 10px 22px;
-  border: 1.5px solid #d0d0d0;
+  border: 1.5px solid colors.$gray-325;
   border-radius: 999px;
   font-size: 14px;
   font-family: 'Poppins', Arial, Helvetica, sans-serif;
   font-weight: 600;
-  background-color: #fff;
-  color: #555;
+  background-color: colors.$white;
+  color: colors.$gray-750;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 
   &:hover {
-    border-color: #aaa;
-    background-color: #f5f5f5;
+    border-color: colors.$gray-450;
+    background-color: colors.$gray-100;
   }
 
   &.active {
-    background-color: #a4151a;
-    color: #fff;
-    border-color: #a4151a;
+    background-color: colors.$red-admin;
+    color: colors.$white;
+    border-color: colors.$red-admin;
     box-shadow: 0 4px 12px rgba(164, 21, 26, 0.25);
   }
 }
@@ -191,15 +193,15 @@ body,
   height: 20px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #fff;
-  color: #a4151a;
+  background: colors.$white;
+  color: colors.$red-admin;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
 
   .filter-btn:not(.active) & {
-    background: #a4151a;
-    color: #fff;
+    background: colors.$red-admin;
+    color: colors.$white;
   }
 }
 
@@ -209,9 +211,9 @@ body,
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: #fff;
+  background: colors.$white;
   border-radius: 14px;
-  border: 1px solid #cfcfcf;
+  border: 1px solid colors.$gray-350;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
@@ -223,11 +225,11 @@ body,
   align-items: flex-start;
   gap: 16px;
   padding: 18px 24px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid colors.$gray-150;
   cursor: pointer;
   position: relative;
   transition: background-color 0.2s ease, transform 0.15s ease;
-  background-color: #fff;
+  background-color: colors.$white;
 
   &:last-child {
     border-bottom: none;
@@ -239,7 +241,7 @@ body,
   }
 
   &:active {
-    background-color: #f5f5f5;
+    background-color: colors.$gray-100;
     transform: translateX(1px);
   }
 
@@ -247,7 +249,7 @@ body,
     background-color: #f1f1f1;
 
     &:hover {
-      background-color: #ebebeb;
+      background-color: colors.$gray-200;
     }
   }
 }
@@ -270,12 +272,12 @@ body,
 
   &.notif-icon-red {
     background-color: #fdecea;
-    color: #a4151a;
+    color: colors.$red-admin;
   }
 
   &.notif-icon-blue {
     background-color: #e8f0fe;
-    color: #0052cc;
+    color: colors.$blue;
   }
 
   &.notif-icon-yellow {
@@ -303,7 +305,7 @@ body,
     margin: 0;
     font-size: 15px;
     font-weight: 700;
-    color: #111;
+    color: colors.$gray-950;
     line-height: 1.3;
     word-break: break-word;
     text-transform: none;
@@ -312,7 +314,7 @@ body,
 
 .notif-time {
   font-size: 12px;
-  color: #999;
+  color: colors.$gray-500;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -344,7 +346,7 @@ body,
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #a4151a;
+  background-color: colors.$red-admin;
   margin-top: 6px;
   box-shadow: 0 0 0 3px rgba(164, 21, 26, 0.15);
   animation: pulse 2s infinite;
@@ -370,7 +372,7 @@ body,
 .empty-state {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: colors.$gray-700;
   font-size: 16px;
   width: 100%;
 
@@ -382,7 +384,7 @@ body,
 }
 
 .loading-indicator {
-  color: #0052cc;
+  color: colors.$blue;
   font-weight: 600;
 }
 
@@ -398,7 +400,7 @@ body,
 
   p {
     font-weight: 600;
-    color: #999;
+    color: colors.$gray-500;
   }
 }
 
@@ -414,14 +416,14 @@ body,
 
   svg {
     opacity: 0.25;
-    color: #666;
+    color: colors.$gray-700;
   }
 
   p {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: #999;
+    color: colors.$gray-500;
     font-family: 'Poppins', Arial, Helvetica, sans-serif;
   }
 }
@@ -438,7 +440,7 @@ body,
 .see-more-btn {
   border: 1px solid #f2b8bb;
   background: #fff1f2;
-  color: #a4151a;
+  color: colors.$red-admin;
   font-size: 13px;
   font-weight: 600;
   padding: 8px 20px;
