@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.youthconnect.youthconnect_id.email.service.EmailService;
+import com.youthconnect.youthconnect_id.skofficial.model.SkOfficialsUser;
+import com.youthconnect.youthconnect_id.skofficial.repository.SkOfficialRepo;
 import com.youthconnect.youthconnect_id.user.dto.PendingUserResponse;
 import com.youthconnect.youthconnect_id.user.model.User;
 import com.youthconnect.youthconnect_id.user.repository.UserRepo;
@@ -26,6 +28,9 @@ public class UserApprovalServiceImpl implements UserApprovalService {
 
     @Autowired
     private YouthProfileRepo youthProfileRepo;
+
+    @Autowired
+    private SkOfficialRepo skOfficialRepo;
 
     @Autowired
     private EmailService emailService;
@@ -59,7 +64,7 @@ public class UserApprovalServiceImpl implements UserApprovalService {
     }
 
     @Override
-    public boolean approveUser(int userId, int approvedByAdminId) {
+    public boolean approveUser(int userId, String approverEmail) {
         System.out.println("🟢 SERVICE: approveUser() called for userId=" + userId);
         
         Optional<User> userOpt = userRepo.findById(userId);
@@ -81,7 +86,8 @@ public class UserApprovalServiceImpl implements UserApprovalService {
         System.out.println("🟢 SERVICE: Youth name: " + firstName);
         
         // Update user status in a transaction
-        boolean updated = updateUserStatus(user, approvedByAdminId);
+        Integer approverId = skOfficialRepo.findByEmail(approverEmail).map(SkOfficialsUser::getAdminId).orElse(null);
+        boolean updated = updateUserStatus(user, approverId);
         
         if (!updated) {
             return false;
@@ -104,12 +110,12 @@ public class UserApprovalServiceImpl implements UserApprovalService {
     }
     
     @Transactional
-    private boolean updateUserStatus(User user, int approvedByAdminId) {
+    private boolean updateUserStatus(User user, Integer approverId) {
         try {
             // Update user status
             user.setStatus(User.STATUS_APPROVED);
             user.setActive(true);
-            user.setApprovedBy(approvedByAdminId);
+            user.setApprovedBy(approverId);
             user.setApprovedAt(LocalDateTime.now());
             userRepo.save(user);
             System.out.println("🟢 SERVICE: User status updated in database");

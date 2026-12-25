@@ -97,6 +97,24 @@ class ApiAccessTests extends ApiTestSupport {
     }
 
     @Test
+    void approvalRecordsTheSkOfficialWhoIsLoggedIn() throws Exception {
+        String path = "/api/admin/users/" + youth.getUserId() + "/approve";
+
+        // No SK official has this email, just like for an administrator
+        assertThat(call(ADMIN, "POST", path, "{}").getStatus()).isEqualTo(200);
+        assertThat(youth.getStatus()).isEqualTo(User.STATUS_APPROVED);
+        assertThat(youth.getApprovedBy()).isNull();
+
+        SkOfficialsUser official = new SkOfficialsUser();
+        official.setEmail("caller@test.local");
+        official.setPasswordHash("hash");
+        int officialId = skOfficialRepo.saveAndFlush(official).getAdminId();
+
+        assertThat(call(SK_OFFICIAL, "POST", path, "{\"adminId\":999}").getStatus()).isEqualTo(200);
+        assertThat(youth.getApprovedBy()).isEqualTo(officialId);
+    }
+
+    @Test
     void responsesHideCredentials() throws Exception {
         SkOfficialsUser official = new SkOfficialsUser();
         official.setEmail("sk@test.local");

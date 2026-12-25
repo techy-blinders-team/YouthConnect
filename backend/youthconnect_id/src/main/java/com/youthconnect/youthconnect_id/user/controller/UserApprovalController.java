@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,15 +38,12 @@ public class UserApprovalController {
     @PostMapping("/{userId}/approve")
     public ResponseEntity<?> approveUser(
             @PathVariable int userId,
-            @RequestBody(required = false) Map<String, Integer> body) {
+            Authentication authentication) {
         try {
             System.out.println("🔵 CONTROLLER: Approve endpoint called for userId=" + userId);
-            
-            // Get admin ID from request body (should come from JWT in production)
-            int adminId = body != null && body.containsKey("adminId") ? body.get("adminId") : 1;
-            
+
             System.out.println("🔵 CONTROLLER: Calling userApprovalService.approveUser()");
-            boolean success = userApprovalService.approveUser(userId, adminId);
+            boolean success = userApprovalService.approveUser(userId, authentication.getName());
             System.out.println("🔵 CONTROLLER: approveUser() returned: " + success);
             
             if (success) {
