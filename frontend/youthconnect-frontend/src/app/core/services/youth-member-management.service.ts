@@ -161,7 +161,7 @@ export class YouthMemberManagementService {
     return this.http.put<YouthUserAccount>(`${this.profilesUrl}/${youthId}/deactivate`, {});
   }
 
-  deleteYouthProfile(youthId: number): Observable<{ message: string } | string> {
-    return this.http.delete<{ message: string } | string>(`${this.profilesUrl}/${youthId}`);
+  deleteYouthProfile(youthId: number): Observable<string> {
+    return this.http.delete(`${this.profilesUrl}/${youthId}`, { responseType: 'text' });
   }
 }

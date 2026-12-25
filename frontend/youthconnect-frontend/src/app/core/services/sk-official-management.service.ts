@@ -62,8 +62,8 @@ export class SkOfficialManagementService {
     return this.http.put<SkOfficialAccount>(`${this.apiUrl}/${adminId}`, payload);
   }
 
-  deleteSkOfficial(adminId: number): Observable<{ message: string } | string> {
-    return this.http.delete<{ message: string } | string>(`${this.apiUrl}/${adminId}`);
+  deleteSkOfficial(adminId: number): Observable<string> {
+    return this.http.delete(`${this.apiUrl}/${adminId}`, { responseType: 'text' });
   }
 
   deactivateSkOfficial(adminId: number): Observable<SkOfficialAccount> {
