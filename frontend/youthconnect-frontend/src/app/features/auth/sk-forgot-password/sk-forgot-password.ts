@@ -44,7 +44,9 @@ export class SkForgotPasswordPage {
             },
             error: (error) => {
                 this.isLoading = false;
-                this.errorMessage = 'An error occurred. Please try again later.';
+                this.errorMessage = error.status === 429 && error.error?.message
+                    ? error.error.message
+                    : 'An error occurred. Please try again later.';
                 console.error('Forgot password error:', error);
             }
         });

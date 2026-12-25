@@ -1,7 +1,5 @@
 package com.youthconnect.youthconnect_id.ratelimit;
 
-import java.util.Locale;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,14 +16,10 @@ public class LoginAttempts {
 
     /** Counts an attempt. Returns false when the account had too many failed ones. */
     public boolean start(String portal, String email) {
-        return rateLimitService.tryConsume(key(portal, email), RateLimitType.FAILED_LOGIN);
+        return rateLimitService.tryConsume(RateLimitService.accountKey("login", portal, email), RateLimitType.FAILED_LOGIN);
     }
 
     public void succeeded(String portal, String email) {
-        rateLimitService.reset(key(portal, email));
-    }
-
-    private String key(String portal, String email) {
-        return "login:" + portal + ":" + (email == null ? "" : email.trim().toLowerCase(Locale.ROOT));
+        rateLimitService.reset(RateLimitService.accountKey("login", portal, email));
     }
 }
