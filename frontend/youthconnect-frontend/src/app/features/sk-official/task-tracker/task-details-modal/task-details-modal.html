@@ -1,0 +1,81 @@
+<div class="modal-overlay details-modal-overlay">
+  <div class="details-modal-content" (click)="$event.stopPropagation()">
+    <div class="details-modal-header">
+      <h2 class="details-modal-title">{{ taskingLabel(task().tasking) }}</h2>
+      <div class="details-modal-actions">
+        <button class="details-edit-btn" (click)="edit.emit()" title="Edit task">
+          <img src="assets/sk-official-events-icons/edit.svg" alt="Edit" width="20" height="20" />
+        </button>
+        <button class="details-delete-btn" (click)="delete.emit()" title="Delete task">
+          <img
+            src="assets/sk-official-events-icons/delete.svg"
+            alt="Delete"
+            width="20"
+            height="20"
+          />
+        </button>
+        <button class="details-close-btn" (click)="closed.emit()" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="details-modal-body-wrapper" appScrollShadows>
+      <div class="scroll-indicator scroll-indicator-top"></div>
+
+      <div class="details-modal-body">
+        <p class="detail-text">{{ task().taskDescription }}</p>
+
+        <div class="detail-info-row">
+          <span class="detail-info-label">SK INCHARGE:</span>
+          <span class="detail-info-value">{{ incharge() }}</span>
+        </div>
+
+        <div class="detail-info-row">
+          <span class="detail-info-label">NOTE/HYPERLINK:</span>
+          <span class="detail-info-value">
+            <a
+              *ngIf="task().hyperlink"
+              [href]="task().hyperlink"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ task().hyperlink }}</a
+            >
+            <span *ngIf="!task().hyperlink">-</span>
+          </span>
+        </div>
+
+        <div class="detail-info-row">
+          <span class="detail-info-label">STATUS:</span>
+          <span class="status-badge" [ngClass]="statusClass(task().status)">
+            {{ statusLabel(task().status) }}
+          </span>
+        </div>
+
+        <div class="detail-info-row">
+          <span class="detail-info-label">DUE DATE:</span>
+          <span class="detail-info-value">{{
+            task().dueDate ? formatDueDate(task().dueDate!) : 'No due date set'
+          }}</span>
+        </div>
+      </div>
+
+      <div class="scroll-indicator scroll-indicator-bottom"></div>
+    </div>
+
+    <div class="details-modal-footer">
+      <button
+        class="details-btn-task-action"
+        *ngIf="task().status !== 'DONE'"
+        (click)="goToNextStatus()"
+        [ngClass]="isWaiting() ? 'details-btn-in-progress' : 'details-btn-mark-done'"
+      >
+        {{
+          isWaiting()
+            ? 'Set as In Progress'
+            : 'Mark
+                    as Done'
+        }}
+      </button>
+      <span *ngIf="task().status === 'DONE'" class="details-task-done-badge">Done</span>
+    </div>
+  </div>
+</div>

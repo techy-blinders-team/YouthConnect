@@ -1,0 +1,414 @@
+@use 'colors';
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+  animation: modalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+
+  &.modal-small {
+    max-width: 450px;
+    max-height: auto;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-body-wrapper {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: colors.$gray-100;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray-400;
+    border-radius: 4px;
+
+    &:hover {
+      background: colors.$gray-475;
+    }
+  }
+}
+
+.scroll-indicator {
+  position: sticky;
+  left: 0;
+  right: 0;
+  height: 20px;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-indicator-top {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.scroll-indicator-bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .modal-content {
+    max-width: 95vw;
+    max-height: 90vh;
+    border-radius: 10px;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid colors.$gray-225;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, colors.$white 0%, colors.$gray-50 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: colors.$gray-900;
+  letter-spacing: -0.3px;
+}
+
+.close-btn {
+  background: colors.$gray-100;
+  border: none;
+  font-size: 20px;
+  color: colors.$gray-700;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.close-btn:hover {
+  background: colors.$gray-225;
+  color: colors.$gray-800;
+  transform: rotate(90deg);
+}
+
+.required {
+  color: colors.$red;
+  margin-left: 4px;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid colors.$gray-225;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  background: colors.$gray-50;
+  border-radius: 0 0 12px 12px;
+}
+
+.btn-cancel {
+  padding: 11px 28px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.btn-cancel {
+  background: white;
+  color: colors.$gray-800;
+  border: 1px solid colors.$gray-300;
+  box-shadow: none;
+}
+
+.btn-cancel:hover {
+  background-color: colors.$gray-100;
+  border-color: colors.$gray-425;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.confirmation-text {
+  font-size: 16px;
+  color: colors.$gray-800;
+  margin: 0 0 12px 0;
+  line-height: 1.6;
+}
+
+/* Details Modal Styles */
+.details-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  padding: 20px;
+  animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(2px);
+}
+
+// Status badge styles
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.status-badge.status-prio {
+  background-color: colors.$red-150;
+  color: colors.$red-text;
+}
+
+.status-badge.status-todo {
+  background-color: colors.$muted-100;
+  color: colors.$muted-700;
+}
+
+.status-badge.status-in_progress {
+  background-color: colors.$yellow-100;
+  color: colors.$yellow-text;
+}
+
+.status-badge.status-done {
+  background-color: colors.$green-100;
+  color: colors.$green-text;
+}
+
+.status-badge.status-custom {
+  background-color: #d1ecf1;
+  color: colors.$info-text;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  // Mobile table responsive fixes
+
+  .modal-content {
+    max-width: 98%;
+    max-height: 80vh;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  // Mobile table responsive fixes for smaller screens
+
+  .status-badge {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .description {
+    font-size: 0.85rem;
+  }
+
+  .modal-header {
+    padding: 16px 18px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+  }
+
+  .close-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .modal-body {
+    padding: 0 18px;
+  }
+
+  .modal-footer {
+    padding: 14px 18px;
+  }
+
+  .btn-cancel {
+    padding: 10px 24px;
+    font-size: 13px;
+  }
+
+  .confirmation-text {
+    font-size: 15px;
+  }
+
+  .modal-content {
+    max-width: 98%;
+    max-height: 75vh;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}
+
+@media (max-width: 320px) {
+  // Mobile table responsive fixes for very small screens
+
+  .status-badge {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .description {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .modal-header {
+    padding: 14px 16px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+
+  .close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .modal-body {
+    padding: 0 16px;
+  }
+
+  .modal-footer {
+    padding: 12px 16px;
+  }
+
+  .btn-cancel {
+    padding: 9px 20px;
+    font-size: 12px;
+  }
+
+  .confirmation-text {
+    font-size: 14px;
+  }
+
+  .modal-content {
+    max-width: 98%;
+    max-height: 70vh;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}
+
+/* Responsive pagination */

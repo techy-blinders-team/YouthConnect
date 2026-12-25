@@ -1,0 +1,257 @@
+<div class="modal-overlay">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">{{ task() ? 'Edit Task' : 'Create New Task' }}</h2>
+        <p class="modal-subtitle">
+          {{ task() ? 'Update task details' : 'Set up and organize a new task' }}
+        </p>
+      </div>
+      <button class="close-btn" (click)="closed.emit()">✕</button>
+    </div>
+
+    <div class="modal-body-wrapper" appScrollShadows>
+      <div class="scroll-indicator scroll-indicator-top"></div>
+
+      <form [formGroup]="form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="taskingType" class="form-label"
+              >Tasking/Committee<span class="required">*</span></label
+            >
+            <select
+              id="taskingType"
+              class="form-input"
+              [class.select-placeholder]="!form.get('taskingType')?.value"
+              formControlName="taskingType"
+            >
+              <option [ngValue]="null" disabled hidden>Select a tasking/committee</option>
+              <option *ngFor="let tasking of taskings" [value]="tasking">
+                {{ taskingLabel(tasking) }}
+              </option>
+              <option value="CUSTOM">CUSTOM</option>
+            </select>
+            <div
+              *ngIf="form.get('taskingType')?.invalid && form.get('taskingType')?.touched"
+              class="form-error"
+            >
+              <span *ngIf="form.get('taskingType')?.hasError('required')"
+                >Tasking/Committee is required</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="form.get('taskingType')?.value === 'CUSTOM'">
+            <label for="customTasking" class="form-label"
+              >Custom Tasking/Committee<span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="customTasking"
+              class="form-input"
+              placeholder="Enter custom tasking/committee"
+              formControlName="customTasking"
+              maxlength="50"
+            />
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('customTasking')?.invalid && form.get('customTasking')?.touched"
+              >
+                <span *ngIf="form.get('customTasking')?.hasError('required')"
+                  >Custom tasking is required</span
+                >
+                <span *ngIf="form.get('customTasking')?.hasError('maxlength')"
+                  >Cannot exceed 50 characters</span
+                >
+              </div>
+              <span
+                class="char-counter"
+                [class.char-limit]="(form.get('customTasking')?.value?.length || 0) >= 50"
+                >{{ form.get('customTasking')?.value?.length || 0 }}/50</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description" class="form-label"
+              >Description of Tasks<span class="required">*</span></label
+            >
+            <textarea
+              id="description"
+              class="form-textarea"
+              placeholder="Enter task description"
+              rows="5"
+              formControlName="taskDescription"
+              maxlength="500"
+            ></textarea>
+            <div class="field-meta">
+              <div
+                class="form-error"
+                *ngIf="form.get('taskDescription')?.invalid && form.get('taskDescription')?.touched"
+              >
+                <span *ngIf="form.get('taskDescription')?.hasError('required')"
+                  >Description is required</span
+                >
+                <span *ngIf="form.get('taskDescription')?.hasError('maxlength')"
+                  >Cannot exceed 500 characters</span
+                >
+              </div>
+              <span
+                class="char-counter"
+                [class.char-limit]="(form.get('taskDescription')?.value?.length || 0) >= 500"
+                >{{ form.get('taskDescription')?.value?.length || 0 }}/500</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="skIncharge" class="form-label"
+              >SK Incharge<span class="required">*</span></label
+            >
+            <select
+              id="skIncharge"
+              class="form-input"
+              [class.select-placeholder]="!form.get('skIncharge')?.value"
+              formControlName="skIncharge"
+            >
+              <option [ngValue]="null" disabled hidden>Select SK Official</option>
+              <option *ngFor="let official of officialNames()" [value]="official">
+                {{ official }} - SK Official
+              </option>
+            </select>
+            <div
+              *ngIf="form.get('skIncharge')?.invalid && form.get('skIncharge')?.touched"
+              class="form-error"
+            >
+              <span *ngIf="form.get('skIncharge')?.hasError('required')"
+                >SK Incharge is required</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="hyperlink" class="form-label">Notes/Hyperlink</label>
+            <input
+              type="text"
+              id="hyperlink"
+              class="form-input"
+              placeholder="Enter notes/hyperlink (Optional)"
+              formControlName="hyperlink"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="status" class="form-label">Status<span class="required">*</span></label>
+            <select
+              id="status"
+              class="form-input"
+              [class.select-placeholder]="!form.get('status')?.value"
+              formControlName="status"
+            >
+              <option [ngValue]="null" disabled hidden>Select status</option>
+              <option value="PRIO">PRIO</option>
+              <option value="TODO">TO DO</option>
+              <option value="IN_PROGRESS">IN PROGRESS</option>
+              <option value="DONE">DONE</option>
+              <option value="CUSTOM">CUSTOM</option>
+            </select>
+            <div
+              *ngIf="form.get('status')?.invalid && form.get('status')?.touched"
+              class="form-error"
+            >
+              <span *ngIf="form.get('status')?.hasError('required')">Status is required</span>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="form.get('status')?.value === 'CUSTOM'">
+            <label for="customStatus" class="form-label"
+              >Custom Status<span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="customStatus"
+              class="form-input"
+              placeholder="Enter custom status"
+              formControlName="customStatus"
+            />
+            <div
+              *ngIf="form.get('customStatus')?.invalid && form.get('customStatus')?.touched"
+              class="form-error"
+            >
+              <span *ngIf="form.get('customStatus')?.hasError('required')"
+                >Custom status is required</span
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dueDate" class="form-label">Due Date<span class="required">*</span></label>
+            <input
+              type="datetime-local"
+              id="dueDate"
+              class="form-input"
+              placeholder="Select due date and time"
+              formControlName="dueDate"
+            />
+            <div
+              *ngIf="form.get('dueDate')?.invalid && form.get('dueDate')?.touched"
+              class="form-error"
+            >
+              <span *ngIf="form.get('dueDate')?.hasError('required')">Due date is required</span>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div class="scroll-indicator scroll-indicator-bottom"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closed.emit()" [disabled]="isSaving">Cancel</button>
+      <button class="btn-create" (click)="submit()" [disabled]="form.invalid || isSaving">
+        {{
+          isSaving
+            ? task()
+              ? 'Updating...'
+              : 'Creating...'
+            : task()
+              ? 'Update Task'
+              : 'Create
+                    Task'
+        }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="pendingRequest as request">
+  <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">Confirm Update</h2>
+      </div>
+      <button class="close-btn" (click)="pendingRequest = null">✕</button>
+    </div>
+
+    <div class="modal-body-wrapper">
+      <div class="modal-body">
+        <p class="confirmation-text">Are you sure you want to update this task?</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="pendingRequest = null"
+        [disabled]="isSaving"
+      >
+        Cancel
+      </button>
+      <button type="button" class="btn-confirm-edit" (click)="save(request)" [disabled]="isSaving">
+        {{ isSaving ? 'Updating...' : 'Update' }}
+      </button>
+    </div>
+  </div>
+</div>

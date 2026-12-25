@@ -1,627 +1,212 @@
-import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TaskTrackerService } from '../services/task-tracker.service';
-import { TaskResponse, TaskRequest, TaskEditRequest } from '@core/models/task.model';
 import { Tasking, TaskStatus } from '@core/models/enums';
+import { TaskEditRequest, TaskResponse } from '@core/models/task.model';
 import { SkOfficialManagementService } from '@core/services/sk-official-management.service';
-import { SkOfficialProfileService } from '../services/sk-official-profile.service';
 import { Pagination } from '@shared/pagination/pagination';
 import { pageItems } from '@shared/pagination/paging';
 import { PageToasts } from '@shared/toast-stack/page-toasts';
 import { ToastStack } from '@shared/toast-stack/toast-stack';
-import { ScrollShadows } from '@shared/scroll-shadows/scroll-shadows';
+import { matchesSearch } from '@shared/utils/search';
+import { SkOfficialProfileService } from '../services/sk-official-profile.service';
+import { TaskTrackerService } from '../services/task-tracker.service';
+import { TaskDetailsModal } from './task-details-modal/task-details-modal';
+import {
+  compareTasks,
+  formatDueDate,
+  isKnownStatus,
+  statusClass,
+  statusLabel,
+  taskingLabel,
+} from './task-display';
+import { TaskFormModal } from './task-form-modal/task-form-modal';
 
-interface SkOfficialOption {
-  adminId: number;
-  fullName: string;
-  email: string;
-  position: string;
-}
+type TaskTab = 'all' | 'assigned';
 
+/** The tasks of the SK officials. */
 @Component({
   selector: 'app-task-tracker',
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, Pagination, ToastStack, ScrollShadows],
+  imports: [CommonModule, FormsModule, Pagination, ToastStack, TaskDetailsModal, TaskFormModal],
   providers: [PageToasts],
   templateUrl: './task-tracker.html',
   styleUrl: './task-tracker.scss',
 })
 export class TaskTracker implements OnInit {
-  private toasts = inject(PageToasts);
-  private taskService = inject(TaskTrackerService);
-  private skOfficialService = inject(SkOfficialManagementService);
-  private profileService = inject(SkOfficialProfileService);
-  private fb = inject(FormBuilder);
+  private readonly taskService = inject(TaskTrackerService);
+  private readonly officialService = inject(SkOfficialManagementService);
+  private readonly profileService = inject(SkOfficialProfileService);
+  private readonly toasts = inject(PageToasts);
 
-  // State
-  isModalOpen = false;
-  isDetailsModalOpen = false;
-  isLoading = false;
-  isEditing = false;
-  currentEditingTaskId: number | null = null;
-  successMessage = '';
-  errorMessage = '';
-  searchTerm = '';
-  selectedTask: TaskResponse | null = null;
-
-  // Tab state
-  activeTab: 'all' | 'assigned' = 'all';
-
-  // Filter state
-  selectedTaskingFilter: string = 'ALL';
-  selectedSkInchargeFilter: string = 'ALL';
-  selectedStatusFilter: string = 'ALL';
-
-  taskStatusFilterOptions = [
-    { value: 'ALL',         label: 'All Statuses' },
-    { value: 'PRIO',        label: 'PRIO' },
-    { value: 'TODO',        label: 'TO DO' },
+  protected readonly TaskStatus = TaskStatus;
+  protected readonly taskings = Object.values(Tasking);
+  protected readonly statusFilters = [
+    { value: 'ALL', label: 'All Statuses' },
+    { value: 'PRIO', label: 'PRIO' },
+    { value: 'TODO', label: 'TO DO' },
     { value: 'IN_PROGRESS', label: 'IN PROGRESS' },
-    { value: 'DONE',        label: 'DONE' },
-    { value: 'CUSTOM',      label: 'CUSTOM' },
+    { value: 'DONE', label: 'DONE' },
+    { value: 'CUSTOM', label: 'CUSTOM' },
   ];
 
-  // Pagination for tasks
-  private allTasksCurrentPage: number = 1;
-  private assignedTasksCurrentPage: number = 1;
-  tasksItemsPerPage: number = 15;
+  protected readonly pageSize = 15;
+  protected readonly page = signal(1);
+  protected readonly tab = signal<TaskTab>('all');
+  protected readonly search = signal('');
+  protected readonly taskingFilter = signal('ALL');
+  protected readonly inchargeFilter = signal('ALL');
+  protected readonly statusFilter = signal('ALL');
+  protected readonly tasks = signal<TaskResponse[]>([]);
+  protected readonly officialNames = signal<string[]>([]);
+  protected readonly viewedTask = signal<TaskResponse | null>(null);
+  protected readonly deletingTask = signal<TaskResponse | null>(null);
+  /** What the form is open for: a task to change, "new", or nothing. */
+  protected readonly formTarget = signal<TaskResponse | 'new' | null>(null);
+  protected isLoading = false;
+  protected isDeleting = false;
+  protected errorMessage = '';
 
-  // Cache flag to prevent reloading
-  private tasksLoaded = false;
-  // Task to auto-open from dashboard navigation
-  private pendingOpenTaskId: number | null = null;
+  private readonly me = signal({ adminId: 0, name: 'SK Official' });
 
-  // Tasks data
-  tasks: TaskResponse[] = [];
-  filteredTasks: TaskResponse[] = [];
+  protected readonly shownTasks = computed(() =>
+    this.tasks()
+      .filter(
+        (task) =>
+          (this.tab() === 'all' ||
+            task.adminId === this.me().adminId ||
+            task.skIncharge === this.me().name) &&
+          (this.taskingFilter() === 'ALL' || task.tasking === this.taskingFilter()) &&
+          (this.inchargeFilter() === 'ALL' || task.skIncharge === this.inchargeFilter()) &&
+          this.matchesStatus(task) &&
+          matchesSearch(this.search(), [task.taskDescription, task.tasking, task.skIncharge]),
+      )
+      .sort(compareTasks),
+  );
+  protected readonly pageTasks = computed(() =>
+    pageItems(this.shownTasks(), this.page(), this.pageSize),
+  );
+  protected readonly isFiltered = computed(
+    () =>
+      !!this.search() ||
+      [this.taskingFilter(), this.inchargeFilter(), this.statusFilter()].some(
+        (value) => value !== 'ALL',
+      ),
+  );
 
-  // SK Officials list for dropdown
-  skOfficials: SkOfficialOption[] = [];
+  protected readonly formatDueDate = formatDueDate;
+  protected readonly isKnownStatus = isKnownStatus;
+  protected readonly statusClass = statusClass;
+  protected readonly statusLabel = statusLabel;
+  protected readonly taskingLabel = taskingLabel;
 
-  // Form
-  taskForm!: FormGroup;
+  ngOnInit(): void {
+    // The dashboard can open this page on a tab, with a task to show
+    const { activeTab, openTaskId } = history.state ?? {};
+    this.tab.set(activeTab || 'all');
 
-  currentAdminId = 0;
-  skOfficialName = 'SK Official';
-
-  // Enums for template
-  TaskStatus = TaskStatus;
-  Tasking = Tasking;
-  taskingOptions = Object.values(Tasking);
-  taskStatusOptions = Object.values(TaskStatus);
-  isEditConfirmationModalOpen = false;
-  pendingEditPayload: TaskEditRequest | null = null;
-  isDeleteConfirmationModalOpen = false;
-  pendingDeleteTaskId: number | null = null;
-  pendingDeleteTaskTitle: string = '';
-
-  constructor() {
-    this.initForm();
+    this.profileService.getProfile().subscribe((profile) => this.me.set(profile));
+    this.officialService.getSkOfficials().subscribe({
+      next: (officials) =>
+        this.officialNames.set(
+          officials.map((official) => `${official.firstName} ${official.lastName}`.trim()),
+        ),
+      error: (error) => console.error('Error loading SK officials:', error),
+    });
+    this.loadTasks(openTaskId);
   }
 
-  initForm() {
-    this.taskForm = this.fb.group({
-      taskingType: [null, Validators.required],
-      customTasking: ['', [Validators.maxLength(50)]],
-      taskDescription: ['', [Validators.required, Validators.maxLength(500)]],
-      skIncharge: [null, [Validators.required]],
-      hyperlink: [''],
-      status: [null, Validators.required],
-      dueDate: ['', Validators.required],
-      customStatus: ['']
-    });
-
-    // Conditional validation for customTasking
-    this.taskForm.get('taskingType')?.valueChanges.subscribe(value => {
-      const customTaskingControl = this.taskForm.get('customTasking');
-      if (value === 'CUSTOM') {
-        customTaskingControl?.setValidators([Validators.required, Validators.maxLength(50)]);
-      } else {
-        customTaskingControl?.clearValidators();
-      }
-      customTaskingControl?.updateValueAndValidity();
-    });
-
-    // Add conditional validation for customStatus
-    this.taskForm.get('status')?.valueChanges.subscribe(status => {
-      const customStatusControl = this.taskForm.get('customStatus');
-      if (status === 'CUSTOM') {
-        customStatusControl?.setValidators([Validators.required]);
-      } else {
-        customStatusControl?.clearValidators();
-      }
-      customStatusControl?.updateValueAndValidity();
-    });
+  protected switchTab(tab: TaskTab): void {
+    this.tab.set(tab);
+    this.taskingFilter.set('ALL');
+    this.inchargeFilter.set('ALL');
+    this.statusFilter.set('ALL');
+    this.page.set(1);
   }
 
-  ngOnInit() {
-    // Capture nav state immediately before anything clears it
-    const navState = history.state;
-    if (navState?.activeTab) {
-      this.activeTab = navState.activeTab;
-    }
-    this.pendingOpenTaskId = navState?.openTaskId ?? null;
-
-    this.loadSkOfficialProfile();
-    this.loadSkOfficials();
-    this.loadTasks();
+  protected inchargeOf(task: TaskResponse): string {
+    const me = this.me();
+    return (
+      task.skIncharge || (task.adminId === me.adminId ? me.name : `SK Official #${task.adminId}`)
+    );
   }
 
-  loadSkOfficialProfile() {
-    this.profileService.getProfile().subscribe(profile => {
-      this.currentAdminId = profile.adminId;
-      this.skOfficialName = profile.name;
-    });
-  }
+  protected createTask(request: TaskEditRequest): void {
+    this.isLoading = true;
+    this.toasts.show('Creating task...');
 
-  loadSkOfficials() {
-    this.skOfficialService.getSkOfficials().subscribe({
-      next: (officials) => {
-        this.skOfficials = officials.map(official => ({
-          adminId: official.adminId,
-          fullName: `${official.firstName} ${official.lastName}`.trim(),
-          email: official.email,
-          position: 'SK Official' // Default position since it's not in the model
-        }));
+    this.taskService.createTask({ ...request, adminId: this.me().adminId }).subscribe({
+      next: (task) => {
+        this.tasks.update((tasks) => [task, ...tasks]);
+        this.isLoading = false;
+        this.toasts.show('Task created successfully! Email notification sent.');
       },
       error: (error) => {
-        console.error('Error loading SK Officials list:', error);
-      }
+        console.error('Error creating task:', error);
+        this.isLoading = false;
+        this.toasts.error('Failed to create task');
+      },
     });
   }
 
-  loadTasks() {
-    // Only load if not already loaded
-    if (this.tasksLoaded && this.tasks.length > 0) {
-      return;
-    }
+  protected setStatus(task: TaskResponse, status: TaskStatus): void {
+    this.taskService.updateTaskStatus(task.taskId, status).subscribe({
+      next: (updated) => {
+        this.replaceTask(updated);
+        this.toasts.show(`Task status updated to ${status}`);
+      },
+      error: (error) => {
+        console.error('Error updating status:', error);
+        this.errorMessage = 'Failed to update task status';
+      },
+    });
+  }
 
+  protected replaceTask(changed: TaskResponse): void {
+    this.tasks.update((tasks) =>
+      tasks.map((task) => (task.taskId === changed.taskId ? changed : task)),
+    );
+    this.viewedTask.update((task) => (task?.taskId === changed.taskId ? changed : task));
+  }
+
+  protected deleteTask({ taskId }: TaskResponse): void {
+    this.isDeleting = true;
+    this.taskService.deleteTask(taskId).subscribe({
+      next: () => {
+        this.tasks.update((tasks) => tasks.filter((task) => task.taskId !== taskId));
+        this.isDeleting = false;
+        this.deletingTask.set(null);
+        this.toasts.show('Task deleted successfully!');
+      },
+      error: (error) => {
+        console.error('Error deleting task:', error);
+        this.errorMessage = 'Failed to delete task';
+        this.isDeleting = false;
+      },
+    });
+  }
+
+  private loadTasks(openTaskId?: number): void {
     this.isLoading = true;
-    this.errorMessage = '';
-
     this.taskService.getAllTasks().subscribe({
       next: (tasks) => {
-        this.tasks = tasks;
-        this.applyFilters();
-        this.tasksLoaded = true;
+        this.tasks.set(tasks);
         this.isLoading = false;
-
-        // Auto-open details modal if navigated from dashboard
-        if (this.pendingOpenTaskId !== null) {
-          const task = this.tasks.find(t => t.taskId === this.pendingOpenTaskId);
-          if (task) {
-            this.openDetailsModal(task);
-          }
-          this.pendingOpenTaskId = null;
-        }
+        this.viewedTask.set(tasks.find((task) => task.taskId === openTaskId) ?? null);
       },
       error: (error) => {
         console.error('Error loading tasks:', error);
         this.errorMessage = 'Failed to load tasks';
         this.isLoading = false;
-      }
-    });
-  }
-
-  switchTab(tab: 'all' | 'assigned') {
-    this.activeTab = tab;
-    this.selectedTaskingFilter = 'ALL';
-    this.selectedSkInchargeFilter = 'ALL';
-    this.selectedStatusFilter = 'ALL';
-    this.applyFilters();
-  }
-
-  applyFilters(resetPage: boolean = true) {
-    let filtered = [...this.tasks];
-
-    // Apply tab filter
-    if (this.activeTab === 'assigned') {
-      filtered = filtered.filter(task =>
-        task.adminId === this.currentAdminId ||
-        task.skIncharge === this.skOfficialName
-      );
-    }
-
-    // Apply tasking filter
-    if (this.selectedTaskingFilter !== 'ALL') {
-      filtered = filtered.filter(task => task.tasking === this.selectedTaskingFilter);
-    }
-
-    // Apply SK Incharge filter
-    if (this.selectedSkInchargeFilter !== 'ALL') {
-      filtered = filtered.filter(task => task.skIncharge === this.selectedSkInchargeFilter);
-    }
-
-    // Apply status filter
-    if (this.selectedStatusFilter !== 'ALL') {
-      filtered = filtered.filter(task => task.status === this.selectedStatusFilter);
-    }
-
-    // Apply search filter
-    if (this.searchTerm.trim()) {
-      const lowerTerm = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(task =>
-        task.taskDescription?.toLowerCase().includes(lowerTerm) ||
-        task.tasking?.toLowerCase().includes(lowerTerm) ||
-        task.skIncharge?.toLowerCase().includes(lowerTerm)
-      );
-    }
-
-    // Sort: DONE tasks go to the bottom, then by nearest due date; no due date goes last within each group
-    filtered.sort((a, b) => {
-      const aDone = a.status === 'DONE' ? 1 : 0;
-      const bDone = b.status === 'DONE' ? 1 : 0;
-      if (aDone !== bDone) return aDone - bDone;
-
-      if (!a.dueDate && !b.dueDate) return 0;
-      if (!a.dueDate) return 1;
-      if (!b.dueDate) return -1;
-      return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
-    });
-
-    this.filteredTasks = filtered;
-
-    if (resetPage) {
-      this.tasksCurrentPage = 1;
-    }
-  }
-
-  onTaskingFilterChange(value: string) {
-    this.selectedTaskingFilter = value;
-    this.applyFilters(true);
-  }
-
-  onSkInchargeFilterChange(value: string) {
-    this.selectedSkInchargeFilter = value;
-    this.applyFilters(true);
-  }
-
-  onStatusFilterChange(value: string) {
-    this.selectedStatusFilter = value;
-    this.applyFilters(true);
-  }
-
-  searchTasks(term: string) {
-    this.searchTerm = term;
-    this.applyFilters(true);
-  }
-
-  openModal() {
-    this.isEditing = false;
-    this.currentEditingTaskId = null;
-    this.taskForm.reset();
-    this.isModalOpen = true;
-  }
-
-  openEditModal(task: TaskResponse) {
-    this.isEditing = true;
-    this.currentEditingTaskId = task.taskId;
-
-    const isKnownTasking = (Object.values(Tasking) as string[]).includes(task.tasking);
-    const taskingType = isKnownTasking ? task.tasking : 'CUSTOM';
-    const customTasking = isKnownTasking ? '' : task.tasking;
-
-    const knownStatuses = ['PRIO', 'TODO', 'IN_PROGRESS', 'DONE'];
-    const isKnownStatus = knownStatuses.includes(task.status);
-    const statusValue = isKnownStatus ? task.status : 'CUSTOM';
-    const customStatusValue = isKnownStatus ? '' : task.status;
-
-    this.taskForm.patchValue({
-      taskingType,
-      customTasking,
-      taskDescription: task.taskDescription || '',
-      skIncharge: task.skIncharge || '',
-      hyperlink: task.hyperlink || '',
-      status: statusValue,
-      dueDate: task.dueDate ? this.formatDateForInput(task.dueDate) : '',
-      customStatus: customStatusValue
-    });
-    this.isModalOpen = true;
-  }
-
-  closeModal() {
-    this.isModalOpen = false;
-    this.taskForm.reset();
-    this.isEditing = false;
-    this.currentEditingTaskId = null;
-  }
-
-  openDetailsModal(task: TaskResponse) {
-    this.selectedTask = task;
-    this.isDetailsModalOpen = true;
-  }
-
-  closeDetailsModal() {
-    this.isDetailsModalOpen = false;
-    this.selectedTask = null;
-  }
-
-  createTask() {
-    if (this.taskForm.invalid) {
-      this.errorMessage = 'Please fill in all required fields correctly';
-      Object.keys(this.taskForm.controls).forEach(key => {
-        this.taskForm.get(key)?.markAsTouched();
-      });
-      return;
-    }
-
-    const formValue = this.taskForm.value;
-
-    const request: TaskRequest = {
-      adminId: this.currentAdminId,
-      tasking: this.getResolvedTasking(formValue),
-      taskDescription: formValue.taskDescription,
-      skIncharge: formValue.skIncharge,
-      hyperlink: formValue.hyperlink || undefined,
-      dueDate: formValue.dueDate || undefined,
-      status: this.getResolvedStatus(formValue) as TaskStatus,
-    };
-
-    this.isLoading = true;
-
-    // Optimistic UI update - add task immediately to the list
-    const optimisticTask: TaskResponse = {
-      taskId: Date.now(), // Temporary ID
-      adminId: this.currentAdminId,
-      tasking: request.tasking,
-      taskDescription: request.taskDescription,
-      skIncharge: request.skIncharge,
-      hyperlink: request.hyperlink,
-      status: request.status || TaskStatus.PRIO,
-      dueDate: request.dueDate,
-      createdAt: new Date().toISOString()
-    };
-
-    // Add to the beginning of the list for immediate feedback
-    this.tasks.unshift(optimisticTask);
-    this.filteredTasks = [...this.tasks];
-
-    // Close modal immediately for better UX
-    this.closeModal();
-    this.toasts.show('Creating task...');
-
-    this.taskService.createTask(request).subscribe({
-      next: (response) => {
-        // Replace optimistic task with real one from server
-        const index = this.tasks.findIndex(t => t.taskId === optimisticTask.taskId);
-        if (index !== -1) {
-          this.tasks[index] = response;
-        } else {
-          this.tasks.unshift(response);
-        }
-        this.applyFilters();
-        this.toasts.show('Task created successfully! Email notification sent.');
-        this.isLoading = false;
       },
-      error: (error) => {
-        console.error('Error creating task:', error);
-        // Remove optimistic task on error
-        this.tasks = this.tasks.filter(t => t.taskId !== optimisticTask.taskId);
-        this.applyFilters();
-        this.errorMessage = 'Failed to create task';
-        this.toasts.show('Failed to create task', 'error');
-        this.isLoading = false;
-      }
     });
   }
 
-  closeEditConfirmationModal(): void {
-    this.isEditConfirmationModalOpen = false;
-    this.pendingEditPayload = null;
-  }
-
-  confirmEditSubmission(): void {
-    if (!this.pendingEditPayload || !this.currentEditingTaskId) {
-      return;
-    }
-
-    this.isLoading = true;
-
-    const taskId = this.currentEditingTaskId;
-    const request = this.pendingEditPayload;
-
-    this.taskService.editTask(taskId, request).subscribe({
-      next: (response) => {
-        const index = this.tasks.findIndex(t => t.taskId === taskId);
-        if (index !== -1) {
-          this.tasks[index] = response;
-          this.applyFilters();
-
-          // Update selected task if it's currently being viewed in details modal
-          if (this.selectedTask && this.selectedTask.taskId === taskId) {
-            this.selectedTask = response;
-          }
-        }
-        this.toasts.show('Task updated successfully!');
-        this.isLoading = false;
-        this.closeEditConfirmationModal();
-        this.closeModal();
-      },
-      error: (error) => {
-        console.error('Error updating task:', error);
-        this.errorMessage = 'Failed to update task';
-        this.isLoading = false;
-      }
-    });
-  }
-
-  closeDeleteConfirmationModal(): void {
-    this.isDeleteConfirmationModalOpen = false;
-    this.pendingDeleteTaskId = null;
-    this.pendingDeleteTaskTitle = '';
-  }
-
-  confirmDeleteSubmission(): void {
-    if (!this.pendingDeleteTaskId) {
-      return;
-    }
-
-    this.isLoading = true;
-
-    this.taskService.deleteTask(this.pendingDeleteTaskId).subscribe({
-      next: () => {
-        this.tasks = this.tasks.filter(t => t.taskId !== this.pendingDeleteTaskId);
-        this.applyFilters();
-        this.toasts.show('Task deleted successfully!');
-        this.isLoading = false;
-        this.closeDeleteConfirmationModal();
-        this.closeDetailsModal();
-      },
-      error: (error) => {
-        console.error('Error deleting task:', error);
-        this.errorMessage = 'Failed to delete task';
-        this.isLoading = false;
-      }
-    });
-  }
-
-  saveTask() {
-    if (this.isEditing) {
-      // Show confirmation modal for edit
-      if (!this.currentEditingTaskId) {
-        this.errorMessage = 'Task ID not found';
-        return;
-      }
-
-      if (this.taskForm.invalid) {
-        this.errorMessage = 'Please fill in all required fields correctly';
-        Object.keys(this.taskForm.controls).forEach(key => {
-          this.taskForm.get(key)?.markAsTouched();
-        });
-        return;
-      }
-
-      const formValue = this.taskForm.value;
-
-      const request: TaskEditRequest = {
-        tasking: this.getResolvedTasking(formValue),
-        taskDescription: formValue.taskDescription,
-        skIncharge: formValue.skIncharge,
-        hyperlink: formValue.hyperlink || undefined,
-        dueDate: formValue.dueDate || undefined,
-        status: this.getResolvedStatus(formValue) as TaskStatus,
-      };
-
-      this.pendingEditPayload = request;
-      this.isEditConfirmationModalOpen = true;
-    } else {
-      this.createTask();
-    }
-  }
-
-  deleteTask(taskId: number) {
-    const task = this.tasks.find(t => t.taskId === taskId);
-    if (task) {
-      this.pendingDeleteTaskId = taskId;
-      this.pendingDeleteTaskTitle = this.getTaskingDisplayName(task.tasking);
-      this.isDeleteConfirmationModalOpen = true;
-    }
-  }
-
-  updateTaskStatus(taskId: number, newStatus: string) {
-    this.taskService.updateTaskStatus(taskId, newStatus as TaskStatus).subscribe({
-      next: (response) => {
-        const index = this.tasks.findIndex(t => t.taskId === taskId);
-        if (index !== -1) {
-          this.tasks[index] = response;
-          this.applyFilters();
-
-          // Update selected task if it's currently being viewed in details modal
-          if (this.selectedTask && this.selectedTask.taskId === taskId) {
-            this.selectedTask = response;
-          }
-        }
-        this.toasts.show(`Task status updated to ${newStatus}`);
-      },
-      error: (error) => {
-        console.error('Error updating status:', error);
-        this.errorMessage = 'Failed to update task status';
-      }
-    });
-  }
-
-  setAsInProgress(taskId: number) {
-    this.updateTaskStatus(taskId, 'IN_PROGRESS');
-  }
-
-  getResolvedTasking(formValue: { taskingType: string; customTasking: string }): string {
-    return formValue.taskingType === 'CUSTOM'
-      ? (formValue.customTasking || '').trim()
-      : (formValue.taskingType || '');
-  }
-
-  getResolvedStatus(formValue: { status: string; customStatus: string }): string {
-    return formValue.status === 'CUSTOM'
-      ? (formValue.customStatus || '').trim()
-      : (formValue.status || '');
-  }
-
-  formatStatusLabel(status: string): string {
-    return (status || '').toUpperCase().replace(/_/g, ' ');
-  }
-
-  getStatusClass(status: string): string {
-    const known: Record<string, string> = {
-      'PRIO':        'status-prio',
-      'TODO':        'status-todo',
-      'IN_PROGRESS': 'status-in_progress',
-      'DONE':        'status-done',
-    };
-    return known[status?.toUpperCase()] ?? 'status-custom';
-  }
-
-  isCustomStatus(status: string): boolean {
-    const known = ['PRIO', 'TODO', 'IN_PROGRESS', 'DONE'];
-    return !known.includes(status?.toUpperCase());
-  }
-
-  getTaskingDisplayName(tasking: string): string {
-    return tasking.replace(/_/g, ' ');
-  }
-
-  getSkOfficialName(adminId: number): string {
-    if (adminId === this.currentAdminId) {
-      return this.skOfficialName;
-    }
-    return `SK Official #${adminId}`;
-  }
-
-  formatDate(dateString?: string): string {
-    if (!dateString) return 'No date set';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
-  formatDateForInput(dateString?: string): string {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  }
-
-  // Pagination getters and methods
-  get tasksCurrentPage(): number {
-    return this.activeTab === 'all' ? this.allTasksCurrentPage : this.assignedTasksCurrentPage;
-  }
-
-  set tasksCurrentPage(value: number) {
-    if (this.activeTab === 'all') {
-      this.allTasksCurrentPage = value;
-    } else {
-      this.assignedTasksCurrentPage = value;
-    }
-  }
-
-  get paginatedTasks(): TaskResponse[] {
-    return pageItems(this.filteredTasks, this.tasksCurrentPage, this.tasksItemsPerPage);
-  }
-
-  trackByTaskId(index: number, task: TaskResponse): number {
-    return task.taskId;
+  private matchesStatus(task: TaskResponse): boolean {
+    const filter = this.statusFilter();
+    return (
+      filter === 'ALL' ||
+      task.status === filter ||
+      (filter === 'CUSTOM' && !isKnownStatus(task.status))
+    );
   }
 }
