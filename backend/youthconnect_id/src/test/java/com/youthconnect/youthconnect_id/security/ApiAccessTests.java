@@ -72,6 +72,15 @@ class ApiAccessTests extends ApiTestSupport {
     }
 
     @Test
+    void youthCanListEventsButNotCreateThem() throws Exception {
+        String event = "{\"title\":\"Event\",\"description\":\"Text\",\"location\":\"Hall\",\"createdByAdminId\":1,\"eventDate\":\"2027-01-01T10:00:00\"}";
+
+        assertThat(call(YOUTH, "GET", "/api/sk/events", "").getStatus()).isEqualTo(200);
+        assertThat(call(YOUTH, "POST", "/api/sk/events", event).getStatus()).isEqualTo(403);
+        assertThat(call(SK_OFFICIAL, "POST", "/api/sk/events", event).getStatus()).isEqualTo(201);
+    }
+
+    @Test
     void administratorKeepsFullAccess() throws Exception {
         assertThat(call(ADMIN, "GET", "/api/administrator/administrators", "").getStatus()).isEqualTo(200);
         assertThat(call(ADMIN, "GET", "/api/administrator/system-control/status", "").getStatus()).isEqualTo(200);

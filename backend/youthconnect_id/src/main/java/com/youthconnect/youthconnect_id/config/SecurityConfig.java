@@ -60,7 +60,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/administrator/**").hasRole("ADMIN")
                 
                 // SK Official endpoints
-                .requestMatchers("/api/sk/events").authenticated()
+                // Youths see the same list of events
+                .requestMatchers(HttpMethod.GET, "/api/sk/events").authenticated()
                 .requestMatchers("/api/sk/**").hasAnyRole("SK_OFFICIAL", "ADMIN")
                 
                 // Protected endpoints. The controllers also check that the data belongs to the caller
