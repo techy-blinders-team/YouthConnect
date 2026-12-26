@@ -4,13 +4,13 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SkOfficialAccount } from '@core/services/sk-official-management.service';
 
 @Component({
-  selector: 'app-delete-sk-official-feature',
+  selector: 'app-delete-sk-official-dialog',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './delete-sk-official-feature.html',
-  styleUrl: './delete-sk-official-feature.scss',
+  templateUrl: './delete-sk-official-dialog.html',
+  styleUrl: './delete-sk-official-dialog.scss',
 })
-export class DeleteSkOfficialFeature {
+export class DeleteSkOfficialDialog {
   @Input() isOpen = false;
   @Input() skOfficial: SkOfficialAccount | null = null;
   @Input() isSubmitting = false;

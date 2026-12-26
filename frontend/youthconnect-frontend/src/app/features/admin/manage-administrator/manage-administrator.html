@@ -106,31 +106,31 @@
 		}
 	</div>
 
-	<app-add-administrator-feature
+	<app-add-administrator-dialog
 		[isOpen]="showAddModal"
 		[isSubmitting]="isCreatingAdministrator"
 		[errorMessage]="addAdminErrorMessage"
 		(closeRequested)="closeAddAdminModal()"
 		(submitRequested)="createAdministrator($event)">
-	</app-add-administrator-feature>
+	</app-add-administrator-dialog>
 
-	<app-edit-administrator-feature
+	<app-edit-administrator-dialog
 		[isOpen]="showEditModal"
 		[administrator]="editingAdministrator"
 		[isSubmitting]="isEditingAdministrator"
 		[errorMessage]="editAdminErrorMessage"
 		(closeRequested)="closeEditAdminModal()"
 		(submitRequested)="updateAdministrator($event)">
-	</app-edit-administrator-feature>
+	</app-edit-administrator-dialog>
 
-	<app-delete-administrator-feature
+	<app-delete-administrator-dialog
 		[isOpen]="showDeleteModal"
 		[administrator]="deletingAdministrator"
 		[isSubmitting]="isDeletingAdministrator"
 		[errorMessage]="deleteAdminErrorMessage"
 		(closeRequested)="closeDeleteAdminModal()"
 		(deleteRequested)="confirmDeleteAdministrator()">
-	</app-delete-administrator-feature>
+	</app-delete-administrator-dialog>
 
 	@if (showEditSuccessModal) {
 		<div class="modal-backdrop success-backdrop" (click)="closeEditSuccessModal()">

@@ -5,13 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { CreateSkOfficialPayload } from '@core/services/sk-official-management.service';
 
 @Component({
-  selector: 'app-add-sk-official-feature',
+  selector: 'app-add-sk-official-dialog',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './add-sk-official-feature.html',
-  styleUrl: './add-sk-official-feature.scss',
+  templateUrl: './add-sk-official-dialog.html',
+  styleUrl: './add-sk-official-dialog.scss',
 })
-export class AddSkOfficialFeature implements OnChanges {
+export class AddSkOfficialDialog implements OnChanges {
   private readonly passwordPolicyRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
 
   @Input() isOpen = false;

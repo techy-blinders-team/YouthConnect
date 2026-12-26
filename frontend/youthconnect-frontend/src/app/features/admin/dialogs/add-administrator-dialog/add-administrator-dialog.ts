@@ -5,13 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { CreateAdministratorPayload } from '../../services/administrator-management.service';
 
 @Component({
-  selector: 'app-add-administrator-feature',
+  selector: 'app-add-administrator-dialog',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './add-administrator-feature.html',
-  styleUrl: './add-administrator-feature.scss',
+  templateUrl: './add-administrator-dialog.html',
+  styleUrl: './add-administrator-dialog.scss',
 })
-export class AddAdministratorFeature implements OnChanges {
+export class AddAdministratorDialog implements OnChanges {
   @Input() isOpen = false;
   @Input() isSubmitting = false;
   @Input() errorMessage: string | null = null;

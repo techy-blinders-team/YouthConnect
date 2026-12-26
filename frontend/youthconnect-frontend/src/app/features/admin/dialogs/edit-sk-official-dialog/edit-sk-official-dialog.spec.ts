@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DeleteSkOfficialFeature } from './delete-sk-official-feature';
+import { EditSkOfficialDialog } from './edit-sk-official-dialog';
 
-describe('DeleteSkOfficialFeature', () => {
-  let component: DeleteSkOfficialFeature;
-  let fixture: ComponentFixture<DeleteSkOfficialFeature>;
+describe('EditSkOfficialDialog', () => {
+  let component: EditSkOfficialDialog;
+  let fixture: ComponentFixture<EditSkOfficialDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DeleteSkOfficialFeature]
+      imports: [EditSkOfficialDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(DeleteSkOfficialFeature);
+    fixture = TestBed.createComponent(EditSkOfficialDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

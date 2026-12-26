@@ -5,13 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { AdministratorAccount, AdministratorUpdatePayload } from '../../services/administrator-management.service';
 
 @Component({
-  selector: 'app-edit-administrator-feature',
+  selector: 'app-edit-administrator-dialog',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './edit-administrator-feature.html',
-  styleUrl: './edit-administrator-feature.scss',
+  templateUrl: './edit-administrator-dialog.html',
+  styleUrl: './edit-administrator-dialog.scss',
 })
-export class EditAdministratorFeature implements OnChanges {
+export class EditAdministratorDialog implements OnChanges {
   private readonly passwordPolicyRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
 
   @Input() isOpen = false;

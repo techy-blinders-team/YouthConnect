@@ -9,14 +9,14 @@ import {
   AdministratorUpdatePayload,
   CreateAdministratorPayload
 } from '../services/administrator-management.service';
-import { AddAdministratorFeature } from '../dialogs/add-administrator-feature/add-administrator-feature';
-import { DeleteAdministratorFeature } from '../dialogs/delete-administrator-feature/delete-administrator-feature';
-import { EditAdministratorFeature } from '../dialogs/edit-administrator-feature/edit-administrator-feature';
+import { AddAdministratorDialog } from '../dialogs/add-administrator-dialog/add-administrator-dialog';
+import { DeleteAdministratorDialog } from '../dialogs/delete-administrator-dialog/delete-administrator-dialog';
+import { EditAdministratorDialog } from '../dialogs/edit-administrator-dialog/edit-administrator-dialog';
 
 @Component({
   selector: 'app-manage-administrator',
   standalone: true,
-  imports: [CommonModule, FormsModule, AddAdministratorFeature, EditAdministratorFeature, DeleteAdministratorFeature],
+  imports: [CommonModule, FormsModule, AddAdministratorDialog, EditAdministratorDialog, DeleteAdministratorDialog],
   templateUrl: './manage-administrator.html',
   styleUrl: './manage-administrator.scss',
 })

@@ -1,18 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-import { YouthMemberListItem } from '@core/services/youth-member-management.service';
+import { AdministratorAccount } from '../../services/administrator-management.service';
 
 @Component({
-  selector: 'app-delete-youth-member-feature',
+  selector: 'app-delete-administrator-dialog',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './delete-youth-member-feature.html',
-  styleUrl: './delete-youth-member-feature.scss',
+  templateUrl: './delete-administrator-dialog.html',
+  styleUrl: './delete-administrator-dialog.scss',
 })
-export class DeleteYouthMemberFeature {
+export class DeleteAdministratorDialog {
   @Input() isOpen = false;
-  @Input() youthMember: YouthMemberListItem | null = null;
+  @Input() administrator: AdministratorAccount | null = null;
   @Input() isSubmitting = false;
   @Input() errorMessage: string | null = null;
 
@@ -39,12 +39,5 @@ export class DeleteYouthMemberFeature {
     }
 
     this.deleteRequested.emit();
-  }
-
-  getDisplayName(): string {
-    const firstName = this.youthMember?.firstName?.trim() ?? '';
-    const lastName = this.youthMember?.lastName?.trim() ?? '';
-    const fullName = `${firstName} ${lastName}`.trim();
-    return fullName || 'this youth member';
   }
 }

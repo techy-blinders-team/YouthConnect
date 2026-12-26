@@ -11,13 +11,13 @@ export interface UpdateYouthMemberPayload {
 }
 
 @Component({
-  selector: 'app-edit-youth-member-feature',
+  selector: 'app-edit-youth-member-dialog',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './edit-youth-member-feature.html',
-  styleUrl: './edit-youth-member-feature.scss',
+  templateUrl: './edit-youth-member-dialog.html',
+  styleUrl: './edit-youth-member-dialog.scss',
 })
-export class EditYouthMemberFeature implements OnChanges {
+export class EditYouthMemberDialog implements OnChanges {
   @Input() isOpen = false;
   @Input() youthMember: YouthMemberListItem | null = null;
   @Input() isSubmitting = false;

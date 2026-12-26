@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { EditAdministratorFeature } from './edit-administrator-feature';
+import { AddSkOfficialDialog } from './add-sk-official-dialog';
 
-describe('EditAdministratorFeature', () => {
-  let component: EditAdministratorFeature;
-  let fixture: ComponentFixture<EditAdministratorFeature>;
+describe('AddSkOfficialDialog', () => {
+  let component: AddSkOfficialDialog;
+  let fixture: ComponentFixture<AddSkOfficialDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditAdministratorFeature]
+      imports: [AddSkOfficialDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(EditAdministratorFeature);
+    fixture = TestBed.createComponent(AddSkOfficialDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

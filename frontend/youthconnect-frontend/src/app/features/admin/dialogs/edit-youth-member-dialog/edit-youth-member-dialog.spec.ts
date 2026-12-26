@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddAdministratorFeature } from './add-administrator-feature';
+import { EditYouthMemberDialog } from './edit-youth-member-dialog';
 
-describe('AddAdministratorFeature', () => {
-  let component: AddAdministratorFeature;
-  let fixture: ComponentFixture<AddAdministratorFeature>;
+describe('EditYouthMemberDialog', () => {
+  let component: EditYouthMemberDialog;
+  let fixture: ComponentFixture<EditYouthMemberDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AddAdministratorFeature]
+      imports: [EditYouthMemberDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AddAdministratorFeature);
+    fixture = TestBed.createComponent(EditYouthMemberDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
