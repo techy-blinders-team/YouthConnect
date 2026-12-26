@@ -4,12 +4,12 @@ import { Router } from '@angular/router';
 import { interval, Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-carousel-component',
+  selector: 'app-carousel',
   imports: [CommonModule],
-  templateUrl: './carousel-component.html',
-  styleUrl: './carousel-component.scss',
+  templateUrl: './carousel.html',
+  styleUrl: './carousel.scss',
 })
-export class CarouselComponent implements OnInit, OnDestroy {
+export class Carousel implements OnInit, OnDestroy {
   backgroundImages = [
     '/assets/landing-page-bg.png',
     '/assets/header_background.png',
