@@ -3,7 +3,7 @@ import {
   WorkStatus, YouthClassificationType,
   EducationBackground, DocumentType
 } from './enums';
-import { UserRole } from './UserRole';
+import { UserRole } from './user-role.model';
 
 export interface DocumentUpload {
   documentType: DocumentType;

@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import {
   AdminLoginResponse, LoginResponse, RegistrationResponse, SkOfficialLoginResponse
 } from '@core/models/auth.model';
-import { UserRole } from '@core/models/UserRole';
+import { UserRole } from '@core/models/user-role.model';
 
 export interface SkOfficialSession {
   adminId: number;
