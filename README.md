@@ -103,23 +103,10 @@ CREATE DATABASE youthconnectdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 The backend creates and updates the tables when it starts.
 
 ### 3. Configure Backend
-Create `.env` file in `backend/youthconnect_id/`:
-```properties
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=youthconnectdb
-DB_USERNAME=root
-DB_PASSWORD=your_mysql_password
-
-JWT_SECRET=your_random_secret
-
-MAIL_USERNAME=your_email@gmail.com
-MAIL_PASSWORD=your_gmail_app_password
-
-APP_BASE_URL=http://localhost:4200
-
-# Proxies in front of the backend, such as nginx or Cloudflare (default 1)
-PROXY_COUNT=0
+Copy the example file and fill in your own values:
+```bash
+cd backend/youthconnect_id
+cp .env.example .env
 ```
 
 > **Note:** `JWT_SECRET` signs login tokens. Use a private random value of at least 32 characters, for example from `openssl rand -base64 48`. The backend does not start without it.
