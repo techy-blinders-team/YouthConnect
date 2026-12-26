@@ -134,13 +134,13 @@ export const routes: Routes = [
             {
                 path: 'events',
                 loadComponent: () =>
-                    import('./features/youth/event/event').then(move => move.EventPage),
+                    import('./features/youth/events/events').then(move => move.EventPage),
                 title: 'Events - YouthConnect'
             },
             {
                 path: 'notifications',
                 loadComponent: () =>
-                    import('./features/youth/notification/notification').then(move => move.NotificationPage),
+                    import('./features/youth/notifications/notifications').then(move => move.NotificationPage),
                 title: 'Notifications - YouthConnect'
             },
             {

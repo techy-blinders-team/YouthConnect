@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { EventPage } from './event';
+import { EventPage } from './events';
 
 describe('EventPage', () => {
     let component: EventPage;

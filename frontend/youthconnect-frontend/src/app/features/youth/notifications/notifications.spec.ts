@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { NotificationPage } from './notification';
+import { NotificationPage } from './notifications';
 
 describe('NotificationPage', () => {
   let component: NotificationPage;

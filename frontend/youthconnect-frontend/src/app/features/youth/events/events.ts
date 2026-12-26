@@ -10,8 +10,8 @@ import { pageItems } from '@shared/pagination/paging';
 @Component({
     selector: 'app-event',
     imports: [CommonModule, TitleCasePipe, Pagination],
-    templateUrl: './event.html',
-    styleUrl: './event.scss',
+    templateUrl: './events.html',
+    styleUrl: './events.scss',
     encapsulation: ViewEncapsulation.None,
 })
 export class EventPage implements OnInit, OnDestroy {

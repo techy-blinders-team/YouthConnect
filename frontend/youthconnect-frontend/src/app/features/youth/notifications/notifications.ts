@@ -10,8 +10,8 @@ import { takeUntil, switchMap } from 'rxjs/operators';
 @Component({
   selector: 'app-notification',
   imports: [CommonModule],
-  templateUrl: './notification.html',
-  styleUrl: './notification.scss',
+  templateUrl: './notifications.html',
+  styleUrl: './notifications.scss',
 })
 export class NotificationPage implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
