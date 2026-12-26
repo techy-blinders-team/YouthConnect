@@ -19,10 +19,10 @@ const REFRESH_MS = 10000;
   selector: 'app-events',
   imports: [CommonModule, FormsModule, Pagination, ToastStack, EventFormModal],
   providers: [PageToasts],
-  templateUrl: './events.component.html',
-  styleUrl: './events.component.scss',
+  templateUrl: './events.html',
+  styleUrl: './events.scss',
 })
-export class EventsComponent implements OnInit, OnDestroy {
+export class Events implements OnInit, OnDestroy {
   private readonly eventService = inject(EventService);
   private readonly toasts = inject(PageToasts);
   private readonly router = inject(Router);

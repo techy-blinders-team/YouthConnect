@@ -172,7 +172,7 @@ export const routes: Routes = [
             {
                 path: 'events',
                 loadComponent: () =>
-                    import('./features/sk-official/events/events.component').then(m => m.EventsComponent),
+                    import('./features/sk-official/events/events').then(m => m.Events),
                 title: 'SK Official Events - YouthConnect'
             },
             {

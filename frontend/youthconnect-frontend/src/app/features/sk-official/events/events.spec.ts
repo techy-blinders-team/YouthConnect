@@ -2,15 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { EventsComponent } from './events.component';
+import { Events } from './events';
 
-describe('EventsComponent', () => {
-  let component: EventsComponent;
-  let fixture: ComponentFixture<EventsComponent>;
+describe('Events', () => {
+  let component: Events;
+  let fixture: ComponentFixture<Events>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventsComponent, HttpClientTestingModule],
+      imports: [Events, HttpClientTestingModule],
       providers: [
         {
           provide: ActivatedRoute,
@@ -31,7 +31,7 @@ describe('EventsComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(EventsComponent);
+    fixture = TestBed.createComponent(Events);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
