@@ -7,12 +7,12 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
 @Component({
-  selector: 'app-adminstrator-login',
+  selector: 'app-administrator-login',
   imports: [ReactiveFormsModule, CommonModule, RouterModule],
-  templateUrl: './adminstrator-login.html',
-  styleUrl: './adminstrator-login.scss',
+  templateUrl: './administrator-login.html',
+  styleUrl: './administrator-login.scss',
 })
-export class AdminstratorLogin {
+export class AdministratorLogin {
   formBuilder = inject(FormBuilder);
   adminAuthService = inject(AdminAuthService);
   private session = inject(SessionService);

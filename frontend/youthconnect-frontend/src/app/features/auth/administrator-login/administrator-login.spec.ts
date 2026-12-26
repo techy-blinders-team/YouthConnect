@@ -2,22 +2,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-import { AdminstratorLogin } from './adminstrator-login';
+import { AdministratorLogin } from './administrator-login';
 
-describe('AdminstratorLogin', () => {
-  let component: AdminstratorLogin;
-  let fixture: ComponentFixture<AdminstratorLogin>;
+describe('AdministratorLogin', () => {
+  let component: AdministratorLogin;
+  let fixture: ComponentFixture<AdministratorLogin>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        AdminstratorLogin,
+        AdministratorLogin,
         HttpClientTestingModule
       ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AdminstratorLogin);
+    fixture = TestBed.createComponent(AdministratorLogin);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

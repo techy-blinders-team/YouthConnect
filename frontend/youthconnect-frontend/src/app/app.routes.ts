@@ -49,7 +49,7 @@ export const routes: Routes = [
     {
         path: 'administrator/login',
         loadComponent: () =>
-            import('./features/auth/adminstrator-login/adminstrator-login').then(move => move.AdminstratorLogin),
+            import('./features/auth/administrator-login/administrator-login').then(move => move.AdministratorLogin),
         title: 'Administrator Login - YouthConnect',
         canActivate: [guestGuard]
     },
