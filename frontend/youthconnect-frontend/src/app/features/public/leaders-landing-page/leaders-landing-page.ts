@@ -28,22 +28,22 @@ export class LeadersLandingPage implements OnInit, OnDestroy {
         {
           name: 'Yngrid Kurei Factuar',
           position: 'SK Chairperson',
-          image: '/assets/sk-official-1.png'
+          image: '/assets/officials/sk-official-1.png'
         },
         {
           name: 'Jenny L. Dela Vega',
           position: 'SK Kagawad',
-          image: '/assets/sk-official-2.png'
+          image: '/assets/officials/sk-official-2.png'
         },
         {
           name: 'Aldwin Rheynold C. Diroy',
           position: 'SK Kagawad',
-          image: '/assets/sk-official-3.png'
+          image: '/assets/officials/sk-official-3.png'
         },
         {
           name: 'Dana Verina A. Africa',
           position: 'SK Kagawad',
-          image: '/assets/sk-official-4.png'
+          image: '/assets/officials/sk-official-4.png'
         }
       ]
     },
@@ -53,22 +53,22 @@ export class LeadersLandingPage implements OnInit, OnDestroy {
         {
           name: 'Princess Shed O. Sambo',
           position: 'SK Kagawad',
-          image: '/assets/sk-official-5.png'
+          image: '/assets/officials/sk-official-5.png'
         },
         {
           name: 'Leiyan O. Piadozo',
           position: 'SK Kagawad',
-          image: '/assets/sk-official-6.png'
+          image: '/assets/officials/sk-official-6.png'
         },
         {
           name: 'Sherredan A. Abdulla',
           position: 'SK Treasurer',
-          image: '/assets/sk-official-7.png'
+          image: '/assets/officials/sk-official-7.png'
         },
         {
           name: 'Erick T. Baltazar',
           position: 'SK Secretary ',
-          image: '/assets/sk-official-8.png'
+          image: '/assets/officials/sk-official-8.png'
         }
       ]
     }

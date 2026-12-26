@@ -11,8 +11,8 @@ import { interval, Subscription } from 'rxjs';
 })
 export class Carousel implements OnInit, OnDestroy {
   backgroundImages = [
-    '/assets/landing-page-bg.png',
-    '/assets/header_background.png',
+    '/assets/backgrounds/landing-page.png',
+    '/assets/backgrounds/header.png',
   ];
 
   currentImageIndex = 0;
