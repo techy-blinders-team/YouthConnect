@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse } from '@core/models/auth.model';
-import { UserRole } from '@core/models/UserRole';
+import { UserRole } from '@core/models/user-role.model';
 import { environment } from '@env/environment';
 import { SessionService } from './session.service';
 

@@ -1,0 +1,367 @@
+@use 'colors';
+@use 'sass:color';
+
+$primary-purple: #8224b1;
+$dark-purple: #7825ca;
+
+// Prevent scrolling on body and html
+:host {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+html,
+body {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.login-container {
+  height: 100vh;
+  width: 100vw;
+  background-image: url('/assets/backgrounds/login.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-attachment: fixed;
+  overflow: hidden;
+
+  .login-modal {
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    width: 450px;
+    padding: 40px 30px;
+    position: relative;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    @media (max-width: 600px) {
+      width: 90vw;
+      max-width: 450px;
+      padding: 30px 20px;
+      border-radius: 15px;
+      height: auto;
+      max-height: 90vh;
+    }
+  }
+}
+
+.login-header {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+  align-items: center;
+
+  .logo {
+    height: 80px;
+    width: 80px;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+
+    @media (max-width: 600px) {
+      height: 60px;
+      width: 60px;
+    }
+  }
+
+  .sk-logo {
+    background-color: rgb(255, 255, 255);
+    border-radius: 50%;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+}
+
+.login-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: $dark-purple;
+  margin-bottom: 30px;
+  letter-spacing: 0.5px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-form {
+  animation: fadeIn 0.3s ease-in;
+
+  .error-message {
+    background-color: colors.$red-50;
+    color: colors.$red;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    border-left: 4px solid colors.$red;
+    font-family: 'Poppins', sans-serif;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-group {
+  margin-bottom: 20px;
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: colors.$gray-800;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid colors.$gray-275;
+    border-radius: 8px;
+    font-size: 14px;
+    color: colors.$gray-800;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+
+    &::placeholder {
+      color: colors.$gray-375;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $primary-purple;
+      box-shadow: 0 0 0 3px rgba(106, 25, 146, 0.15);
+    }
+
+    &:disabled {
+      background-color: colors.$gray-150;
+      color: colors.$gray-500;
+    }
+  }
+
+  .password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .form-input {
+      padding-right: 45px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: colors.$gray-700;
+      transition: color 0.2s ease;
+
+      svg {
+        display: block;
+      }
+
+      &:hover {
+        color: colors.$gray-800;
+      }
+    }
+  }
+
+  .error-text {
+    display: block;
+    color: colors.$red;
+    font-size: 12px;
+    margin-top: 6px;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+  }
+}
+
+.btn-login {
+  width: 100%;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: white;
+  background-color: $dark-purple;
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+  font-family: 'Poppins', sans-serif;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: color.adjust($dark-purple, $lightness: 5%);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+// Responsive design adjustments
+@media (max-width: 768px) {
+  .login-header {
+    gap: 20px;
+
+    .logo {
+      height: 50px;
+    }
+  }
+
+  .login-title {
+    font-size: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+
+    label {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+  }
+
+  .btn-login {
+    padding: 12px 15px;
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .login-container {
+    padding: 15px;
+  }
+
+  .login-header {
+    gap: 15px;
+    margin-bottom: 20px;
+
+    .logo {
+      height: 50px;
+      width: 50px;
+    }
+  }
+
+  .login-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .btn-login {
+    padding: 11px 15px;
+    font-size: 14px;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 14px;
+  padding: 24px 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  text-align: center;
+  width: 320px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid colors.$gray-275;
+  border-top-color: $primary-purple;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 24px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: colors.$gray-800;
+  margin: 0 0 8px 0;
+  font-family: 'Poppins', sans-serif;
+}

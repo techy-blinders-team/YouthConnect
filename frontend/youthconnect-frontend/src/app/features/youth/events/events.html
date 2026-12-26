@@ -1,0 +1,371 @@
+<div class="event-root">
+    <!-- Toast Notifications -->
+    <div class="notification-stack">
+        <div *ngIf="successMessage" class="toast-notification toast-success">
+            {{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="toast-notification toast-error">
+            {{ errorMessage }}
+        </div>
+    </div>
+
+    <div class="event-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-content">
+                <h1>EVENTS</h1>
+            </div>
+        </div>
+
+        <!-- Action Bar: Search + Filters -->
+        <div class="action-bar">
+            <div class="search-group">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input
+                    type="text"
+                    placeholder="Search events by title, description, or location"
+                    class="search-input"
+                    [value]="searchQuery"
+                    (input)="onSearchChange($event)">
+            </div>
+            <div class="filter-group">
+                <select class="filter-select" [value]="selectedStatusFilter"
+                    (change)="onStatusFilterChange($any($event.target).value)">
+                    <option *ngFor="let filter of statusFilters" [value]="filter.value" [selected]="filter.value === selectedStatusFilter">{{ filter.label }}</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Events List -->
+        <div class="events-list">
+            <div *ngIf="isLoading && events.length === 0" class="loading-indicator">
+                <p>Loading events...</p>
+            </div>
+            <div *ngIf="!isLoading && filteredEvents.length === 0" class="empty-state">
+                <p>{{ events.length === 0 ? 'No upcoming events at the moment. Check back later!' : 'No events match your filters.' }}</p>
+            </div>
+
+            <div *ngFor="let event of paginatedEvents; trackBy: trackByEventId"
+                class="event-card event-card--clickable"
+                [id]="'event-' + event.eventId"
+                [class.highlight-event]="isHighlighted(event.eventId)"
+                [class.card--rejected]="isJoined(event.eventId) && getJoinApprovalStatus(event.eventId) === 'rejected'"
+                (click)="openEventInfoModal(event)">
+
+                <!-- Card Header: title only -->
+                <div class="card-header">
+                    <h3 class="card-title">{{ event.title }}</h3>
+                </div>
+
+                <!-- Card Body: description + meta -->
+                <div class="card-body">
+                    <p class="description">{{ event.description }}</p>
+
+                    <div class="event-meta">
+                        <div class="meta-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span class="meta-label">DATE:</span>
+                            <span>{{ formatEventDate(event.eventDate) }}</span>
+                        </div>
+                        <div class="meta-item" *ngIf="event.location">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span class="meta-label">LOCATION:</span>
+                            <span>{{ event.location }}</span>
+                        </div>
+                        <div class="meta-item" *ngIf="event.attendeeLimit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span class="meta-label">MAX. ATTENDEES:</span>
+                            <span>{{ event.attendeeLimit }}</span>
+                        </div>
+                        <div class="meta-item status-meta">
+                            <span class="status-label">STATUS:</span>
+                            <span class="status-pill" [ngClass]="(event.status || 'upcoming').toLowerCase().replace(' ', '-')">
+                                {{ (event.status || 'Upcoming') | titlecase }}
+                            </span>                        </div>
+                    </div>
+
+                    <!-- Full-width approval status bar removed; shown in footer instead -->
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer" (click)="$event.stopPropagation()">
+                    <!-- Approval status pill (left side) -->
+                    <span class="approval-pill approval-pill--pending"
+                        [class.approval-pill--full]="isEventOngoing(event) || isEventCompleted(event)"
+                        *ngIf="isJoined(event.eventId) && getJoinApprovalStatus(event.eventId) === 'pending'">
+                        Join Pending
+                    </span>
+                    <span class="approval-pill approval-pill--approved"
+                        [class.approval-pill--full]="isEventOngoing(event) || isEventCompleted(event)"
+                        *ngIf="isJoined(event.eventId) && getJoinApprovalStatus(event.eventId) === 'approved'">
+                        Join Approved
+                    </span>
+                    <span class="approval-pill approval-pill--rejected"
+                        [class.approval-pill--full]="isEventOngoing(event) || isEventCompleted(event)"
+                        *ngIf="isJoined(event.eventId) && getJoinApprovalStatus(event.eventId) === 'rejected'">
+                        Join Rejected
+                    </span>
+
+                    <!-- Join button (not yet joined) -->
+                    <button class="btn-rsvp"
+                        [class.btn-rsvp-disabled]="isEventOngoing(event) || isEventCompleted(event)"
+                        (click)="joinEvent(event)"
+                        [disabled]="isLoading || !canJoin(event)"
+                        *ngIf="!isJoined(event.eventId)">
+                        {{ isEventCompleted(event) ? 'Completed' : (isEventOngoing(event) ? 'Ongoing' : 'Join Now') }}
+                    </button>
+
+                    <!-- Cancel Join button -->
+                    <div class="cancel-join-tooltip-wrap"
+                        *ngIf="canShowCancelJoinButton(event)"
+                        [class.has-tooltip]="isWithin24Hours(event)"
+                        [attr.data-tooltip]="getCancelJoinTooltip(event)">
+                        <button class="btn-cancel-rsvp"
+                            [class.btn-cancel-rsvp--disabled]="isWithin24Hours(event)"
+                            (click)="cancelJoin(event)"
+                            [disabled]="isLoading || !canCancelJoin(event)">
+                            Cancel Join
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Sticky Pagination Footer -->
+        <div class="events-pagination-footer" *ngIf="filteredEvents.length > eventsItemsPerPage">
+          <app-pagination itemName="event" [totalItems]="filteredEvents.length" [pageSize]="eventsItemsPerPage" [(page)]="eventsCurrentPage" />
+        </div>
+    </div>
+</div>
+
+<!-- Join Confirmation Modal -->
+<div class="modal-overlay modal-overlay--top" *ngIf="showJoinConfirmModal" (click)="closeJoinConfirmModal()">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">Join Event</h2>
+                <p class="modal-subtitle">You're about to register for this event and wait for approval</p>
+            </div>
+            <button class="close-btn" (click)="closeJoinConfirmModal()">✕</button>
+        </div>
+        <div class="modal-body-wrapper">
+            <div class="modal-body">
+                <p class="confirmation-text">
+                    Are you sure you want to join <strong>{{ pendingJoinEvent?.title }}</strong>?
+                </p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeJoinConfirmModal()" [disabled]="isLoading">Cancel</button>
+            <button type="button" class="btn-create" (click)="confirmJoinEvent()" [disabled]="isLoading">
+                {{ isLoading ? 'Joining...' : 'Join Now' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Join Confirmation Modal -->
+<div class="modal-overlay modal-overlay--top" *ngIf="showCancelConfirmModal" (click)="closeCancelConfirmModal()">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">Cancel Registration</h2>
+                <p class="modal-subtitle">You're about to withdraw from this event</p>
+            </div>
+            <button class="close-btn" (click)="closeCancelConfirmModal()">✕</button>
+        </div>
+        <div class="modal-body-wrapper">
+            <div class="modal-body">
+                <p class="confirmation-text">
+                    Are you sure you want to cancel your registration for <strong>{{ pendingCancelEvent?.title }}</strong>?
+                </p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeCancelConfirmModal()" [disabled]="isLoading">Keep Registration</button>
+            <button type="button" class="btn-delete" (click)="confirmCancelJoin()" [disabled]="isLoading">
+                {{ isLoading ? 'Cancelling...' : 'Cancel Join' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Join Success Modal -->
+<div class="modal-overlay" *ngIf="showJoinModal" (click)="closeJoinModal()">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">You're In!</h2>
+                <p class="modal-subtitle">You have successfully requested to join this event. Please wait for approval.</p>
+            </div>
+            <button class="close-btn" (click)="closeJoinModal()">✕</button>
+        </div>
+        <div class="modal-body-wrapper">
+            <div class="modal-body rsvp-modal-body">
+                <div class="checkmark-icon">
+                    <img src="assets/icons/youth-events/checklist.png" alt="Success" />
+                </div>
+                <p class="rsvp-event-name">{{ selectedEvent?.title }}</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-create" (click)="closeJoinModal()">Okay</button>
+        </div>
+    </div>
+</div>
+
+<!-- Event Info Modal -->
+<div class="modal-overlay" *ngIf="showEventInfoModal && infoEvent" (click)="closeEventInfoModal()">
+    <div class="modal-content modal-event-info" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">{{ infoEvent.title }}</h2>
+                <p class="modal-subtitle">Event Details</p>
+            </div>
+            <div class="modal-header-actions">
+                <span class="status-pill" [ngClass]="(infoEvent.status || 'upcoming').toLowerCase().replace(' ', '-')">
+                    {{ (infoEvent.status || 'Upcoming') | titlecase }}
+                </span>
+                <button class="close-btn" (click)="closeEventInfoModal()">✕</button>
+            </div>
+        </div>
+
+        <div class="modal-body-wrapper">
+            <div class="modal-body">
+
+                <!-- Description -->
+                <div class="info-section">
+                    <h3 class="info-section-title">About this Event</h3>
+                    <p class="info-description">{{ infoEvent.description }}</p>
+                </div>
+
+                <!-- Details Grid -->
+                <div class="info-section">
+                    <h3 class="info-section-title">Event Details</h3>
+                    <div class="info-details-grid">
+
+                        <div class="info-detail-item">
+                            <div class="info-detail-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </div>
+                            <div class="info-detail-content">
+                                <span class="info-detail-label">Date & Time</span>
+                                <span class="info-detail-value">{{ formatEventDate(infoEvent.eventDate) }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-detail-item" *ngIf="infoEvent.location">
+                            <div class="info-detail-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
+                            <div class="info-detail-content">
+                                <span class="info-detail-label">Location</span>
+                                <span class="info-detail-value">{{ infoEvent.location }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-detail-item" *ngIf="infoEvent.attendeeLimit">
+                            <div class="info-detail-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                            <div class="info-detail-content">
+                                <span class="info-detail-label">Max. Attendees</span>
+                                <span class="info-detail-value">{{ infoEvent.attendeeLimit }}</span>
+                            </div>
+                        </div>
+
+                        <div class="info-detail-item" *ngIf="isJoined(infoEvent.eventId)">
+                            <div class="info-detail-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <div class="info-detail-content">
+                                <span class="info-detail-label">Your Registration</span>
+                                <span class="info-detail-value info-approval-value"
+                                    [class.approval-pending]="getJoinApprovalStatus(infoEvent.eventId) === 'pending'"
+                                    [class.approval-approved]="getJoinApprovalStatus(infoEvent.eventId) === 'approved'"
+                                    [class.approval-rejected]="getJoinApprovalStatus(infoEvent.eventId) === 'rejected'">
+                                    {{ getJoinApprovalStatus(infoEvent.eventId) | titlecase }}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modal-footer" (click)="$event.stopPropagation()">
+            <span class="approval-pill approval-pill--pending"
+                [class.approval-pill--full]="isEventOngoing(infoEvent) || isEventCompleted(infoEvent)"
+                *ngIf="isJoined(infoEvent.eventId) && getJoinApprovalStatus(infoEvent.eventId) === 'pending'">
+                Join Pending
+            </span>
+            <span class="approval-pill approval-pill--approved"
+                [class.approval-pill--full]="isEventOngoing(infoEvent) || isEventCompleted(infoEvent)"
+                *ngIf="isJoined(infoEvent.eventId) && getJoinApprovalStatus(infoEvent.eventId) === 'approved'">
+                Join Approved
+            </span>
+            <span class="approval-pill approval-pill--rejected"
+                [class.approval-pill--full]="isEventOngoing(infoEvent) || isEventCompleted(infoEvent)"
+                *ngIf="isJoined(infoEvent.eventId) && getJoinApprovalStatus(infoEvent.eventId) === 'rejected'">
+                Join Rejected
+            </span>
+
+            <button class="btn-rsvp"
+                [class.btn-rsvp-disabled]="isEventOngoing(infoEvent) || isEventCompleted(infoEvent)"
+                (click)="joinEvent(infoEvent)"
+                [disabled]="isLoading || !canJoin(infoEvent)"
+                *ngIf="!isJoined(infoEvent.eventId)">
+                {{ isEventCompleted(infoEvent) ? 'Completed' : (isEventOngoing(infoEvent) ? 'Ongoing' : 'Join Now') }}
+            </button>
+
+            <div class="cancel-join-tooltip-wrap"
+                *ngIf="canShowCancelJoinButton(infoEvent)"
+                [class.has-tooltip]="isWithin24Hours(infoEvent)"
+                [attr.data-tooltip]="getCancelJoinTooltip(infoEvent)">
+                <button class="btn-cancel-rsvp"
+                    [class.btn-cancel-rsvp--disabled]="isWithin24Hours(infoEvent)"
+                    (click)="cancelJoin(infoEvent)"
+                    [disabled]="isLoading || !canCancelJoin(infoEvent)">
+                    Cancel Join
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>

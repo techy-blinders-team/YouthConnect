@@ -1,0 +1,177 @@
+<div class="events-root">
+  <app-toast-stack />
+
+  <div class="events-container">
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="header-content">
+        <h1>EVENTS</h1>
+      </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div *ngIf="errorMessage && !formTarget()" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Search Bar and Add Event Button -->
+    <div class="action-bar">
+      <div class="search-group">
+        <svg
+          class="search-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input
+          type="text"
+          placeholder="Search event by title, description, or location"
+          class="search-input"
+          [ngModel]="search()"
+          (ngModelChange)="setSearch($event)"
+        />
+      </div>
+      <div class="filter-group">
+        <select
+          class="filter-select"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="setStatusFilter($event)"
+        >
+          <option *ngFor="let filter of statusFilters" [value]="filter.value">
+            {{ filter.label }}
+          </option>
+        </select>
+      </div>
+      <button class="add-event-btn" (click)="formTarget.set('new')">+ Add Event</button>
+    </div>
+
+    <!-- Events List -->
+    <div class="events-list">
+      <div *ngIf="isLoading" class="loading-indicator">
+        <p>Loading events...</p>
+      </div>
+      <div *ngIf="!isLoading && shownEvents().length === 0" class="empty-state">
+        <p>
+          {{
+            search() || statusFilter() !== 'ALL'
+              ? 'No events match your filters.'
+              : 'No events found.'
+          }}
+        </p>
+      </div>
+
+      @for (event of pageEvents(); track event.eventId) {
+        <div class="event-card" (click)="viewEvent(event)">
+          <div class="card-header">
+            <h3 class="event-title-fade">{{ event.title }}</h3>
+          </div>
+          <div class="card-body">
+            <p class="description">{{ event.description }}</p>
+            <div class="event-meta">
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/icons/sk-official-events/location.svg"
+                    alt="Location"
+                    width="16"
+                    height="16"
+                /></span>
+                <span class="meta-fade">{{ event.location }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/icons/sk-official-events/time.svg"
+                    alt="Time"
+                    width="16"
+                    height="16"
+                /></span>
+                <span>{{ formatDateTime(event.eventDate) }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="icon"
+                  ><img
+                    src="assets/icons/sk-official-events/calendar.svg"
+                    alt="Joined"
+                    width="16"
+                    height="16"
+                /></span>
+                <span>{{ event.rsvpCount || 0 }} Joined</span>
+              </div>
+              <div class="meta-item status-meta">
+                <span class="status-label">STATUS:</span>
+                <span class="status-pill" [ngClass]="(event.status || 'upcoming').toLowerCase()">
+                  {{ event.status || 'Upcoming' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Sticky Pagination Footer -->
+    <div class="events-pagination-footer" *ngIf="shownEvents().length > pageSize">
+      <app-pagination
+        itemName="event"
+        [totalItems]="shownEvents().length"
+        [pageSize]="pageSize"
+        [(page)]="page"
+      />
+    </div>
+  </div>
+
+  <!-- Delete Event Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="deletingEvent() as event">
+    <div class="modal-content modal-small" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Confirm Delete</h2>
+        </div>
+        <button class="close-btn" (click)="deletingEvent.set(null)">✕</button>
+      </div>
+
+      <div class="modal-body-wrapper">
+        <div class="modal-body">
+          <p class="confirmation-text">
+            Are you sure you want to permanently delete <strong>{{ event.title }}</strong>?
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="deletingEvent.set(null)"
+          [disabled]="isDeleting"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-delete"
+          (click)="deleteEvent(event)"
+          [disabled]="isDeleting"
+        >
+          {{ isDeleting ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (formTarget(); as target) {
+    <app-event-form-modal
+      [event]="target === 'new' ? null : target"
+      (saved)="loadEvents()"
+      (closed)="formTarget.set(null)"
+    />
+  }
+</div>

@@ -4,11 +4,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { DeleteYouthMemberFeature } from '../dialogs/delete-youth-member-feature/delete-youth-member-feature';
+import { DeleteYouthMemberDialog } from '../dialogs/delete-youth-member-dialog/delete-youth-member-dialog';
 import {
-  EditYouthMemberFeature,
+  EditYouthMemberDialog,
   UpdateYouthMemberPayload
-} from '../dialogs/edit-youth-member-feature/edit-youth-member-feature';
+} from '../dialogs/edit-youth-member-dialog/edit-youth-member-dialog';
 import {
   YouthMemberListItem,
   YouthMemberManagementService,
@@ -20,7 +20,7 @@ import { UserApprovalService } from '../services/user-approval.service';
 @Component({
   selector: 'app-manage-youth-member',
   standalone: true,
-  imports: [CommonModule, FormsModule, EditYouthMemberFeature, DeleteYouthMemberFeature],
+  imports: [CommonModule, FormsModule, EditYouthMemberDialog, DeleteYouthMemberDialog],
   templateUrl: './manage-youth-member.html',
   styleUrl: './manage-youth-member.scss',
 })

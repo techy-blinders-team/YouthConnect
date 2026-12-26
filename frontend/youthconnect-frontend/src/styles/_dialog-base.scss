@@ -1,0 +1,256 @@
+@use 'colors';
+
+// The parts that the dialogs and side panels have in common.
+// The defaults are the usual look; pass a value where a page differs.
+
+@mixin overlay(
+  $z-index: 1000,
+  $padding: 20px,
+  $darkness: 0.5,
+  $blur: 2px,
+  $width: null,
+  $height: null,
+  $animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1)
+) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: $width;
+  height: $height;
+  background-color: rgba(0, 0, 0, $darkness);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: $z-index;
+  padding: $padding;
+  animation: $animation;
+  backdrop-filter: blur($blur);
+}
+
+@mixin content($max-width: 600px, $max-height: 85vh) {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: $max-width;
+  max-height: $max-height;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+}
+
+// The animations that overlay and content use
+@mixin animations($start-scale: 0.9) {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: scale($start-scale) translateY(-20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+}
+
+@mixin header($padding: 20px 24px) {
+  padding: $padding;
+  border-bottom: 1px solid colors.$gray-225;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, colors.$white 0%, colors.$gray-50 100%);
+}
+
+@mixin title($font-size: 24px, $letter-spacing: -0.3px) {
+  font-size: $font-size;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: colors.$gray-900;
+  letter-spacing: $letter-spacing;
+}
+
+@mixin close-button($size: 32px, $font-size: 20px, $radius: 6px) {
+  background: colors.$gray-100;
+  border: none;
+  font-size: $font-size;
+  color: colors.$gray-700;
+  cursor: pointer;
+  padding: 0;
+  width: $size;
+  height: $size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+
+  &:hover {
+    background: colors.$gray-225;
+    color: colors.$gray-800;
+    transform: rotate(90deg);
+  }
+}
+
+@mixin scroll-area {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: colors.$gray-100;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray-400;
+    border-radius: 4px;
+
+    &:hover {
+      background: colors.$gray-475;
+    }
+  }
+}
+
+// The shadows at the top and bottom of a scroll area
+@mixin scroll-indicators {
+  .scroll-indicator {
+    position: sticky;
+    left: 0;
+    right: 0;
+    height: 20px;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .scroll-indicator-top {
+    top: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .scroll-indicator-bottom {
+    bottom: 0;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@mixin footer($padding: 16px 24px) {
+  padding: $padding;
+  border-top: 1px solid colors.$gray-225;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  background: colors.$gray-50;
+  border-radius: 0 0 12px 12px;
+}
+
+@mixin button($padding: 11px 28px, $radius: 6px) {
+  padding: $padding;
+  border-radius: $radius;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Poppins', Arial, Helvetica, sans-serif;
+}
+
+// Nearly full width, for small screens
+@mixin compact-content($max-height) {
+  .modal-content {
+    max-width: 98%;
+    max-height: $max-height;
+    border-radius: 12px;
+  }
+
+  .modal-content.modal-small {
+    max-width: 95%;
+    max-height: auto;
+  }
+}
+
+// Slides in from the right when it gets the class "open"
+@mixin side-panel {
+  position: fixed;
+  top: 0;
+  right: -440px;
+  width: min(420px, 100vw);
+  height: 100vh;
+  background: colors.$white;
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.18);
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.28s ease;
+
+  &.open {
+    right: 0;
+  }
+}
+
+@mixin approval-colors {
+  &.pending {
+    background: colors.$yellow-100;
+    color: colors.$amber-dark;
+  }
+
+  &.approved {
+    background: colors.$green-50;
+    color: colors.$green-forest;
+  }
+
+  &.rejected {
+    background: colors.$red-50;
+    color: colors.$red-dark;
+  }
+}
+
+@mixin approval-status {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+
+  @include approval-colors;
+}
+
+@mixin status-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  @include approval-colors;
+}

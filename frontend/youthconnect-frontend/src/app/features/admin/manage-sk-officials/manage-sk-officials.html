@@ -7,7 +7,7 @@
 		<label class="search-wrapper" for="sk-official-search">
 			<img
 				class="search-icon"
-				src="assets/administrator/search-icon.png"
+				src="assets/icons/administrator/search-icon.png"
 				alt="Search"
 			/>
 			<input
@@ -106,31 +106,31 @@
 		}
 	</div>
 
-	<app-add-sk-official-feature
+	<app-add-sk-official-dialog
 		[isOpen]="showAddModal"
 		[isSubmitting]="isCreatingSkOfficial"
 		[errorMessage]="addSkOfficialErrorMessage"
 		(closeRequested)="closeAddSkOfficialModal()"
 		(submitRequested)="createSkOfficial($event)">
-	</app-add-sk-official-feature>
+	</app-add-sk-official-dialog>
 
-	<app-edit-sk-official-feature
+	<app-edit-sk-official-dialog
 		[isOpen]="showEditModal"
 		[skOfficial]="editingSkOfficial"
 		[isSubmitting]="isEditingSkOfficial"
 		[errorMessage]="editSkOfficialErrorMessage"
 		(closeRequested)="closeEditSkOfficialModal()"
 		(submitRequested)="updateSkOfficial($event)">
-	</app-edit-sk-official-feature>
+	</app-edit-sk-official-dialog>
 
-	<app-delete-sk-official-feature
+	<app-delete-sk-official-dialog
 		[isOpen]="showDeleteModal"
 		[skOfficial]="deletingSkOfficial"
 		[isSubmitting]="isDeletingSkOfficial"
 		[errorMessage]="deleteSkOfficialErrorMessage"
 		(closeRequested)="closeDeleteSkOfficialModal()"
 		(deleteRequested)="confirmDeleteSkOfficial()">
-	</app-delete-sk-official-feature>
+	</app-delete-sk-official-dialog>
 
 	@if (showEditSuccessModal) {
 		<div class="modal-backdrop success-backdrop" (click)="closeEditSuccessModal()">

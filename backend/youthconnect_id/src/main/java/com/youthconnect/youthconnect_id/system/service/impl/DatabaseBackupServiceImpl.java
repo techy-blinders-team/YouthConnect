@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import javax.sql.DataSource;
 
+import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,9 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
 
     @Autowired
     private DataSource dataSource;
+
+    @Autowired
+    private Flyway flyway;
 
     @Autowired
     private BackupOperationLogRepo backupOperationLogRepo;
@@ -89,7 +93,10 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
     public synchronized void restoreBackup(byte[] sqlBackupData) throws Exception {
         BackupScript backup = BackupScript.parse(sqlBackupData);
         try (Connection connection = dataSource.getConnection()) {
-            backup.requireTables(getTableNames(connection, getDatabaseName()));
+            List<String> requiredTables = getTableNames(connection, getDatabaseName());
+            // Backups from before Flyway do not have it
+            requiredTables.remove(flyway.getConfiguration().getTable());
+            backup.requireTables(requiredTables);
         }
 
         // Kept on disk as well, in case the app stops halfway
@@ -122,6 +129,8 @@ public class DatabaseBackupServiceImpl implements DatabaseBackupService {
                 }
             }
         }
+        // An older backup brings back older tables
+        flyway.migrate();
     }
 
     /** Not from the pool, because backups and restores change the settings of their connection. */

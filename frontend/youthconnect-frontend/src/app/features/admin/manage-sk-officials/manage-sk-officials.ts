@@ -9,14 +9,14 @@ import {
   SkOfficialManagementService,
   UpdateSkOfficialPayload
 } from '@core/services/sk-official-management.service';
-import { AddSkOfficialFeature } from '../dialogs/add-sk-official-feature/add-sk-official-feature';
-import { DeleteSkOfficialFeature } from '../dialogs/delete-sk-official-feature/delete-sk-official-feature';
-import { EditSkOfficialFeature } from '../dialogs/edit-sk-official-feature/edit-sk-official-feature';
+import { AddSkOfficialDialog } from '../dialogs/add-sk-official-dialog/add-sk-official-dialog';
+import { DeleteSkOfficialDialog } from '../dialogs/delete-sk-official-dialog/delete-sk-official-dialog';
+import { EditSkOfficialDialog } from '../dialogs/edit-sk-official-dialog/edit-sk-official-dialog';
 
 @Component({
   selector: 'app-manage-sk-officials',
   standalone: true,
-  imports: [CommonModule, FormsModule, AddSkOfficialFeature, EditSkOfficialFeature, DeleteSkOfficialFeature],
+  imports: [CommonModule, FormsModule, AddSkOfficialDialog, EditSkOfficialDialog, DeleteSkOfficialDialog],
   templateUrl: './manage-sk-officials.html',
   styleUrl: './manage-sk-officials.scss',
 })

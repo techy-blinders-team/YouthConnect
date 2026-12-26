@@ -3,7 +3,7 @@
 
 	<div class="controls-row">
 		<label class="search-wrapper" for="youth-member-search">
-			<img class="search-icon" src="assets/administrator/search-icon.png" alt="Search" />
+			<img class="search-icon" src="assets/icons/administrator/search-icon.png" alt="Search" />
 			<input id="youth-member-search" name="youth-member-search" type="text" [(ngModel)]="searchTerm"
 				(ngModelChange)="onSearchTermChange()" placeholder="Search by name or email..." />
 		</label>
@@ -114,15 +114,15 @@
 		}
 	</div>
 
-	<app-edit-youth-member-feature [isOpen]="showEditModal" [youthMember]="editingYouthMember"
+	<app-edit-youth-member-dialog [isOpen]="showEditModal" [youthMember]="editingYouthMember"
 		[isSubmitting]="isEditingYouthMember" [errorMessage]="editYouthMemberErrorMessage"
 		(closeRequested)="closeEditYouthMemberModal()" (submitRequested)="updateYouthMember($event)">
-	</app-edit-youth-member-feature>
+	</app-edit-youth-member-dialog>
 
-	<app-delete-youth-member-feature [isOpen]="showDeleteModal" [youthMember]="deletingYouthMember"
+	<app-delete-youth-member-dialog [isOpen]="showDeleteModal" [youthMember]="deletingYouthMember"
 		[isSubmitting]="isDeletingYouthMember" [errorMessage]="deleteYouthMemberErrorMessage"
 		(closeRequested)="closeDeleteYouthMemberModal()" (deleteRequested)="confirmDeleteYouthMember()">
-	</app-delete-youth-member-feature>
+	</app-delete-youth-member-dialog>
 
 	@if (showEditSuccessModal) {
 	<div class="modal-backdrop success-backdrop" (click)="closeEditSuccessModal()">

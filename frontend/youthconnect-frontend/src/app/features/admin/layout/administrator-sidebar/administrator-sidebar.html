@@ -1,6 +1,6 @@
 <div class="sidebar-container">
     <div class="side-header">
-        <img src="assets/sk-logo.png" alt="SK Logo" class="logo" />
+        <img src="assets/logos/sk-logo.webp" alt="SK Logo" class="logo" />
         <div class="system-title">
             <span>System</span><br />
             <span>Management</span>
@@ -9,37 +9,37 @@
     <div class="side-menu">
         <ul>
             <li routerLink="/admin/dashboard" [class.active]="isRouteActive('/admin/dashboard')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/dashboard-icon.png"
+                <img src="assets/icons/administrator-sidebar/dashboard-icon.png"
                         alt="Dashboard"
                         class="menu-icon" />
                 <span>Dashboard</span>
             </li>
             <li routerLink="/admin/manage-administrator" [class.active]="isRouteActive('/admin/manage-administrator')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/administrator-icon.png"
+                <img src="assets/icons/administrator-sidebar/administrator-icon.webp"
                         alt="Administrators"
                         class="administrator-icon" />
                 <span class="administrator-text">Administrators</span>
             </li>
             <li routerLink="/admin/manage-sk-official" [class.active]="isRouteActive('/admin/manage-sk-official')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/sk-icon.png"
+                <img src="assets/icons/administrator-sidebar/sk-icon.webp"
                         alt="SK Officials"
                         class="sk-icon" />
                 <span class="sk-text">SK Officials</span>
             </li>
             <li routerLink="/admin/manage-youth-member" [class.active]="isRouteActive('/admin/manage-youth-member')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/youth-member-icon.png"
+                <img src="assets/icons/administrator-sidebar/youth-member-icon.png"
                         alt="Youth Members"
                         class="youth-member-icon" />
                 <span class="youth-member-text">Youth Members</span>
             </li>
             <li routerLink="/admin/backup-restore" [class.active]="isRouteActive('/admin/backup-restore')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/backup-and-restore-icon.png"
+                <img src="assets/icons/administrator-sidebar/backup-and-restore-icon.webp"
                         alt="Backup and Restore"
                         class="backup-restore-icon" />
                 <span class="backup-restore-text">Backup/Restore</span>
             </li>
             <li routerLink="/admin/system-control" [class.active]="isRouteActive('/admin/system-control')" (click)="handleNavigation()">
-                <img src="assets/administrator-sidebar/system-control-icon.png"
+                <img src="assets/icons/administrator-sidebar/system-control-icon.png"
                         alt="System Control"
                         class="system-control-icon" />
                 <span>System Control</span>
@@ -48,13 +48,13 @@
     </div>
     <div class="side-footer">
         <div class="user-email">
-            <img src="assets/administrator-sidebar/youth-member-icon.png" 
+            <img src="assets/icons/administrator-sidebar/youth-member-icon.png" 
                     alt="User"
                     class="footer-icon" />
             <span class="email-text" [attr.title]="adminEmail || null">{{ adminEmail }}</span>
         </div>
         <button type="button" class="logout-btn" aria-label="Logout" (click)="logout()">
-            <img src="assets/administrator-sidebar/logout-icon.png"
+            <img src="assets/icons/administrator-sidebar/logout-icon.png"
                     alt="Logout"
                     class="footer-logout-icon" />
         </button>

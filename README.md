@@ -40,43 +40,6 @@ YouthConnect is a comprehensive digital platform designed to modernize the opera
 
 ---
 
-## 🏗️ System Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Frontend Layer (Angular)                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │  Components  │  │   Services   │  │    Guards    │      │
-│  │   (Pages)    │  │  (API Calls) │  │ (Auth/Route) │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                            ↕ HTTP/REST API
-┌─────────────────────────────────────────────────────────────┐
-│                Backend Layer (Spring Boot)                   │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │ Controllers  │→ │   Services   │→ │ Repositories │      │
-│  │  (REST API)  │  │  (Business)  │  │ (Data Access)│      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-│                                                               │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │   Security   │  │  JWT Filter  │  │ Rate Limiter │      │
-│  │   (Spring)   │  │ (Auth Token) │  │  (Bucket4j)  │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                            ↕ JDBC/JPA
-┌─────────────────────────────────────────────────────────────┐
-│                    Database Layer (MySQL)                    │
-│  Users | Events | Concerns | Tasks | Notifications | Roles  │
-└─────────────────────────────────────────────────────────────┘
-```
-
-**Architecture Pattern:** Layered (3-Tier)  
-**Communication:** RESTful API with JSON  
-**Authentication:** JWT Token-based  
-**Authorization:** Role-Based Access Control (RBAC)
-
----
-
 ## � Prerequisites
 
 - **Java JDK 17+**
@@ -100,26 +63,13 @@ cd YouthConnect
 CREATE DATABASE youthconnectdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-The backend creates and updates the tables when it starts.
+The backend creates and updates the tables when it starts. See [database changes](docs/architecture.md#database-changes) to change them.
 
 ### 3. Configure Backend
-Create `.env` file in `backend/youthconnect_id/`:
-```properties
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=youthconnectdb
-DB_USERNAME=root
-DB_PASSWORD=your_mysql_password
-
-JWT_SECRET=your_random_secret
-
-MAIL_USERNAME=your_email@gmail.com
-MAIL_PASSWORD=your_gmail_app_password
-
-APP_BASE_URL=http://localhost:4200
-
-# Proxies in front of the backend, such as nginx or Cloudflare (default 1)
-PROXY_COUNT=0
+Copy the example file and fill in your own values:
+```bash
+cd backend/youthconnect_id
+cp .env.example .env
 ```
 
 > **Note:** `JWT_SECRET` signs login tokens. Use a private random value of at least 32 characters, for example from `openssl rand -base64 48`. The backend does not start without it.
@@ -165,95 +115,10 @@ The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/
 
 ---
 
-## 📚 API Endpoints
+## 📚 Documentation
 
-### Authentication
-- `POST /api/auth/register` - Register youth user
-- `POST /api/auth/login` - Youth login
-- `POST /api/admin/auth/sk-official/login` - SK Official login
-- `POST /api/admin/auth/administrator/login` - Administrator login
-- `POST /api/password-reset/forgot-password` - Request password reset
-- `POST /api/password-reset/reset-password` - Reset password
-
-### User Approval
-- `GET /api/admin/users/pending` - Get pending users (SK Official/Admin)
-- `POST /api/admin/users/{userId}/approve` - Approve user
-- `POST /api/admin/users/{userId}/reject` - Reject user with reason
-
-### Events
-- `GET /api/sk/events` - Get all events
-- `POST /api/sk/events` - Create event (SK Official/Admin)
-- `PUT /api/sk/events/{id}` - Update event
-- `DELETE /api/sk/events/{id}` - Delete event
-
-### Concerns
-- `GET /api/concerns/youth/{youthId}` - Get a youth's own concerns
-- `GET /api/admin/concerns` - Get all concerns (SK Official/Admin)
-- `POST /api/concerns` - Submit concern
-- `PUT /api/concerns/{id}` - Edit an open concern
-- `PATCH /api/admin/concerns/{id}/status` - Update concern status (SK Official/Admin)
-
-### User Management
-- `GET /api/administrator/users` - Get all users (Admin)
-- `GET /api/administrator/youth-profiles` - Get youth profiles
-- `GET /api/administrator/sk-officials` - Get SK officials
-
----
-
-## 📁 Project Structure
-
-```
-YouthConnect/
-├── backend/youthconnect_id/
-│   ├── src/main/java/.../
-│   │   ├── config/          # Security, CORS, rate limit setup
-│   │   ├── security/        # JWT, filters
-│   │   ├── ratelimit/       # Rate limiting
-│   │   ├── common/          # Types shared by several features
-│   │   ├── auth/            # Login, registration, password reset
-│   │   ├── user/            # User accounts, approval, roles
-│   │   ├── youth/           # Youth profiles
-│   │   ├── skofficial/      # SK Official accounts
-│   │   ├── administrator/   # Administrator accounts
-│   │   ├── event/           # Events, RSVPs, attendance
-│   │   ├── concern/         # Youth concerns
-│   │   ├── task/            # SK Official tasks
-│   │   ├── notification/    # In-app notifications
-│   │   ├── email/           # Email sending
-│   │   └── system/          # Database backup, system status
-│   ├── src/main/resources/
-│   │   └── templates/email/ # Email HTML
-│   ├── src/test/            # Tests (in-memory database)
-│   ├── .env                 # Environment variables
-│   └── pom.xml              # Dependencies
-│
-├── frontend/youthconnect-frontend/
-│   ├── src/app/
-│   │   ├── core/            # Guards, interceptors, models, shared services
-│   │   ├── shared/          # Reusable UI components
-│   │   ├── features/        # Pages and services by feature
-│   │   │   ├── public/      # Landing pages
-│   │   │   ├── auth/        # Login, sign-up, password reset
-│   │   │   ├── youth/       # Youth portal
-│   │   │   ├── sk-official/ # SK Official portal
-│   │   │   └── admin/       # Administrator portal
-│   │   └── assets/          # Images and icons
-│   └── package.json
-│
-└── README.md
-```
-
-Each backend feature folder uses the same layout, leaving out what it does not need:
-
-```
-event/
-├── controller/    # REST endpoints
-├── dto/           # Request and response bodies
-├── enums/         # Fixed values
-├── model/         # Database entities
-├── repository/    # Data access
-└── service/       # Business logic (implementations in impl/)
-```
+- [Architecture](docs/architecture.md) - layers, project structure, database changes
+- [API endpoints](docs/api.md)
 
 ---
 
@@ -266,7 +131,6 @@ event/
 - User approval workflow for new registrations
 - CORS configuration
 - SQL injection prevention with JPA
-- Session management with Redis
 
 ---
 
