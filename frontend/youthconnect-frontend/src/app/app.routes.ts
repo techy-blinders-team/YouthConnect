@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
-import { guestGuard } from './core/guards/guest.guard';
+import { authRoutes } from './features/auth/auth.routes';
 
 export const routes: Routes = [
 
@@ -35,75 +35,8 @@ export const routes: Routes = [
         title: 'Projects - YouthConnect'
     },
 
-
-    // Authentication Routes
-    {
-        path: 'login',
-        loadComponent: () =>
-            import('./features/auth/login-page/login-page').then(move => move.LoginPage),
-        title: 'Login - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    // Administrator Login Route
-    {
-        path: 'administrator/login',
-        loadComponent: () =>
-            import('./features/auth/administrator-login/administrator-login').then(move => move.AdministratorLogin),
-        title: 'Administrator Login - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    // SK Official Login Route
-    {
-        path: 'sk-official/login',
-        loadComponent: () =>
-            import('./features/auth/sk-official-login/sk-official-login').then(move => move.SkOfficialLogin),
-        title: 'SK Official Login - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    {
-        path: 'sign-up',
-        loadComponent: () =>
-            import('./features/auth/sign-up-page/sign-up-page').then(move => move.SignUpPage),
-        title: 'Sign Up - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    // Forgot Password Routes
-    {
-        path: 'forgot-password',
-        loadComponent: () =>
-            import('./features/auth/forgot-password/forgot-password').then(move => move.ForgotPasswordPage),
-        title: 'Forgot Password - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    {
-        path: 'reset-password',
-        loadComponent: () =>
-            import('./features/auth/reset-password/reset-password').then(move => move.ResetPasswordPage),
-        title: 'Reset Password - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    {
-        path: 'sk-official/forgot-password',
-        loadComponent: () =>
-            import('./features/auth/sk-forgot-password/sk-forgot-password').then(move => move.SkForgotPasswordPage),
-        title: 'SK Official Forgot Password - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
-    {
-        path: 'sk-official/reset-password',
-        loadComponent: () =>
-            import('./features/auth/sk-reset-password/sk-reset-password').then(move => move.SkResetPasswordPage),
-        title: 'SK Official Reset Password - YouthConnect',
-        canActivate: [guestGuard]
-    },
-
+    // Before the portals, because some of these paths start with 'sk-official'
+    ...authRoutes,
 
     // User Role Youth Routes
     {
@@ -112,48 +45,7 @@ export const routes: Routes = [
         data: { roles: ['youth'] },
         loadComponent: () =>
             import('./features/youth/layout/youth-layout/youth-layout').then(m => m.YouthLayout),
-        children: [
-            {
-                path: 'dashboard',
-                loadComponent: () =>
-                    import('./features/youth/dashboard/dashboard').then(move => move.Dashboard),
-                title: 'Dashboard - YouthConnect'
-            },
-            {
-                path: 'create-concern',
-                loadComponent: () =>
-                    import('./features/youth/concerns/create-concern/create-concern').then(move => move.CreateConcern),
-                title: 'Create Concern - YouthConnect'
-            },
-            {
-                path: 'concern/:concernId',
-                loadComponent: () =>
-                    import('./features/youth/concerns/youth-concern-detail/youth-concern-detail').then(m => m.YouthConcernDetail),
-                title: 'Concern Details - YouthConnect'
-            },
-            {
-                path: 'events',
-                loadComponent: () =>
-                    import('./features/youth/events/events').then(move => move.EventPage),
-                title: 'Events - YouthConnect'
-            },
-            {
-                path: 'notifications',
-                loadComponent: () =>
-                    import('./features/youth/notifications/notifications').then(move => move.NotificationPage),
-                title: 'Notifications - YouthConnect'
-            },
-            {
-                path: 'concerns/:concernId',
-                loadComponent: () =>
-                    import('./features/youth/concerns/create-concern/create-concern').then(move => move.CreateConcern),
-                title: 'Concern - YouthConnect'
-            },
-            {
-                path: '', redirectTo: 'dashboard', pathMatch: 'full'
-            },
-
-        ],
+        loadChildren: () => import('./features/youth/youth.routes').then(m => m.youthRoutes),
     },
 
     // SK Official Routes
@@ -162,54 +54,7 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles: ['sk-official'] },
         loadComponent: () => import('./features/sk-official/layout/sk-official-layout/sk-official-layout').then(m => m.SkOfficialLayout),
-        children: [
-            {
-                path: 'dashboard',
-                loadComponent: () =>
-                    import('./features/sk-official/dashboard/dashboard').then(move => move.Dashboard),
-                title: 'SK Official Dashboard - YouthConnect'
-            },
-            {
-                path: 'events',
-                loadComponent: () =>
-                    import('./features/sk-official/events/events').then(m => m.Events),
-                title: 'SK Official Events - YouthConnect'
-            },
-            {
-                path: 'events/:eventId',
-                loadComponent: () =>
-                    import('./features/sk-official/events/event-details/event-details').then(m => m.EventDetailsPage),
-                title: 'Event Details - YouthConnect'
-            },
-            {
-                path: 'concerns',
-                loadComponent: () =>
-                    import('./features/sk-official/concerns/concerns').then(move => move.Concerns),
-                title: 'Concerns - YouthConnect'
-            },
-            {
-                path: 'concerns/update/:concernId',
-                loadComponent: () =>
-                    import('./features/sk-official/concerns/update-concern/update-concern').then(move => move.UpdateConcern),
-                title: 'Update Concern - YouthConnect'
-            },
-            {
-                path: 'youth-profiling',
-                loadComponent: () =>
-                    import('./features/sk-official/youth-profiling/youth-profiling').then(move => move.YouthProfiling),
-                title: 'Youth Profiling - YouthConnect'
-            },
-            {
-                path: 'task-tracker',
-                loadComponent: () =>
-                    import('./features/sk-official/task-tracker/task-tracker').then(move => move.TaskTracker),
-                title: 'Task Tracker - YouthConnect'
-            },
-            {
-                path: '', redirectTo: 'dashboard', pathMatch: 'full'
-            },
-
-        ],
+        loadChildren: () => import('./features/sk-official/sk-official.routes').then(m => m.skOfficialRoutes),
     },
 
     // Admin Routes
@@ -219,59 +64,7 @@ export const routes: Routes = [
         data: { roles: ['admin'] },
         loadComponent: () =>
             import('./features/admin/layout/administrator-layout/administrator-layout').then(m => m.AdministratorLayout),
-        children: [
-            {
-                path: 'dashboard',
-                loadComponent: () =>
-                    import('./features/admin/administrator-dashboard/administrator-dashboard').then(move => move.AdministratorDashboard),
-                title: 'Admin Dashboard - YouthConnect'
-            },
-            {
-                path: 'backup-restore',
-                loadComponent: () =>
-                    import('./features/admin/backup-restore/backup-restore').then(move => move.BackupRestore),
-                title: 'Backup & Restore - YouthConnect'
-            },
-            {
-                path: 'manage-sk-official',
-                loadComponent: () =>
-                    import('./features/admin/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
-                title: 'Manage SK Officials - YouthConnect'
-            },
-            {
-                path: 'manage-sk-officials',
-                loadComponent: () =>
-                    import('./features/admin/manage-sk-officials/manage-sk-officials').then(move => move.ManageSkOfficials),
-                title: 'Manage SK Officials - YouthConnect'
-            },
-            {
-                path: 'manage-youth-member',
-                loadComponent: () =>
-                    import('./features/admin/manage-youth-member/manage-youth-member').then(move => move.ManageYouthMember),
-                title: 'Manage Youth Members - YouthConnect'
-            },
-            {
-                path: 'system-control',
-                loadComponent: () =>
-                    import('./features/admin/system-control/system-control').then(move => move.SystemControl),
-                title: 'System Control - YouthConnect'
-            },
-            {
-                path: 'system-statistics',
-                loadComponent: () =>
-                    import('./features/admin/system-statistics/system-statistics').then(move => move.SystemStatistics),
-                title: 'System Statistics - YouthConnect'
-            },
-            {
-                path: 'manage-administrator',
-                loadComponent: () =>
-                    import('./features/admin/manage-administrator/manage-administrator').then(move => move.ManageAdministrator),
-                title: 'Manage Administrators - YouthConnect'
-            },
-            {
-                path: '', redirectTo: 'dashboard', pathMatch: 'full'
-            },
-        ],
+        loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes),
     },
 
     // Wildcard route for 404 - must be last
@@ -282,5 +75,3 @@ export const routes: Routes = [
     }
 
 ];
-
-
