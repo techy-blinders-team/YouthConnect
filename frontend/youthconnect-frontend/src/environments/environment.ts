@@ -1,5 +1,6 @@
-// This file is used for production builds
+// This file is used for production builds, on staging and on the live site
 export const environment = {
   production: true,
-  apiUrl: 'https://sk183pasay.site'
+  // Empty: the API has the same address as the page, so one build works everywhere
+  apiUrl: ''
 };
