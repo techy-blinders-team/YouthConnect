@@ -1,0 +1,64 @@
+# Staging on your own computer. See docs/staging.md
+#   docker compose -f staging/compose.yml up -d --build --wait
+#
+# shortcut: the passwords below are public and only safe with fake data on 127.0.0.1.
+# Replace them with secrets before staging goes online.
+name: youthconnect-staging
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: youthconnect_staging
+      MYSQL_USER: youthconnect
+      MYSQL_PASSWORD: staging-only
+      MYSQL_ROOT_PASSWORD: staging-only-root
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP, because the temporary server of the first start answers only on the socket
+      test: mysqladmin ping -h 127.0.0.1 -uyouthconnect -pstaging-only --silent
+      interval: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  backend:
+    build: ../backend/youthconnect_id
+    environment:
+      SPRING_PROFILES_ACTIVE: staging
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: youthconnect_staging
+      DB_USERNAME: youthconnect
+      DB_PASSWORD: staging-only
+      JWT_SECRET: staging-only-secret-never-use-in-production
+      APP_BASE_URL: http://localhost:8081
+      PROXY_COUNT: 1
+    volumes:
+      - ./data:/staging-data:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      retries: 30
+
+  frontend:
+    build: ../frontend/youthconnect-frontend
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+        # nginx remembers the old address of a replaced backend
+        restart: true
+
+volumes:
+  mysql-data:

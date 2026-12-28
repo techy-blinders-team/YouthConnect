@@ -1,0 +1,29 @@
+# Starts the whole site like staging does, on a real MySQL server
+name: Staging check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    name: Start staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Start
+      run: docker compose -f staging/compose.yml up -d --build --wait
+
+    - name: Check
+      run: bash staging/check.sh
+
+    - name: Show logs
+      if: failure()
+      run: docker compose -f staging/compose.yml logs
