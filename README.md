@@ -119,6 +119,9 @@ The repo includes an `.mcp.json` that connects [Claude Code](https://claude.com/
 
 - [Architecture](docs/architecture.md) - layers, project structure, database changes
 - [API endpoints](docs/api.md)
+- [Team workflow](docs/TEAM_WORKFLOW.md) - roles, Jira, reviews, QA and how we use Claude
+- [Docker setup](docs/docker-setup.md) - run the whole site on your computer with one command
+- [Staging and releases](docs/staging.md) - test the whole site with fake data, and release a version
 
 ---
 
@@ -164,9 +167,13 @@ Output: `dist/` directory
 
 ## 👥 Development Team
 
-- **Edriane Piadozo** - Project Manager/Developer
-- **Kirby Consultado** - Tech Lead/Developer
-- **Marc Veslino** - Quality Assurance/Developer
-- **Michale Mosquito** - UI/UX Designer/Developer
+- **Marc Veslino** - Project Manager/Developer
+- **Edriane Piadozo** - Technical Lead/Developer
+- **Kirby Consultado** - UI/UX Designer/Developer
+- **Kevin** - QA Engineer/Developer
+
+**Contributor:** Michale Mosquito
+
+How we work: [team workflow](docs/TEAM_WORKFLOW.md)
 
 ---
